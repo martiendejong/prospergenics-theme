@@ -178,6 +178,24 @@ function prospergenics_courses_listings_category_options( array $items ) {
 	return $out;
 }
 
+/**
+ * The slugs of the listings courses this site knows: the cached list, else the last good one. Never
+ * asks the listings service (it is read when a course is saved, see data-model.php; card #6524).
+ *
+ * @return string[]
+ */
+function prospergenics_courses_listing_slugs() {
+	$items = get_transient( 'pg_courses_listings' );
+	$items = is_array( $items ) && $items ? $items : get_option( 'pg_courses_listings_last', array() );
+	$slugs = array();
+	foreach ( is_array( $items ) ? $items : array() as $item ) {
+		if ( is_array( $item ) && isset( $item['slug'] ) && '' !== (string) $item['slug'] ) {
+			$slugs[] = (string) $item['slug'];
+		}
+	}
+	return $slugs;
+}
+
 /** A catalogue card for one listings course, in the same style as the theme's course cards. */
 function prospergenics_courses_listing_card( array $item ) {
 	$url   = home_url( '/courses/' . $item['slug'] . '/' );
