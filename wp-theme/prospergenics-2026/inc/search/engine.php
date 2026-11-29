@@ -224,6 +224,9 @@ function prospergenics_search_wp_hits( array $terms ) {
     $types = array_values( array_filter( PROSPERGENICS_SEARCH_CONTENT_TYPES, 'post_type_exists' ) );
     if ( $types ) {
         $posts = (array) $wpdb->get_results( "SELECT p.* FROM {$wpdb->posts} p WHERE p.post_status = 'publish' AND p.post_type IN (" . prospergenics_search_in_sql( $types ) . ") AND $match ORDER BY p.ID DESC LIMIT 300" ); // phpcs:ignore WordPress.DB.PreparedSQL -- built from prepared parts
+        if ( function_exists( 'prospergenics_courses_drop_translations' ) ) {
+            $posts = prospergenics_courses_drop_translations( $posts ); // one version of each translated course
+        }
     }
     // 2. members with matching profile entries (skills, experience, education) and how many; the
     // entries themselves are read for the chosen candidates only (prospergenics_search_entries())
