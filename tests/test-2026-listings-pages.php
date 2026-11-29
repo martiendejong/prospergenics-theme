@@ -336,7 +336,7 @@ $home = TEST_HOME . '/';
 $martien = '<a href="' . TEST_HOME . '/people/martien/">Martien de Jong</a>';
 ok( 'martien' === prospergenics_2026_person_slug_for_name( 'Martien de Jong', $people ), 'a full name from people.json: its slug' );
 ok( 'martien' === prospergenics_2026_person_slug_for_name( "  martien  DE\tjong ", $people ) && 'martien' === prospergenics_2026_person_slug_for_name( 'MARTIEN DE JONG', $people ), 'any case and spacing' );
-ok( 'lessy' === prospergenics_2026_person_slug_for_name( 'Lessy', $people ) && 'lessy' === prospergenics_2026_person_slug_for_name( 'Lesiamon Mpoe', $people ) && 'simitia' === prospergenics_2026_person_slug_for_name( 'sandra', $people ), 'the short name people.json lists (aka: Lessy, Sandra) and the full name both' );
+ok( 'lessy' === prospergenics_2026_person_slug_for_name( 'Lessy', $people ) && 'lessy' === prospergenics_2026_person_slug_for_name( 'Finehas Lesiamon', $people ) && 'simitia' === prospergenics_2026_person_slug_for_name( 'sandra', $people ), 'the short name people.json lists (aka: Lessy, Sandra) and the full name both' );
 $parts = array( 'Martien', 'de Jong', 'Martien de Jong (founder)', 'Dr. Martien de Jong', 'Lessy Mpoe', 'Mpoe', 'ProsperGenics', 'Jane Doe', '', '   ' );
 ok( array() === array_filter( array_map( function ( $n ) use ( $people ) { return prospergenics_2026_person_slug_for_name( $n, $people ); }, $parts ) ), 'part of a name, a name with more around it, the provider, an unknown or empty name: no slug' );
 $twice = array( 'a' => array( 'name' => 'Ann One', 'aka' => 'Annie' ), 'b' => array( 'name' => 'Ann Two', 'aka' => 'Annie' ), 'c' => array( 'name' => 'Bad Slug' ) );
