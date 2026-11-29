@@ -7,8 +7,8 @@
  * _pg_courses_lang, "en" or "nl"). The catalogue, /find/ and the other course lists show a group
  * once: the version in the visitor's language, or the English one when that language has none,
  * or the oldest one when there is no English either. Courses without a group are never touched.
- * Both versions stay reachable by their own URL, and each names the other as an hreflang
- * alternate.
+ * Both versions stay reachable by their own URL. (hreflang is left to the Simple Translation
+ * Manager plugin, which already emits it.)
  *
  * The visitor's language comes from the Simple Translation Manager plugin
  * (stm_get_current_language(), the /nl/ prefix, ?lang= or the visitor's cookie), or the site
@@ -150,37 +150,3 @@ function prospergenics_courses_drop_translations( array $posts ) {
 		return ! ( isset( $p->post_type, $p->ID ) && 'pg_course' === $p->post_type && isset( $hidden[ (int) $p->ID ] ) );
 	} ) );
 }
-
-/** The other-language versions of a course: language => id (published only). */
-function prospergenics_courses_siblings( $course_id ) {
-	$group = (string) get_post_meta( (int) $course_id, PROSPERGENICS_COURSES_GROUP_META, true );
-	if ( '' === $group ) {
-		return array();
-	}
-	$out = array();
-	foreach ( prospergenics_courses_translation_rows() as $r ) {
-		if ( $r['group'] === $group && $r['id'] !== (int) $course_id && '' !== $r['lang'] ) {
-			$out[ $r['lang'] ] = $r['id'];
-		}
-	}
-	return $out;
-}
-
-/** hreflang alternates between the language versions of one course. */
-add_action( 'wp_head', function () {
-	if ( ! is_singular( 'pg_course' ) ) {
-		return;
-	}
-	$id   = (int) get_queried_object_id();
-	$sibs = prospergenics_courses_siblings( $id );
-	if ( ! $sibs ) {
-		return;
-	}
-	$self = (string) get_post_meta( $id, PROSPERGENICS_COURSES_LANG_META, true );
-	if ( '' !== $self ) {
-		echo '<link rel="alternate" hreflang="' . esc_attr( $self ) . '" href="' . esc_url( get_permalink( $id ) ) . '" />' . "\n";
-	}
-	foreach ( $sibs as $lang => $sid ) {
-		echo '<link rel="alternate" hreflang="' . esc_attr( $lang ) . '" href="' . esc_url( get_permalink( $sid ) ) . '" />' . "\n";
-	}
-}, 5 );

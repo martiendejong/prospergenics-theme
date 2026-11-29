@@ -83,6 +83,10 @@ add_filter( 'request', function ( $vars ) {
 
 /** The request's path below the site's root, without slashes at the ends ('courses/html'). */
 function prospergenics_courses_request_path() {
+	// WordPress's own parsed path first: the Simple Translation Manager plugin strips a language prefix (/nl/courses/) from it before the request filters run
+	if ( ! empty( $GLOBALS['wp'] ) && isset( $GLOBALS['wp']->request ) && '' !== trim( (string) $GLOBALS['wp']->request, '/' ) ) {
+		return trim( (string) $GLOBALS['wp']->request, '/' );
+	}
 	$path = isset( $_SERVER['REQUEST_URI'] ) ? (string) parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ) : '';
 	$home = (string) parse_url( home_url( '/' ), PHP_URL_PATH );
 	return trim( substr( $path, strlen( rtrim( $home, '/' ) ) ), '/' );
