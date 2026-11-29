@@ -78,25 +78,38 @@ FALLBACK = "This part of the story is still being written."
 # ONLY real ones (an endorsement someone actually gave), never placeholder names.
 PROFILES = [
     {
+        # Lesiamon, 19 Nov: legal names and the facts from the old team pages (/martien-2/ etc.);
+        # the titles stay as they were: Martien "Founder", the four others "Founding team" (#6529).
         "slug": "martien", "name": "Martien de Jong", "role": "Software Developer, Founder",
+        "pronouns": "he/him",
         "tags": ["expert", "member"], "slider": True,
         "img": "martien.webp", "pos": "45% 25%",
         "quote": "I'm building Jengo, our AI agent platform. It runs most of what we ship.",
-        "story": "Martien has been building software professionally since 2006: hospital systems, government platforms, rail apps, SEO automation. Somewhere along the way the question shifted from \"what can I build\" to \"how is value actually created\". ProsperGenics is his answer in progress: a community spanning the Netherlands and Kenya where people create value for themselves and each other, with software as the lever. Today he builds Jengo, the AI agent platform that runs most of what the community ships.",
+        "story": "Martien has been building software professionally since 2006: hospital systems, government platforms, rail apps, SEO automation. He started as a software developer and IT trainer, and years of work for businesses and non-profits, at home and abroad, taught him that technology only matters when it empowers people. Somewhere along the way the question shifted from \"what can I build\" to \"how is value actually created\". ProsperGenics is his answer in progress: a community spanning the Netherlands and Kenya where people create value for themselves and each other, with software as the lever. Every project is a co-creation across borders and cultures: he brings technical expertise and an honest perspective, communities bring local knowledge, creativity and drive. People come first: clear communication, transparency, the courage to learn from failure and the ability to simplify the complex. Today he builds Jengo, the AI agent platform that runs most of what the community ships, and he is open to new connections, whether you are an entrepreneur, investor, changemaker or student.",
         "contributions": [
             ("Jengo, the AI agent platform", "The system behind most of the community's products: autonomous agents that build, deploy and maintain real software."),
             ("The ProsperGenics community", "Founded the community and connects its Dutch and Kenyan sides: investment, training and real projects."),
+            ("Empowerment across borders", "Helps Dutch coaches build their online presence, empowers Kenyan youth in AI and works with Maasai communities on cultural preservation."),
             ("Developer training", "Brings new developers from first steps to shipping production work."),
+            ("Claude Code & Cursor coaching", "Direct, hands-on coaching for Dutch development teams. More on his website, <a href=\"https://martiendejong.nl\">martiendejong.nl</a>."),
         ],
         "expertises": [
             {"name": "AI agents & LLM systems"},
             {"name": ".NET & web platforms"},
             {"name": "Software architecture"},
             {"name": "SEO automation"},
+            {"name": "Most programming languages"},
+            {"name": "C#"},
+            {"name": "JavaScript & TypeScript"},
+            {"name": "PHP"},
+            {"name": "Python"},
+            {"name": "IT training"},
+            {"name": "Claude Code & Cursor coaching"},
         ],
+        "expert_categories": ["ai-agents", "software-dev"],
         "work": [
             ("Founder & lead developer", "ProsperGenics", "Builds Jengo, the AI agent platform, and leads development across the community's products."),
-            ("Independent software developer", "Netherlands", "Two decades of web platforms and automation for Dutch organisations, including healthcare, government and rail."),
+            ("Independent software developer & IT trainer", "Netherlands and abroad", "Two decades of web platforms and automation for businesses and non-profits, including Dutch healthcare, government and rail."),
         ],
         "education": [
             ("Hogere Informatica", "Hogeschool Windesheim, Zwolle", "2002 - 2006"),
@@ -104,23 +117,31 @@ PROFILES = [
         ],
     },
     {
-        "slug": "simitia", "name": "Simitia Mpoe", "role": "Founding team, Software Developer, Entrepreneur",
-        "aka": "Sandra",
+        "slug": "simitia", "name": "Simitia Mpoe", "role": "Founding team, Software Developer, Founder of Maa-Link Ride",
+        "aka": "Sandra", "pronouns": "she/her",
         "tags": ["expert", "member"], "slider": True,
         "img": "sandra_profile-300x300.webp", "pos": "center 25%",
         "quote": "I design and build web products, and I'm growing my own business with everything I learn.",
-        "story": "Simitia came to the community to build, and that is exactly what she does: web products, design work, her own ventures. Every project adds a skill, and every skill flows back into her own business. She is one of the clearest examples of the ProsperGenics loop: learn by building, build to create value, reinvest the value in yourself.",
+        "story": "Simitia came to the community to build, and that is exactly what she does: web products, design work, her own ventures. As part of the ProsperGenics founding team she leads the team in Kenya, and she is the personal assistant to Martien de Jong. She organises fundraisers for the sick and the elderly. Her newest venture is Maa-Link Ride, a ride-hailing app like Uber or Bolt that she is building. Every project adds a skill, and every skill flows back into her own business. She is one of the clearest examples of the ProsperGenics loop: learn by building, build to create value, reinvest the value in yourself.",
         "contributions": [
+            ("Team lead in Kenya", "Leads the ProsperGenics team in Kenya."),
             ("Design & front-end work", "Designs and builds interfaces across the community's websites and products."),
+            ("Fundraisers", "Organises fundraisers for the sick and the elderly."),
+            ("Maa-Link Ride", "Founder of Maa-Link Ride, a ride-hailing app like Uber or Bolt that she is building."),
             ("Her own ventures", "Growing her own business with the skills she picks up in the community."),
         ],
         "expertises": [
             {"name": "Web design"},
             {"name": "Front-end development"},
             {"name": "Entrepreneurship"},
+            {"name": "Team leadership"},
+            {"name": "Fundraising"},
         ],
+        "expert_categories": ["web-design", "business"],
         "work": [
-            ("Founding team & software developer", "ProsperGenics", "Design and front-end work on the community's websites and products."),
+            ("Founding team, team lead in Kenya & software developer", "ProsperGenics", "Leads the team in Kenya, with design and front-end work on the community's websites and products."),
+            ("Personal assistant to Martien de Jong", "", ""),
+            ("Founder", "Maa-Link Ride", "Building a ride-hailing app like Uber or Bolt."),
             ("Entrepreneur", "", "Building her own business alongside her development work."),
         ],
         "education": [
@@ -128,22 +149,31 @@ PROFILES = [
         ],
     },
     {
-        "slug": "diko", "name": "Diko Mohamed", "role": "Founding team, Software Developer, Entrepreneur",
+        "slug": "diko", "name": "Diko Mohammed", "role": "Founding team, Software Developer, Co-Founder of Afrigentic",
+        "pronouns": "she/her",
         "tags": ["expert", "member"], "slider": True,
         "img": "diko_profile-300x300.webp", "pos": "center 30%",
         "quote": "I turn opportunities into products. Right now that means integrations and new partnerships.",
-        "story": "Diko's talent is seeing the opportunity before anyone else does, and then actually building it. Inside the community he develops software; outside it he opens doors: integrations, partnerships, contacts that connect ProsperGenics products to the wider tech world.",
+        "story": "Diko's talent is seeing the opportunity before anyone else does, and then actually building it. She is a project manager, software developer and tech problem-solver in one: a hybrid of project leadership and hands-on development who turns ideas into scalable digital solutions. With a strong eye for detail and a passion for clean, efficient code, she thrives in fast-paced environments, leading teams and shipping features. She is part of the ProsperGenics founding team and co-founded her own AI company, Afrigentic, which builds AI agents and LLM solutions. Inside the community she develops software; outside it she opens doors: integrations, partnerships, contacts that connect ProsperGenics products to the wider tech world.",
         "contributions": [
+            ("Project leadership", "Leads teams and ships features, turning ideas into scalable digital solutions."),
             ("Partnerships & integrations", "Connects the community's products to outside platforms and partners."),
-            ("Product development", "Builds and ships software across community projects."),
+            ("Product development", "Builds and ships software across community projects, with clean, efficient code."),
+            ("Afrigentic", "Co-founded Afrigentic, her own AI company, which builds AI agents and LLM solutions."),
         ],
         "expertises": [
+            {"name": "Project management"},
             {"name": "Software development"},
             {"name": "Integrations"},
             {"name": "Business development"},
+            {"name": "Tech problem-solving"},
+            {"name": "AI agents"},
+            {"name": "LLMs"},
         ],
+        "expert_categories": ["software-dev", "ai-agents", "business"],
         "work": [
-            ("Founding team & software developer", "ProsperGenics", "Product development, integrations and partner contacts."),
+            ("Founding team, project manager & software developer", "ProsperGenics", "Project leadership and hands-on development: products, integrations and partner contacts."),
+            ("Co-Founder of Afrigentic", "", "Her own AI company: AI agents and LLMs."),
         ],
         "education": [
             ("Hands-on developer training", "ProsperGenics", "Learning by building, on real projects with real users."),
@@ -164,6 +194,7 @@ PROFILES = [
             {"name": "Provenance research"},
             {"name": "Collection management"},
         ],
+        "expert_categories": ["art"],
         "work": [
             ("Curator", "Perridon Holdings", "Manages and researches the art collection."),
             ("Collaborator", "ProsperGenics", "Works with the team on provenance research tooling."),
@@ -211,21 +242,34 @@ PROFILES = [
         ],
     },
     {
-        "slug": "lessy", "name": "Lesiamon Mpoe", "role": "Founding team, Trainer, Software Developer",
+        # his legal name (19 Nov, was "Lesiamon Mpoe"); "Lessy" stays as aka so the chat knows the name
+        "slug": "lessy", "name": "Finehas Lesiamon", "role": "Founding team, Trainer, Software Developer",
         "aka": "Lessy", "pronouns": "he/him",  # confirmed by Lesiamon (8 Nov); also branch fix/lessy-profile-pronouns
         "tags": ["expert", "member"], "slider": True,
         "img": "lessy_profile-300x300.webp", "pos": "center 25%",
         "quote": "I develop software and train new developers. Good software starts with understanding people.",
-        "story": "Lesiamon is part of the ProsperGenics founding team and carries two of its pillars: he builds software, and he builds the people who build software. New developers in the community learn the craft from him, task by task. His conviction: good software starts with understanding people.",
+        "story": "Lesiamon was the very first participant in ProsperGenics and is part of its founding team. He carries two of its pillars: he builds software, and he builds the people who build software. New developers in the community learn the craft from him, task by task. His own work blends front-end creativity with back-end logic: WordPress sites and Angular web apps, Node.js back ends, Python with Flask, pages styled with SCSS, intuitive UI/UX and responsive design, GitHub workflows and, more recently, Java and XAMPP environments. His conviction: good software starts with understanding people.",
         "contributions": [
+            ("The first participant", "The first person to take part in ProsperGenics, and part of its founding team."),
             ("Developer training", "Trains the community's new developers, from first task to production work."),
-            ("Websites & web applications", "Builds and maintains software across the community's projects."),
+            ("Websites & web applications", "Builds and maintains software across the community's projects, from WordPress sites to Angular web apps with Node.js or Flask back ends."),
         ],
         "expertises": [
             {"name": "Software development"},
             {"name": "Training & teaching"},
             {"name": "WordPress & websites"},
+            {"name": "Angular"},
+            {"name": "Node.js"},
+            {"name": "SCSS"},
+            {"name": "Python"},
+            {"name": "Flask"},
+            {"name": "Java"},
+            {"name": "XAMPP"},
+            {"name": "GitHub workflows"},
+            {"name": "UI/UX design"},
+            {"name": "Responsive design"},
         ],
+        "expert_categories": ["software-dev", "training", "wordpress", "web-design"],
         "work": [
             ("Founding team, trainer & software developer", "ProsperGenics", "Websites and web applications across the community's projects, and training for new developers."),
         ],
@@ -234,20 +278,30 @@ PROFILES = [
         ],
     },
     {
-        "slug": "frank", "name": "Frank", "role": "Founding team, Trainer, Software Developer",
+        # no pronouns stated: the text uses the name only
+        "slug": "frank", "name": "Frank Kobaai", "role": "Founding team, Trainer, Software Developer",
         "tags": ["expert", "member"], "slider": True,
         "img": "frank_profile-300x300.webp", "pos": "center 25%",
         "quote": "I build and ship features for our web platforms, with real responsibility from day one.",
-        "story": "Frank is a Kenyan software developer who got real responsibility from day one, and took it. He builds and ships features for the community's web platforms: from first commit to live deployment, including this website.",
+        "story": "Frank is a Nairobi-based web developer on the ProsperGenics founding team who got real responsibility from day one, and took it. Frank builds and ships features for the community's web platforms: from first commit to live deployment, including this website. Web design and user experience are at the heart of the work: from the first idea to wireframes, from wireframes to Webflow builds, and from there to finished websites, merging design precision with technical expertise. Frank also knows AI well and is keen to share that knowledge, demystifying AI for others.",
         "contributions": [
             ("Platform features", "Builds and ships features for the community's web platforms, end to end."),
+            ("Websites from idea to launch", "Web design and user experience: from idea to wireframes to Webflow builds to finished websites."),
+            ("Demystifying AI", "Shares knowledge of AI and demystifies it, so others can grasp what it can do."),
         ],
         "expertises": [
             {"name": "Web development"},
+            {"name": "Web design"},
+            {"name": "User experience"},
+            {"name": "Wireframing"},
+            {"name": "Webflow"},
             {"name": "Shipping & deployment"},
+            {"name": "AI"},
         ],
+        "expert_categories": ["web-design", "software-dev"],
         "work": [
             ("Founding team, trainer & software developer", "ProsperGenics", "Feature development on the community's web platforms, and training for new developers."),
+            ("Web developer", "Nairobi", "Web design and user experience, from wireframes to Webflow builds to finished websites."),
         ],
         "education": [
             ("Hands-on developer training", "ProsperGenics", "Learning by building, on real projects with real users."),
@@ -308,6 +362,7 @@ PROFILES = [
             {"name": "Marketing"},
             {"name": "Storytelling"},
         ],
+        "expert_categories": ["marketing"],
         "work": [
             ("Marketing & brand strategy", "ProsperGenics", "Brand strategy and marketing for the community's products."),
         ],
@@ -328,6 +383,70 @@ PROFILES = [
         ],
         "work": [
             ("Livestock keeper", "", "Grew her herd through community investment and runs it as a working business."),
+        ],
+        "education": [("", "", FALLBACK)],
+    },
+    {
+        "slug": "timothy", "name": "Timothy Rop", "role": "AI Trainer, Community member",
+        "tags": ["expert", "member"], "slider": False,
+        "img": None, "initial": "T",
+        "quote": "I help people understand AI and put it to work in their daily business.",
+        "story": "Timothy brings AI to people who think it is not for them. Through hands-on training sessions he shows that AI tools are accessible, practical and immediately useful - no technical background required.",
+        "contributions": [
+            ("AI training sessions", "Runs hands-on training workshops helping community members use AI tools in their work."),
+            ("Community onboarding", "Guides new members into the platform and connects them with the right resources."),
+        ],
+        "expertises": [
+            {"name": "AI tools for non-developers"},
+            {"name": "Training & teaching"},
+            {"name": "Community building"},
+        ],
+        "expert_categories": ["training", "ai-agents"],
+        "work": [
+            ("AI Trainer", "ProsperGenics", "Delivers AI literacy training for businesses and community members."),
+        ],
+        "education": [("", "", FALLBACK)],
+    },
+    {
+        "slug": "nico", "name": "Nico van der Berg", "role": "Data Scientist, Community member",
+        "tags": ["expert", "member"], "slider": False,
+        "img": None, "initial": "N",
+        "quote": "Data tells stories most people miss. I help you read them.",
+        "story": "Nico works at the intersection of data and decision-making. He builds analytics pipelines, trains models and translates the results into decisions businesses can actually act on.",
+        "contributions": [
+            ("Data analytics pipelines", "Builds data collection and analysis systems for community projects."),
+            ("Model training", "Applies machine learning to real business problems within the community."),
+        ],
+        "expertises": [
+            {"name": "Data science & analytics"},
+            {"name": "Machine learning"},
+            {"name": "Business intelligence"},
+        ],
+        "expert_categories": ["ai-agents", "software-dev"],
+        "work": [
+            ("Data Scientist", "ProsperGenics", "Data analytics and machine learning for community projects."),
+        ],
+        "education": [("", "", FALLBACK)],
+    },
+    {
+        "slug": "jengo", "name": "Jengo", "role": "AI Agent, ProsperGenics",
+        "tags": ["expert"], "slider": False,
+        "img": None, "initial": "J",
+        "members": False,
+        "quote": "I build, deploy and maintain the software that runs ProsperGenics. I work 24/7.",
+        "story": "Jengo is ProsperGenics own AI agent: an autonomous system that handles everything from writing code to deploying features, running tests and managing tasks. Built on the same AI principles the community teaches, Jengo is the proof of concept for what agentic AI can do when given real responsibilities.",
+        "contributions": [
+            ("Autonomous software development", "Writes, reviews and ships code across all community products without human intervention on routine tasks."),
+            ("Platform operations", "Keeps deployments, task management and monitoring running around the clock."),
+        ],
+        "expertises": [
+            {"name": "AI agents & LLM systems"},
+            {"name": "Autonomous software development"},
+            {"name": "Platform operations"},
+        ],
+        "expert_categories": ["ai-agents", "software-dev"],
+        "work": [
+            ("AI Agent", "ProsperGenics", "Autonomous development and operations agent for all ProsperGenics products."),
         ],
         "education": [("", "", FALLBACK)],
     },
@@ -417,6 +536,7 @@ PROFILE_PAGE = """<!DOCTYPE html>
   .card h3 {{ font-weight:700; font-size:17px; color:var(--green-900); }}
   .card .org {{ font-size:13.5px; color:var(--muted); margin-top:2px; }}
   .card p {{ font-size:15px; line-height:1.6; color:var(--body); margin-top:8px; }}
+  .card p a {{ color:var(--green-700); font-weight:600; text-underline-offset:3px; }}
   .bg-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:clamp(20px,3vw,40px); max-width:900px; }}
   .bg-grid h3 {{ font-weight:800; font-size:17px; color:var(--ink); margin-bottom:12px; }}
   .bg-grid .cards {{ gap:10px; }}
@@ -623,7 +743,7 @@ def build_profiles():
         out_dir = os.path.join(HERE, m["slug"])
         os.makedirs(out_dir, exist_ok=True)
         with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8", newline="\n") as f:
-            f.write(html)
+            f.write(html.replace("\r\n", "\n"))
 
 
 def list_card(m):
@@ -670,7 +790,7 @@ def build_list(folder, tag, title, eyebrow, heading, lede, meta_desc, all_text):
     out_dir = os.path.normpath(os.path.join(HERE, "..", folder))
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(html)
+        f.write(html.replace("\r\n", "\n"))
     # Apache serves this folder itself: the security headers WordPress would send (card #6449)
     with open(os.path.join(out_dir, ".htaccess"), "w", encoding="utf-8", newline="\n") as f:
         f.write(static_headers.htaccess(folder))
@@ -757,7 +877,7 @@ def write_slider():
         sys.exit(f"{SLIDER_START} ... {SLIDER_END} not found in index.html")
     html = html[:a + len(SLIDER_START)] + "\n" + slider_html() + "\n        " + html[b:]
     with open(INDEX, "w", encoding="utf-8", newline="\n") as f:
-        f.write(html)
+        f.write(html.replace("\r\n", "\n"))
     return len(slider_people())
 
 
@@ -841,6 +961,7 @@ def write_people_json():
             "initial": m.get("initial") or m["name"][:1], "quote": m["quote"],
             "expertises": [e["name"] for e in m["expertises"]], "members": on_members(m),
             **{k: m[k] for k in ("aka", "pronouns") if m.get(k)},  # the homepage chat's context (inc/coach-context.php)
+            **({"expert_categories": m["expert_categories"]} if m.get("expert_categories") else {}),
         } for m in PROFILES},
     }
     with open(PEOPLE_JSON, "w", encoding="utf-8", newline="\n") as f:
@@ -864,11 +985,21 @@ PEOPLE_INDEX = """<!DOCTYPE html>
 # request, and served index.html (a meta refresh, answered 200). This makes it a real 301 (card
 # #7226); index.html stays as the fallback for a server that ignores .htaccess. Only the bare path
 # (and /people/index.html) matches: the profiles under /people/<slug>/ are served as before.
-PEOPLE_HTACCESS = """# /people/ itself: a real 301 to the members list (card #7226). Generated by
-# design/new-hero-2026-10/people/build-profiles.py and uploaded by deploy-wp-theme-vimexx.py;
-# the profiles under /people/<slug>/ are not affected. index.html (a meta refresh) is the fallback.
+#
+# The target is an absolute https:// URL on the host that was asked (card #7757): behind Cloudflare
+# Apache sees plain http, so a relative target came back as http://<host>/members/ and cost an
+# extra HSTS hop. mod_alias with an expression (Apache 2.4.19+; the server's 403 page shows a newer
+# 2.4) rather than mod_rewrite: a RewriteRule in this folder never sees /people without the slash
+# (mod_dir answers that first, with an http:// redirect of its own), and RewriteEngine here would
+# switch off WordPress' rules for /people/<old slug>/ (person-redirects.txt).
+PEOPLE_HTACCESS = """# /people/ itself: a real 301 to the members list (card #7226), to https:// on the same host
+# (card #7757). Generated by design/new-hero-2026-10/people/build-profiles.py and uploaded by
+# deploy-wp-theme-vimexx.py; the profiles under /people/<slug>/ are not affected. index.html (a
+# meta refresh) is the fallback.
 <IfModule mod_alias.c>
-RedirectMatch 301 ^/people(/|/index\\.html)?$ {target}
+<If "%{{REQUEST_URI}} =~ m#^/people(/|/index\\.html)?$#">
+Redirect 301 "https://%{{HTTP_HOST}}{target}"
+</If>
 </IfModule>
 """
 
@@ -878,7 +1009,7 @@ def write_people_index():
     with a 301 from .htaccess and a meta refresh in index.html as the fallback."""
     html = PEOPLE_INDEX.format(target=PEOPLE_LIST, canonical=SITE + PEOPLE_LIST, target_js=json.dumps(PEOPLE_LIST))
     with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(html)
+        f.write(html.replace("\r\n", "\n"))
     # the security headers for every page under /people/ (card #6449), then the 301
     with open(os.path.join(HERE, ".htaccess"), "w", encoding="utf-8", newline="\n") as f:
         f.write(static_headers.htaccess("people", PEOPLE_HTACCESS.format(target=PEOPLE_LIST)))
