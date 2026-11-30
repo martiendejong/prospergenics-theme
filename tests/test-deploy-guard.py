@@ -3,7 +3,7 @@
 Tests for design/new-hero-2026-10/deploy_guard.py: a deploy must never replace a newer test site with
 an older build (4 Nov 2026: the 24 Oct theme overwrote 110 commits of work).
 
-Builds a throwaway git repository with an "origin" that has design/new-hero-2026-10, then checks:
+Builds a throwaway git repository with an "origin" that has main, then checks:
   - a checkout that contains the latest branch, with the server on an older commit, may deploy;
   - an old branch (like develop at 24 Oct) is stopped;
   - a checkout that is current but older than what the server runs is stopped;
@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as tmp:
     print("An old branch (develop at 24 Oct)")
     git(work, "checkout", "-q", "-b", "my-fix", old)
     found = deploy_guard.problems(work, new)
-    ok(any("does not contain the latest" in p for p in found), "is stopped: it lacks the latest design/new-hero-2026-10")
+    ok(any("does not contain the latest" in p for p in found), "is stopped: it lacks the latest main")
     ok(any("replace newer work with older work" in p for p in found), "and would replace what the server runs")
 
     print("Server runs a commit this checkout has never seen")
