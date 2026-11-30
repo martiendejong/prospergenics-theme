@@ -365,6 +365,23 @@ if ( defined( 'WPSEO_VERSION' ) ) {
 }
 
 /**
+ * Yoast prints <meta name="description"> from its own per-page SEO field, which is empty on the
+ * homepage, so it falls back to the bare site tagline ("Prospergenics"; task 797). On the homepage
+ * hand Yoast the theme's description for the description, Open Graph and Twitter tags instead of
+ * printing a second tag. The filters are inert when Yoast is not active.
+ */
+foreach ( array( 'wpseo_metadesc', 'wpseo_opengraph_desc', 'wpseo_twitter_description' ) as $prospergenics_2026_yoast_filter ) {
+    add_filter( $prospergenics_2026_yoast_filter, function ( $description ) {
+        if ( ! prospergenics_2026_is_homepage_request() ) {
+            return $description;
+        }
+        $meta = prospergenics_2026_front_page_meta();
+        return $meta['description'];
+    } );
+}
+unset( $prospergenics_2026_yoast_filter );
+
+/**
  * Noindex author archives, category archives, and duplicate/low-value WP pages.
  * These URLs dilute crawl budget: author pages expose usernames with no unique content;
  * category archives list posts already covered by the posts themselves; the slug pages

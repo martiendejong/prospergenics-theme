@@ -199,6 +199,19 @@ foreach ( array( 'wp/inc/seo.php', 'wp/inc/site-chrome.php', 'site_chrome.py', '
 }
 ok( 0 === $copies, 'no hand-written organisation description left in the sources' );
 
+echo "Yoast gets the homepage description (task 797)
+";
+foreach ( array( 'wpseo_metadesc', 'wpseo_opengraph_desc', 'wpseo_twitter_description' ) as $yf ) {
+	$cbs = array_values( array_filter( $GLOBALS['_hooks'], function ( $h ) use ( $yf ) { return 'add' === $h[0] && $yf === $h[1]; } ) );
+	ok( 1 === count( $cbs ), "$yf is filtered" );
+	$_SERVER['REQUEST_URI'] = '/'; $GLOBALS['_front'] = true;
+	$home_desc = $cbs ? call_user_func( $cbs[0][2], 'Prospergenics' ) : '';
+	ok( prospergenics_2026_front_page_meta()['description'] === $home_desc && mb_strlen( $home_desc ) >= 70, "$yf on the homepage: the theme's description, not the bare tagline" );
+	$_SERVER['REQUEST_URI'] = '/contact/'; $GLOBALS['_front'] = false;
+	ok( 'Own text' === ( $cbs ? call_user_func( $cbs[0][2], 'Own text' ) : '' ), "$yf on other pages: left alone" );
+}
+$GLOBALS['_front'] = false; $_SERVER['REQUEST_URI'] = '/';
+
 echo "Homepage tags only on the homepage (CON-7)\n";
 $_SERVER['REQUEST_URI'] = '/';
 $GLOBALS['_front'] = true;
