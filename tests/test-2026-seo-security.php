@@ -136,11 +136,11 @@ foreach ( array( 'people', 'experts', 'community' ) as $folder ) {
 	ok( 1 === substr_count( $hta, '<IfModule mod_headers.c>' ) && (bool) preg_match( '#<IfModule mod_headers\.c>\n(Header always set [^\n]+\n){7}</IfModule>#', $hta ), "$folder/.htaccess: inside <IfModule mod_headers.c>, so a server without the module still serves the page" );
 }
 $people_hta = file_get_contents( "$design/people/.htaccess" );
-ok( 1 === substr_count( $people_hta, 'RedirectMatch 301 ^/people(/|/index\.html)?$ /members/' ) && strpos( $people_hta, 'RedirectMatch' ) > strpos( $people_hta, '</IfModule>' ), 'people/.htaccess keeps the /people/ 301 to /members/ (#7226)' );
+ok( 1 === substr_count( $people_hta, '<If "%{REQUEST_URI} =~ m#^/people(/|/index\.html)?$#">' . "\n" . 'Redirect 301 "https://%{HTTP_HOST}/members/"' ) && strpos( $people_hta, 'Redirect 301' ) > strpos( $people_hta, '</IfModule>' ), 'people/.htaccess keeps the /people/ 301 to /members/ (#7226), to https:// on the same host (#7757)' );
 $py = shell_exec( 'python3 -c ' . escapeshellarg( 'import sys; sys.path.insert(0, ' . var_export( $design, true ) . '); import static_headers, json; print(json.dumps([static_headers.headers(True), static_headers.headers(False), static_headers.htaccess("team")]))' ) );
 $py = json_decode( (string) $py, true );
 ok( is_array( $py ) && $py[0] === $h && $py[1] === prospergenics_2026_security_headers( false ), 'static_headers.py builds the same header set as prospergenics_2026_security_headers() (with and without HTTPS)' );
-ok( is_array( $py ) && htaccess_headers( $py[2] ) == htaccess_headers( $people_hta ) && false === strpos( $py[2], 'RedirectMatch' ), 'the team/ stubs get the same block, and no redirect' );
+ok( is_array( $py ) && htaccess_headers( $py[2] ) == htaccess_headers( $people_hta ) && false === strpos( $py[2], 'Redirect' ), 'the team/ stubs get the same block, and no redirect' );
 
 echo "security.txt\n";
 $now = 1793000000;
@@ -173,6 +173,7 @@ ok( array( 'Organization', 'WebSite' ) === $types, 'Organization and WebSite nod
 ok( false !== strpos( $schema['@graph'][1]['potentialAction']['target'], '?s={search_term_string}' ), 'SearchAction points at WordPress search' );
 ok( '+254741619743' === $schema['@graph'][0]['contactPoint']['telephone'], 'contact point uses the WhatsApp number' );
 ok( false !== json_encode( $schema ), 'schema encodes as JSON' );
+ok( 'Martien de Jong' === $schema['@graph'][0]['founder']['name'] && 'Founder' === $schema['@graph'][0]['founder']['jobTitle'] && 'https://prospergenics.com/people/martien/' === $schema['@graph'][0]['founder']['url'], 'Organization founder: Martien de Jong only, the Founder (#6529, kept on 19 Nov)' );
 
 echo "One organisation description (CON-13)\n";
 $org = json_decode( file_get_contents( $theme . '/inc/site-chrome/organisation.json' ), true );
@@ -221,14 +222,13 @@ ok( 1 === preg_match( "#remove_action\\( 'wp_head', 'rel_canonical' \\)#", $seo_
 ok( 2 === substr_count( $seo_src, 'prospergenics_2026_is_homepage_request() )' ), 'sharing tags and Organization schema both use the homepage check' );
 
 echo "Section pages: description and sharing tags (card #7224)\n";
-// /contact/, /register/ and /blog/ had no description; /courses/ and /projects/ no og/twitter tags.
+// /contact/ and /register/ had no description; /courses/ and /projects/ no og/twitter tags.
+// /blog/ is now a 301 redirect to /articles/ (card #6537) so it no longer needs section-page SEO.
 $want = array( 'description', 'og:title', 'og:description', 'og:url', 'og:image', 'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image' );
 $cases = array(
 	'/contact/ (template page)'           => array( array( '_page' => 'contact', '_singular' => true ), '/contact/', 'contact', 'Contact — ProsperGenics', 'https://prospergenics.com/contact/' ),
 	'/contact/ (no WordPress page)'       => array( array(), '/contact/', 'contact', 'Contact — ProsperGenics', 'https://prospergenics.com/contact/' ),
 	'/register/'                          => array( array( '_route' => 'register' ), '/register/', 'register', 'Create your member account — ProsperGenics', 'https://prospergenics.com/register/' ),
-	'/blog/ (page with page-blog.php)'    => array( array( '_page' => 'blog', '_singular' => true ), '/blog/', 'blog', 'Blog — ProsperGenics', 'https://prospergenics.com/blog/' ),
-	'/blog/ (the posts page)'             => array( array( '_home' => true ), '/blog/', 'blog', 'Blog — ProsperGenics', 'https://prospergenics.com/blog/' ),
 	'/courses/'                           => array( array( '_archive' => 'pg_course' ), '/courses/?level=beginner', 'courses', 'Courses — ProsperGenics', 'https://prospergenics.com/courses/' ),
 	'/projects/'                          => array( array( '_archive' => 'pg_project' ), '/projects/page/2/', 'projects', 'Projects — ProsperGenics', 'https://prospergenics.com/projects/' ),
 );
