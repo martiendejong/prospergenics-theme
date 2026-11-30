@@ -417,7 +417,7 @@ add_filter( 'wpseo_sitemap_index', function ( $index ) {
  * Remove individual duplicate/stub pages from Yoast's page sitemap entries.
  */
 add_filter( 'wpseo_sitemap_entry', function ( $url, $type, $object ) {
-    if ( 'post' === $type && $object instanceof WP_Post ) {
+    if ( $object instanceof WP_Post ) { // Yoast passes the object's own post type ('page' here), not 'post'
         if ( in_array( $object->post_name, prospergenics_2026_noindex_page_slugs(), true ) ) {
             return false;
         }
