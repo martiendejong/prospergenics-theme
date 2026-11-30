@@ -12,13 +12,25 @@
         "AI agents & LLM systems",
         ".NET & web platforms",
         "Software architecture",
-        "SEO automation"
+        "SEO automation",
+        "Most programming languages",
+        "C#",
+        "JavaScript & TypeScript",
+        "PHP",
+        "Python",
+        "IT training",
+        "Claude Code & Cursor coaching"
       ],
-      "members": true
+      "members": true,
+      "pronouns": "he/him",
+      "expert_categories": [
+        "ai-agents",
+        "software-dev"
+      ]
     },
     "simitia": {
       "name": "Simitia Mpoe",
-      "role": "Founding team, Software Developer, Entrepreneur",
+      "role": "Founding team, Software Developer, Founder of Maa-Link Ride",
       "img": "sandra_profile-300x300.webp",
       "pos": "center 25%",
       "initial": "S",
@@ -26,24 +38,41 @@
       "expertises": [
         "Web design",
         "Front-end development",
-        "Entrepreneurship"
+        "Entrepreneurship",
+        "Team leadership",
+        "Fundraising"
       ],
       "members": true,
-      "aka": "Sandra"
+      "aka": "Sandra",
+      "pronouns": "she/her",
+      "expert_categories": [
+        "web-design",
+        "business"
+      ]
     },
     "diko": {
-      "name": "Diko Mohamed",
-      "role": "Founding team, Software Developer, Entrepreneur",
+      "name": "Diko Mohammed",
+      "role": "Founding team, Software Developer, Co-Founder of Afrigentic",
       "img": "diko_profile-300x300.webp",
       "pos": "center 30%",
       "initial": "D",
       "quote": "I turn opportunities into products. Right now that means integrations and new partnerships.",
       "expertises": [
+        "Project management",
         "Software development",
         "Integrations",
-        "Business development"
+        "Business development",
+        "Tech problem-solving",
+        "AI agents",
+        "LLMs"
       ],
-      "members": true
+      "members": true,
+      "pronouns": "she/her",
+      "expert_categories": [
+        "software-dev",
+        "ai-agents",
+        "business"
+      ]
     },
     "sjoerd": {
       "name": "Sjoerd Schepman",
@@ -57,7 +86,10 @@
         "Provenance research",
         "Collection management"
       ],
-      "members": true
+      "members": true,
+      "expert_categories": [
+        "art"
+      ]
     },
     "faith": {
       "name": "Faith Nkumun",
@@ -85,23 +117,39 @@
       "members": true
     },
     "lessy": {
-      "name": "Lesiamon Mpoe",
+      "name": "Finehas Lesiamon",
       "role": "Founding team, Trainer, Software Developer",
       "img": "lessy_profile-300x300.webp",
       "pos": "center 25%",
-      "initial": "L",
+      "initial": "F",
       "quote": "I develop software and train new developers. Good software starts with understanding people.",
       "expertises": [
         "Software development",
         "Training & teaching",
-        "WordPress & websites"
+        "WordPress & websites",
+        "Angular",
+        "Node.js",
+        "SCSS",
+        "Python",
+        "Flask",
+        "Java",
+        "XAMPP",
+        "GitHub workflows",
+        "UI/UX design",
+        "Responsive design"
       ],
       "members": true,
       "aka": "Lessy",
-      "pronouns": "he/him"
+      "pronouns": "he/him",
+      "expert_categories": [
+        "software-dev",
+        "training",
+        "wordpress",
+        "web-design"
+      ]
     },
     "frank": {
-      "name": "Frank",
+      "name": "Frank Kobaai",
       "role": "Founding team, Trainer, Software Developer",
       "img": "frank_profile-300x300.webp",
       "pos": "center 25%",
@@ -109,9 +157,18 @@
       "quote": "I build and ship features for our web platforms, with real responsibility from day one.",
       "expertises": [
         "Web development",
-        "Shipping & deployment"
+        "Web design",
+        "User experience",
+        "Wireframing",
+        "Webflow",
+        "Shipping & deployment",
+        "AI"
       ],
-      "members": true
+      "members": true,
+      "expert_categories": [
+        "web-design",
+        "software-dev"
+      ]
     },
     "sophy": {
       "name": "Sophy Nashipae de Jong",
@@ -150,7 +207,10 @@
         "Marketing",
         "Storytelling"
       ],
-      "members": true
+      "members": true,
+      "expert_categories": [
+        "marketing"
+      ]
     },
     "natumi": {
       "name": "Natumi",
@@ -163,6 +223,60 @@
         "Livestock & trade"
       ],
       "members": true
+    },
+    "timothy": {
+      "name": "Timothy Rop",
+      "role": "AI Trainer, Community member",
+      "img": "",
+      "pos": "center",
+      "initial": "T",
+      "quote": "I help people understand AI and put it to work in their daily business.",
+      "expertises": [
+        "AI tools for non-developers",
+        "Training & teaching",
+        "Community building"
+      ],
+      "members": true,
+      "expert_categories": [
+        "training",
+        "ai-agents"
+      ]
+    },
+    "nico": {
+      "name": "Nico van der Berg",
+      "role": "Data Scientist, Community member",
+      "img": "",
+      "pos": "center",
+      "initial": "N",
+      "quote": "Data tells stories most people miss. I help you read them.",
+      "expertises": [
+        "Data science & analytics",
+        "Machine learning",
+        "Business intelligence"
+      ],
+      "members": true,
+      "expert_categories": [
+        "ai-agents",
+        "software-dev"
+      ]
+    },
+    "jengo": {
+      "name": "Jengo",
+      "role": "AI Agent, ProsperGenics",
+      "img": "",
+      "pos": "center",
+      "initial": "J",
+      "quote": "I build, deploy and maintain the software that runs ProsperGenics. I work 24/7.",
+      "expertises": [
+        "AI agents & LLM systems",
+        "Autonomous software development",
+        "Platform operations"
+      ],
+      "members": false,
+      "expert_categories": [
+        "ai-agents",
+        "software-dev"
+      ]
     },
     "farid": {
       "name": "Farid Harrak",

@@ -10,8 +10,19 @@ add_action( 'after_setup_theme', function () {
 // The templates carry their own <title>; keep WP/plugins from printing a second one.
 remove_action( 'wp_head', '_wp_render_title_tag', 1 );
 
+add_action( 'wp_head', function () {
+    $uri = esc_url( get_template_directory_uri() );
+    echo '<link rel="icon" type="image/png" sizes="32x32" href="' . $uri . '/assets/favicon-32x32.png">' . "\n";
+    echo '<link rel="icon" type="image/png" sizes="16x16" href="' . $uri . '/assets/favicon-16x16.png">' . "\n";
+    echo '<link rel="apple-touch-icon" sizes="180x180" href="' . $uri . '/assets/apple-touch-icon.png">' . "\n";
+    echo '<link rel="shortcut icon" href="' . $uri . '/assets/favicon.ico">' . "\n";
+}, 1 );
+
 // First, so a fatal error in anything loaded after it is logged and emailed to staff (#6473).
 require get_template_directory() . '/inc/ops-alerts.php';
+require get_template_directory() . '/inc/page-cache.php';  // #7223 anonymous homepage page cache
+// A signed request writes a database dump outside the web root for the deploy to fetch (#7232, #6473).
+require get_template_directory() . '/inc/ops-backup.php';
 require get_template_directory() . '/inc/security.php';
 require get_template_directory() . '/inc/seo.php';
 // The one site header + footer (menu in inc/site-chrome/nav.json), also put on jengo-listings
@@ -22,6 +33,7 @@ require get_template_directory() . '/inc/avatars.php';     // one avatar (photo 
 require get_template_directory() . '/inc/coach-context.php'; // the homepage chat knows the team and who is logged in
 require get_template_directory() . '/inc/tool-demos.php';    // #7218 "See it work" on /tools/<slug>/ from assets/tool-demos/<slug>/
 require get_template_directory() . '/inc/lesson-editors.php'; // #7146 lesson examples with a <textarea> of their own, whole in their editor
+require get_template_directory() . '/inc/seo-god-faq.php';    // #8077 the SEO God plugin's FAQ block in the theme's look (CSS only)
 
 // Contact form: every enquiry is stored before any email is attempted, with spam flagged
 // (never discarded) and the delivery result recorded. Ported from PR #20 for production.
@@ -67,3 +79,5 @@ require get_template_directory() . '/inc/platform-roles.php';     // #6341 membe
 require get_template_directory() . '/inc/platform-projects.php'; // #6388 portfolios: /projects/, contributions
 // The staff area at /manage/ (card #6457): overview, members, contact messages, articles for review.
 require get_template_directory() . '/inc/platform-manage.php';
+// AI Experts Directory (#4891): /experts/, /experts/category/{slug}/, /experts/{slug}/, /profile/expert/
+require get_template_directory() . '/inc/experts.php';
