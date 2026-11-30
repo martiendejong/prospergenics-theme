@@ -12,7 +12,7 @@ name: Daily backup of prospergenics.com
 # Setup (once, by a repository admin), apart from what deploy-production.yml needs:
 #   Settings -> Environments -> New environment "production-backup": NO required reviewers (it runs every
 #   night), Deployment branches: "Selected branches" -> develop (the default branch, where schedules run)
-#   and design/new-hero-2026-10. Environment secrets PROD_FTP_USERNAME, PROD_FTP_PASSWORD and
+#   and main. Environment secrets PROD_FTP_USERNAME, PROD_FTP_PASSWORD and
 #   PROD_BACKUP_KEY, the same values as in "production". (Separate, so the approval on "production" keeps
 #   guarding the deploy; the scheduled job only reads.)
 #   Variable BACKUP_UPLOADS: "daily" (default), "weekly" (Sundays only) or "off".
@@ -44,7 +44,7 @@ jobs:
     environment: production-backup
     env:
       SITE: https://prospergenics.com
-      PG_FTP_HOST: ${{ vars.PROD_FTP_HOST || 'web0168.zxcs.nl' }}
+      PG_FTP_HOST: ${{ vars.PROD_FTP_HOST || 'web0157.zxcs.nl' }}
       PG_FTP_ROOT: ${{ vars.PROD_FTP_ROOT || 'domains/prospergenics.com/public_html' }}
     steps:
       - uses: actions/checkout@v4

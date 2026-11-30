@@ -17,7 +17,7 @@ name: Deploy to test.prospergenics.com
 # "Run workflow" with dry_run logs that plan without changing anything.
 on:
   push:
-    branches: [design/new-hero-2026-10]
+    branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:

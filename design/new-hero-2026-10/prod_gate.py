@@ -6,7 +6,7 @@ Production gate (card #7232): may this exact commit go to prospergenics.com?
 
 It says yes only when all of these hold, and prints why not otherwise (exit 1):
   1. the person typed the production host as confirmation (--confirm prospergenics.com);
-  2. the commit is part of design/new-hero-2026-10, the branch test is built from;
+  2. the commit is part of main, the branch test is built from;
   3. CI (.github/workflows/ci.yml: lint, unit tests, generated files, the WordPress role matrix) passed
      on exactly this commit;
   4. the commit is on test already: test.prospergenics.com/version.json names it, or a push-triggered

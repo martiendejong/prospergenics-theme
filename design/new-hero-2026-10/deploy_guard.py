@@ -4,10 +4,10 @@ Shared safety check for the deploy scripts (deploy-wp-theme-vimexx.py, deploy-wp
 
 On 4 Nov 2026 test.prospergenics.com was overwritten with the theme of 24 Oct: a deploy ran from a
 branch (develop / fix/hero-copy-and-mobile-launcher) that did not contain the 110 commits of
-design/new-hero-2026-10, so every platform feature and the static people pages disappeared.
+main, so every platform feature and the static people pages disappeared.
 
 Before uploading, a deploy now checks two things and stops when either fails:
-  1. the local checkout contains the latest origin/design/new-hero-2026-10 (the branch the test
+  1. the local checkout contains the latest origin/main (the branch the test
      site is built from), so nobody deploys an old branch by accident;
   2. the commit already on the server (recorded by the previous deploy) is part of what is being
      deployed, so a deploy never replaces a newer site with an older one.
@@ -17,7 +17,7 @@ import os
 import subprocess
 import sys
 
-BRANCH = "design/new-hero-2026-10"
+BRANCH = "main"
 
 
 def _git(repo, *args):

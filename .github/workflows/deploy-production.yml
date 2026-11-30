@@ -3,7 +3,7 @@ name: Deploy to production
 # The one way prospergenics.com gets a new theme (card #7232; docs/OPERATIONS.md, "Deploying to
 # production"). Started by hand only: Actions -> Deploy to production -> Run workflow.
 #
-#   1. gate (no secrets): you typed "prospergenics.com"; the commit is on design/new-hero-2026-10, CI
+#   1. gate (no secrets): you typed "prospergenics.com"; the commit is on main, CI
 #      passed on exactly that commit, it is already on test.prospergenics.com, and production does not
 #      run newer work (design/new-hero-2026-10/prod_gate.py). Leave "commit" empty to deploy what test
 #      runs now.
@@ -23,7 +23,7 @@ name: Deploy to production
 #
 # Setup (once, by a repository admin; nothing here works before it):
 #   Settings -> Environments -> New environment "production": Required reviewers (at least one person),
-#   Deployment branches: "Selected branches" -> design/new-hero-2026-10. Environment secrets:
+#   Deployment branches: "Selected branches" -> main. Environment secrets:
 #     PROD_FTP_USERNAME, PROD_FTP_PASSWORD  the FTPS login that reaches domains/prospergenics.com/
 #     PROD_BACKUP_KEY                        the same value as PROSPERGENICS_BACKUP_KEY in production's
 #                                            wp-config.php (32+ random characters)
@@ -31,7 +31,7 @@ name: Deploy to production
 #     BACKUP_GPG_PUBLIC_KEY  the ASCII-armoured public key the backups are encrypted for (the private key
 #                            stays with Martien; never in GitHub)
 #     PROD_FTP_ROOT (optional, default domains/prospergenics.com/public_html), PROD_FTP_HOST (optional,
-#     default web0168.zxcs.nl), PRODUCTION_SMOKE_MEMBER_PROFILE (optional /in/<slug>/ of a public profile)
+#     default web0157.zxcs.nl), PRODUCTION_SMOKE_MEMBER_PROFILE (optional /in/<slug>/ of a public profile)
 on:
   workflow_dispatch:
     inputs:
@@ -113,7 +113,7 @@ jobs:
     env:
       SITE: https://prospergenics.com
       SHA: ${{ needs.gate.outputs.sha }}
-      PG_FTP_HOST: ${{ vars.PROD_FTP_HOST || 'web0168.zxcs.nl' }}
+      PG_FTP_HOST: ${{ vars.PROD_FTP_HOST || 'web0157.zxcs.nl' }}
       PG_FTP_ROOT: ${{ vars.PROD_FTP_ROOT || 'domains/prospergenics.com/public_html' }}
       SMOKE_MEMBER_PROFILE: ${{ vars.PRODUCTION_SMOKE_MEMBER_PROFILE || 'none' }}
     steps:

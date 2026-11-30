@@ -61,7 +61,7 @@ ok(gate.resolve_sha("", {"commit": SHA}) == SHA and gate.resolve_sha(SHA.upper()
 ok(gate.resolve_sha("abc123", None) == "" and gate.resolve_sha("", {"commit": "restored-backup"}) == "", "short SHAs and a restored test site give no commit")
 args = dict(confirm="prospergenics.com", sha=SHA, test_version={"commit": SHA}, ci_runs=green, deploy_runs=[], jobs_by_run={}, on_branch=True, older=[], allow_older=False)
 ok(gate.problems(**args) == [], "all good: no problems")
-ok(any("not part of design/new-hero-2026-10" in p for p in gate.problems(**dict(args, on_branch=False))), "a commit outside the branch: stop")
+ok(any("not part of main" in p for p in gate.problems(**dict(args, on_branch=False))), "a commit outside the branch: stop")
 older = ["production runs bbbb, which is not part of aaaa"]
 ok(any("allow_older" in p for p in gate.problems(**dict(args, older=older))), "production newer: stop, naming allow_older")
 ok(gate.problems(**dict(args, older=older, allow_older=True)) == [], "allow_older lets a deliberate rollback through")
