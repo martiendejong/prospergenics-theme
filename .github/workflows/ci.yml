@@ -6,7 +6,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [master, design/new-hero-2026-10]
+    branches: [main, develop, design/new-hero-2026-10]
 
 permissions:
   contents: read
