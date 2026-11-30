@@ -272,11 +272,29 @@ def read_remote_json(ftp, path):
 
 
 def download_tree(ftp, remote_base, files, dest):
+    """Download each file; web0168/web0157 now and then drop the control connection mid-run (EOFError),
+    so reconnect on the same object and retry the file (up to 5 times)."""
     for rel in files:
         local = os.path.join(dest, *rel.split("/"))
         os.makedirs(os.path.dirname(local), exist_ok=True)
-        with open(local, "wb") as f:
-            ftp.retrbinary(f"RETR {remote_base}/{rel}", f.write)
+        for attempt in range(1, 6):
+            try:
+                with open(local, "wb") as f:
+                    ftp.retrbinary(f"RETR {remote_base}/{rel}", f.write)
+                break
+            except (EOFError, OSError, ftplib.error_temp) as e:
+                cred = getattr(ftp, "_cred", None)
+                if attempt == 5 or not cred:
+                    raise
+                print(f"  connection dropped while downloading {rel} ({e!r}), reconnecting (attempt {attempt})")
+                time.sleep(2 * attempt)
+                try:
+                    ftp.close()
+                except Exception:
+                    pass
+                ftp.connect(FTP_HOST, FTP_PORT, timeout=60)
+                ftp.login(cred["username"], cred["password"])
+                ftp.prot_p()
 
 
 class Uploader:
