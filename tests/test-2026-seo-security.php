@@ -161,7 +161,7 @@ echo "Meta descriptions\n";
 $fp = prospergenics_2026_front_page_meta();
 $len = mb_strlen( $fp['description'] );
 ok( $len >= 70 && $len <= 160, "homepage description is $len characters (70-160)" );
-ok( 'ProsperGenics — Create value' === $fp['title'], 'homepage sharing title matches the page title' );
+ok( 'ProsperGenics — Create value together' === $fp['title'], 'homepage sharing title matches the og:title of the page (30+ characters, #5322)' );
 ok( 'Blog post body. Section More.' === prospergenics_2026_summarize( '<p>Blog post body.</p><h2>Section</h2><p>More.</p>' ), 'blocks are separated by spaces' );
 $long = prospergenics_2026_summarize( str_repeat( 'value creation ', 30 ) );
 ok( mb_strlen( $long ) <= 155 && '…' === mb_substr( $long, -1 ) && false === strpos( $long, 'creatio…' ), 'long text is cut on a word boundary with an ellipsis' );
@@ -219,7 +219,7 @@ ok( in_array( 'og:url', $names, true ) && ! in_array( 'og:title', $names, true )
 $GLOBALS['_listings'] = false; $GLOBALS['_front'] = false;
 $seo_src = file_get_contents( $theme . '/inc/seo.php' );
 ok( 1 === preg_match( "#remove_action\\( 'wp_head', 'rel_canonical' \\)#", $seo_src ), "core's second canonical (to the homepage) is removed on listings pages" );
-ok( 2 === substr_count( $seo_src, 'prospergenics_2026_is_homepage_request() )' ), 'sharing tags and Organization schema both use the homepage check' );
+ok( substr_count( $seo_src, 'prospergenics_2026_is_homepage_request() )' ) >= 2, 'sharing tags and Organization schema both use the homepage check (the Yoast supplement too)' );
 
 echo "Section pages: description and sharing tags (card #7224)\n";
 // /contact/ and /register/ had no description; /courses/ and /projects/ no og/twitter tags.
