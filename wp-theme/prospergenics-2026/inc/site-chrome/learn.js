@@ -15,8 +15,7 @@
   if (!body || !toc || body.hasAttribute('data-pg-sessions')) return;
   body.setAttribute('data-pg-sessions', '');
 
-  var NAMES = { claude: 'Claude Code', 'claude-desktop': 'Claude Desktop', 'chatgpt-desktop': 'ChatGPT Desktop',
-                codex: 'Codex', opencode: 'OpenCode', cursor: 'Cursor', windsurf: 'Windsurf',
+  var NAMES = { claude: 'Claude Code', 'claude-desktop': 'Claude Desktop', 'chatgpt-desktop': 'ChatGPT Desktop', codex: 'Codex', opencode: 'OpenCode', cursor: 'Cursor', windsurf: 'Windsurf',
                 windows: 'Windows', mac: 'macOS', linux: 'Linux' };
   function name(key) { return NAMES[key] || key.charAt(0).toUpperCase() + key.slice(1); }
   function load(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
