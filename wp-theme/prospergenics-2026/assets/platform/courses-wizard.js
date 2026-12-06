@@ -46,6 +46,24 @@
       })
     };
   }
+  /* --- project assignments (card #6463): {required, rubric: [{id, text}]} */
+  function emptyAssign() { return { open: false, on: false, required: true, rubric: [] }; }
+  function assignFromServer(a) {
+    var out = emptyAssign();
+    if (!a) { return out; }
+    out.on = true;
+    out.required = a.required !== false;
+    out.rubric = (a.rubric || []).map(function (r) { return { key: newKey('r'), id: r.id, text: r.text || '' }; });
+    if (!out.rubric.length) { out.rubric.push({ key: newKey('r'), id: '', text: '' }); }
+    return out;
+  }
+  /** null removes the assignment (switched off, or no rubric item written). */
+  function assignPayload(a) {
+    if (!a.on) { return null; }
+    var rubric = a.rubric.filter(function (r) { return r.text.trim(); }).map(function (r) { return { id: r.id || r.key, text: r.text }; });
+    return rubric.length ? { required: !!a.required, rubric: rubric } : null;
+  }
+
   /** Why a question is not shown to learners yet ('' when it is complete). Mirrors quiz.php. */
   function questionProblem(x) {
     if (!x.prompt.trim()) { return 'Write the question.'; }
@@ -65,7 +83,7 @@
       return {
         key: newKey('m'), id: m.id, title: m.title,
         lessons: (m.lessons || []).map(function (l) {
-          return { key: newKey('l'), id: l.id, title: l.title, video_url: l.video_url || '', content: l.content_raw || '', quiz: quizFromServer(l.quiz) };
+          return { key: newKey('l'), id: l.id, title: l.title, video_url: l.video_url || '', content: l.content_raw || '', quiz: quizFromServer(l.quiz), assignment: assignFromServer(l.assignment) };
         })
       };
     }) : []
@@ -84,7 +102,7 @@
     fields.price.value = c.price || 0;
   }
   if (!state.modules.length) {
-    state.modules.push({ key: newKey('m'), id: 0, title: '', lessons: [{ key: newKey('l'), id: 0, title: '', video_url: '', content: '', quiz: emptyQuiz() }] });
+    state.modules.push({ key: newKey('m'), id: 0, title: '', lessons: [{ key: newKey('l'), id: 0, title: '', video_url: '', content: '', quiz: emptyQuiz(), assignment: emptyAssign() }] });
   }
 
   var statusEl = $('#pgc-save-status');
@@ -140,6 +158,7 @@
           '<div class="pgc-field"><label for="' + l.key + '-content">Lesson ' + ln + ' text</label>' +
           '<textarea id="' + l.key + '-content" rows="5" data-field="lcontent">' + esc(l.content) + '</textarea></div>' +
           quizEditorHtml(l, ln) +
+          assignmentEditorHtml(l, ln) +
           '<div class="pgc-item-actions">' +
           '<button type="button" class="pgc-btn pgc-btn--ghost pgc-btn--small" data-action="lesson-up"' + (li === 0 ? ' disabled' : '') + '>Move up<span class="screen-reader-text"> lesson ' + ln + '</span></button>' +
           '<button type="button" class="pgc-btn pgc-btn--ghost pgc-btn--small" data-action="lesson-down"' + (li === m.lessons.length - 1 ? ' disabled' : '') + '>Move down<span class="screen-reader-text"> lesson ' + ln + '</span></button>' +
@@ -205,6 +224,28 @@
     return html;
   }
 
+  function assignmentEditorHtml(l, ln) {
+    var a = l.assignment, k = l.key, n = a.rubric.filter(function (r) { return r.text.trim(); }).length;
+    var html = '<details class="pgc-quiz-edit pgc-assign-edit" data-assign' + (a.open ? ' open' : '') + '><summary>Project assignment for lesson ' + ln + ' (optional): ' +
+      (a.on ? (n ? n + (n === 1 ? ' rubric item' : ' rubric items') : 'no rubric item yet') : 'none') + '</summary>' +
+      '<p class="pgc-help">Learners hand in a link (a GitHub repository or a live site) and notes. A mentor reviews it against your rubric, writes feedback and approves it or asks for changes. The lesson text is the brief.</p>' +
+      '<div class="pgc-quiz-option"><input type="checkbox" id="' + k + '-aon" data-field="aon"' + (a.on ? ' checked' : '') + ' /> <label for="' + k + '-aon">This lesson has a project assignment</label></div>';
+    if (a.on) {
+      html += '<div class="pgc-quiz-option"><input type="checkbox" id="' + k + '-areq" data-field="areq"' + (a.required ? ' checked' : '') + ' /> <label for="' + k + '-areq">Required: the lesson, and so the certificate, waits for an approved project</label></div>' +
+        '<fieldset class="pgc-quiz-opts-edit"><legend>Rubric: what the mentor checks</legend>';
+      a.rubric.forEach(function (r, ri) {
+        var rn = ri + 1;
+        html += '<div class="pgc-quiz-opt-edit" data-o="' + ri + '">' +
+          '<label class="screen-reader-text" for="' + r.key + '-t">Rubric item ' + rn + ' of lesson ' + ln + '</label>' +
+          '<input id="' + r.key + '-t" type="text" maxlength="300" data-field="atext" value="' + esc(r.text) + '" placeholder="For example: the page works on a phone" />' +
+          '<button type="button" class="pgc-btn pgc-btn--ghost pgc-btn--small" data-action="rubric-remove"' + (a.rubric.length <= 1 ? ' disabled' : '') + '>Remove<span class="screen-reader-text"> rubric item ' + rn + ' of lesson ' + ln + '</span></button></div>';
+      });
+      html += '<button type="button" class="pgc-btn pgc-btn--ghost pgc-btn--small" data-action="rubric-add"' + (a.rubric.length >= 10 ? ' disabled' : '') + '>+ Add a rubric item<span class="screen-reader-text"> to lesson ' + ln + '</span></button></fieldset>' +
+        '<p class="pgc-field-error" data-a-warn' + (n ? ' hidden' : '') + '>Learners do not see this assignment yet: write at least one rubric item.</p>';
+    }
+    return html + '</details>';
+  }
+
   function locate(el) {
     var mEl = el.closest('[data-m]');
     var lEl = el.closest('[data-l]');
@@ -242,9 +283,9 @@
 
   // <details> open/closed is kept across re-renders ('toggle' does not bubble: capture it).
   modulesEl.addEventListener('toggle', function (e) {
-    if (!e.target.hasAttribute || !e.target.hasAttribute('data-quiz')) { return; }
+    if (!e.target.hasAttribute || !(e.target.hasAttribute('data-quiz') || e.target.hasAttribute('data-assign'))) { return; }
     var p = locate(e.target), l = state.modules[p.mi] && state.modules[p.mi].lessons[p.li];
-    if (l) { l.quiz.open = e.target.open; }
+    if (l) { if (e.target.hasAttribute('data-assign')) { l.assignment.open = e.target.open; } else { l.quiz.open = e.target.open; } }
   }, true);
 
   modulesEl.addEventListener('input', function (e) {
@@ -257,6 +298,18 @@
       if (field === 'ltitle') { l.title = t.value; }
       if (field === 'lcontent') { l.content = t.value; }
       if (/^(q|o)/.test(field)) { quizInput(t, l, p, field); changed(); return; }
+      if (field === 'aon') {
+        l.assignment.on = t.checked; l.assignment.open = true;
+        if (t.checked && !l.assignment.rubric.length) { l.assignment.rubric.push({ key: newKey('r'), id: '', text: '' }); }
+        renderModules('#' + l.key + '-' + (t.checked ? 'areq' : 'aon')); changed(); return;
+      }
+      if (field === 'areq') { l.assignment.required = t.checked; changed(); return; }
+      if (field === 'atext') {
+        l.assignment.rubric[p.oi].text = t.value;
+        var aw = t.closest('[data-assign]').querySelector('[data-a-warn]');
+        if (aw) { aw.hidden = l.assignment.rubric.some(function (r) { return r.text.trim(); }); }
+        changed(); return;
+      }
       if (field === 'lvideo') {
         l.video_url = t.value;
         var ok = videoOk(t.value);
@@ -276,10 +329,10 @@
     var p = locate(b), m = state.modules[p.mi];
     switch (a) {
       case 'add-module':
-        state.modules.push({ key: newKey('m'), id: 0, title: '', lessons: [{ key: newKey('l'), id: 0, title: '', video_url: '', content: '', quiz: emptyQuiz() }] });
+        state.modules.push({ key: newKey('m'), id: 0, title: '', lessons: [{ key: newKey('l'), id: 0, title: '', video_url: '', content: '', quiz: emptyQuiz(), assignment: emptyAssign() }] });
         renderModules('#' + state.modules[state.modules.length - 1].key + '-title'); changed(); break;
       case 'add-lesson':
-        m.lessons.push({ key: newKey('l'), id: 0, title: '', video_url: '', content: '', quiz: emptyQuiz() });
+        m.lessons.push({ key: newKey('l'), id: 0, title: '', video_url: '', content: '', quiz: emptyQuiz(), assignment: emptyAssign() });
         renderModules('#' + m.lessons[m.lessons.length - 1].key + '-title'); changed(); break;
       case 'lesson-up': case 'lesson-down':
         var to = a === 'lesson-up' ? p.li - 1 : p.li + 1;
@@ -321,6 +374,16 @@
         if (xr.options.length <= 2) { return; }
         xr.options.splice(p.oi, 1);
         renderModules('#' + xr.options[Math.max(0, p.oi - 1)].key + '-t'); changed(); say('Option removed.'); break;
+      case 'rubric-add':
+        var ar = m.lessons[p.li].assignment;
+        if (ar.rubric.length >= 10) { return; }
+        ar.rubric.push({ key: newKey('r'), id: '', text: '' });
+        renderModules('#' + ar.rubric[ar.rubric.length - 1].key + '-t'); changed(); break;
+      case 'rubric-remove':
+        var ax = m.lessons[p.li].assignment;
+        if (ax.rubric.length <= 1) { return; }
+        ax.rubric.splice(p.oi, 1);
+        renderModules('#' + ax.rubric[Math.max(0, p.oi - 1)].key + '-t'); changed(); say('Rubric item removed.'); break;
       case 'module-remove':
         if (!window.confirm('Remove this module and its lessons?')) { return; }
         state.modules.splice(p.mi, 1);
@@ -386,7 +449,7 @@
     return {
       modules: state.modules.map(function (m) {
         return { key: m.key, id: m.id || 0, title: m.title, lessons: m.lessons.map(function (l) {
-          return { key: l.key, id: l.id || 0, title: l.title, video_url: videoOk(l.video_url) ? l.video_url : '', content: l.content, quiz: quizPayload(l.quiz) };
+          return { key: l.key, id: l.id || 0, title: l.title, video_url: videoOk(l.video_url) ? l.video_url : '', content: l.content, quiz: quizPayload(l.quiz), assignment: assignPayload(l.assignment) };
         }) };
       })
     };
