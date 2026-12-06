@@ -687,7 +687,7 @@
   }
 
   /* ───────────────  COMMUNITY VOICES · flowing review banner  ─────────────── */
-  .voices { position: relative; padding: clamp(10px, 1.6vw, 22px) 0 clamp(20px, 2.6vw, 34px); overflow: hidden; }
+  .voices { position: relative; padding: clamp(10px, 1.6vw, 22px) 0 clamp(20px, 2.6vw, 34px); overflow: hidden; overflow: clip; /* clip, unlike hidden, can never be scrolled sideways by focus (card 7225) */ }
   .voices-head { max-width: 1500px; margin: 0 auto; padding: 0 clamp(24px, 5vw, 72px); }
   /* same typography as the alchemy heading and the "Not sure where to start?" block */
   .voices-head h2, .projects-head h2 {
@@ -724,7 +724,11 @@
      While focus is inside, no edge fade and no scroll-zoom, so the whole ring is visible; the ring
      sits just inside the card, which is nearly as wide as a phone screen. */
   .flow:focus-within { -webkit-mask-image: none; mask-image: none; transform: none !important; }
-  a.flow-card:focus-visible { outline-offset: -3px; border-radius: 6px; }
+  /* the ring is drawn by a pseudo-element on top of the card (card 7225): an inset outline sat under
+     the portrait, so at 1440px its top and bottom edges were hidden; dark line with a white inner
+     line so it shows over the photo and over the page */
+  a.flow-card:focus-visible { outline: none; border-radius: 6px; }
+  a.flow-card:focus-visible::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border: 3px solid var(--green-900); border-radius: 6px; box-shadow: inset 0 0 0 2px #fff; }
   .flow-toggle { display: inline-flex; align-items: center; gap: 8px; font-family: 'Sora', sans-serif; font-weight: 600; font-size: 14px; color: var(--green-900); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
   .flow-toggle:hover { border-color: var(--green-700); }
   .flow-toggle.is-stopped .sc-toggle-icon { width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; }
@@ -808,6 +812,12 @@
     .flow-tri2 span { width: 30px; height: 28px; }
     .fc-quote { font-size: 13px; }
     .flow-lens { width: 56vw; height: 256px; }
+  }
+  /* a card never wider than the screen (card 7225): at 436px it overran a 390px phone, so the focus ring
+     was cut on one side; narrower portrait, text column keeps ~178px */
+  @media (max-width: 450px){
+    .flow-card { width: calc(100vw - 16px); grid-template-columns: 180px minmax(0, 1fr); column-gap: 14px; }
+    .fc-portrait { width: 180px; height: 156px; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
   }
 
   /* ───────────────  SERVICES · four cards  ─────────────── */
@@ -1181,7 +1191,8 @@
       </div>
       <div class="proof-visual reveal d2">
         <a class="pv-scale pv-link" href="/courses/">
-          <img loading="lazy" decoding="async" width="1400" height="1050" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/discover-alchemy.webp" alt="A ProsperGenics community session - browse the course material" />
+          <img decoding="async" width="1400" height="1050" data-lazy-src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/discover-alchemy.webp" alt="A ProsperGenics community session - browse the course material" />
+          <noscript><img loading="lazy" decoding="async" width="1400" height="1050" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/discover-alchemy.webp" alt="A ProsperGenics community session - browse the course material" /></noscript>
           <span class="pv-caption">Browse Course Material <span class="arrow">&rarr;</span></span>
         </a>
       </div>
@@ -1608,7 +1619,7 @@
     <button class="launcher-orb" type="button" aria-haspopup="dialog" aria-label="Open ProsperGenics chat">
       <span class="l-ring"></span><span class="l-ring l-ring2"></span>
       <span class="l-blob"></span>
-      <span class="l-photo"><img loading="lazy" decoding="async" fetchpriority="low" width="480" height="640" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/contact-bg.webp" alt="Lessy &amp; Diko — chat with ProsperGenics" /></span>
+      <span class="l-photo"><img decoding="async" width="480" height="640" data-lazy-src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/contact-bg.webp" data-lazy-late alt="Lessy &amp; Diko — chat with ProsperGenics" /><noscript><img decoding="async" width="480" height="640" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/contact-bg.webp" alt="Lessy &amp; Diko — chat with ProsperGenics" /></noscript></span>
       <span class="l-pulse"></span>
     </button>
     <a class="wa-btn" href="https://wa.me/254741619743" target="_blank" rel="noopener" aria-label="Chat with ProsperGenics on WhatsApp" title="Chat with ProsperGenics on WhatsApp">
@@ -1725,19 +1736,29 @@
     (function () {
       const flow = document.querySelector('.flow');
       const track = flow && flow.querySelector('.flow-track');
+      const voices = document.getElementById('voices');
       if (!track) return;
       let shift = 0;
+      // focus can scroll the overflow-hidden strip itself sideways (card 7225, 390px): never leave it scrolled
+      [voices, flow].forEach(function (el) { if (el) el.addEventListener('scroll', function () { if (el.scrollLeft) el.scrollLeft = 0; }); });
       flow.addEventListener('focusin', function (e) {
         const card = e.target.closest ? e.target.closest('.flow-card') : null;
         if (!card) return;
-        const r = card.getBoundingClientRect();
         const mid = document.documentElement.clientWidth / 2;
-        shift += mid - (r.left + r.width / 2);
-        track.style.translate = Math.round(shift) + 'px 0';
+        // :focus-within also drops the strip's scroll-zoom and edge fade, which moves the card, so
+        // measure again after that has been applied and correct, or on a phone the ring ends up
+        // cut off at one edge (card 7225)
+        function centre() {
+          const r = card.getBoundingClientRect();
+          shift += mid - (r.left + r.width / 2);
+          track.style.translate = Math.round(shift) + 'px 0';
+        }
+        centre();
+        window.requestAnimationFrame(function () { window.requestAnimationFrame(centre); });
         // focusing an off-screen link may have scrolled the page sideways (body is overflow-x: hidden)
         // (only when it did: any scroll call would cancel the browser's smooth vertical scroll to the card)
         window.requestAnimationFrame(function () {
-          [document.documentElement, document.body].forEach(function (el) { if (el.scrollLeft) el.scrollLeft = 0; });
+          [document.documentElement, document.body, voices, flow].forEach(function (el) { if (el && el.scrollLeft) el.scrollLeft = 0; });
         });
       });
       flow.addEventListener('focusout', function (e) {
@@ -2162,6 +2183,41 @@
 })();
   </script>
   <!-- /site-chrome:js -->
+  <script>
+    // Card 9235: images below the first screen load only when scrolled to (Chrome's own lazy loading
+    // starts ~1250px early, which on a phone pulled in discover-alchemy before anyone got there).
+    // data-lazy-src loads when the image is within 150px of the viewport; data-lazy-late (the chat
+    // launcher photo, which is on screen from the start but is decoration until someone reaches for
+    // it) waits for the first scroll, touch or key press, or 4 seconds.
+    (function () {
+      var imgs = Array.prototype.slice.call(document.querySelectorAll('img[data-lazy-src]'));
+      function load(img) {
+        var src = img.getAttribute('data-lazy-src');
+        if (src) { img.removeAttribute('data-lazy-src'); img.src = src; }
+      }
+      var late = imgs.filter(function (i) { return i.hasAttribute('data-lazy-late'); });
+      var near = imgs.filter(function (i) { return !i.hasAttribute('data-lazy-late'); });
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } });
+        }, { rootMargin: '0px 0px 150px 0px' });
+        near.forEach(function (i) { io.observe(i); });
+      } else {
+        near.forEach(load);
+      }
+      if (late.length) {
+        var done = false, events = ['scroll', 'pointerdown', 'touchstart', 'keydown'];
+        var go = function () {
+          if (done) return;
+          done = true;
+          events.forEach(function (ev) { window.removeEventListener(ev, go); });
+          late.forEach(load);
+        };
+        events.forEach(function (ev) { window.addEventListener(ev, go, { passive: true }); });
+        setTimeout(go, 4000);
+      }
+    })();
+  </script>
 <?php wp_footer(); ?>
 </body>
 </html>
