@@ -334,11 +334,12 @@ add_action( 'wp_head', function () {
  * (is_front_page()) is already available and correct.
  */
 add_filter( 'pre_option_seo_god_optimizer_enable_opengraph', function ( $v ) {
-    return prospergenics_2026_current_meta() ? false : $v;
+    // /about/ carries its own hand-written tags in page-about.php (current_meta() is empty there), so SEO God's would be a second set
+    return ( prospergenics_2026_current_meta() || is_page( 'about' ) ) ? false : $v;
 } );
 
 add_filter( 'pre_option_seo_god_optimizer_enable_twitter_cards', function ( $v ) {
-    return prospergenics_2026_current_meta() ? false : $v;
+    return ( prospergenics_2026_current_meta() || is_page( 'about' ) ) ? false : $v;
 } );
 
 /**
