@@ -132,6 +132,30 @@ add_action( 'init', function () {
     ) );
 }, 5 );
 
+/**
+ * Cards 6366 / 6436 / 7224: /blog/ now redirects to /articles/, but the SEO God plugin's
+ * seo_god_article type also claims the 'articles' archive. Its rewrite rule is added after ours
+ * and wins, so /articles/ showed the plugin's empty "No articles found" page with no description
+ * or sharing tags. The theme's pg_article archive owns /articles/: the plugin's type keeps its
+ * single-post URLs but loses the archive (pure, so it can be tested).
+ */
+function prospergenics_articles_claim_archive( $args, $post_type ) {
+    if ( 'seo_god_article' !== $post_type || ! is_array( $args ) ) {
+        return $args;
+    }
+    if ( empty( $args['has_archive'] ) ) {
+        return $args;
+    }
+    $slug = ( is_string( $args['has_archive'] ) )
+        ? $args['has_archive']
+        : ( ( is_array( $args['rewrite'] ?? null ) && isset( $args['rewrite']['slug'] ) ) ? $args['rewrite']['slug'] : $post_type );
+    if ( 'articles' === trim( (string) $slug, '/' ) ) {
+        $args['has_archive'] = false;
+    }
+    return $args;
+}
+add_filter( 'register_post_type_args', 'prospergenics_articles_claim_archive', 99, 2 );
+
 // Cover images: only for articles, so blog posts keep their current behaviour.
 add_action( 'after_setup_theme', function () {
     add_theme_support( 'post-thumbnails', array( 'pg_article' ) );
