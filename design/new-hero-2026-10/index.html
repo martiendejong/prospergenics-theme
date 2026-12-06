@@ -878,10 +878,11 @@
 
   /* /services:css */
   /* homepage only: the fixed chat launcher (orb + WhatsApp, bottom right) never covers the section.
-     The button row keeps out of the right 300px of the viewport, as the hero's CTA does, and the
-     section ends with enough room that, scrolled to its end, the cards sit above the launcher
+     The grid and button row keep out of the right 300px of the viewport, as the hero's CTA does,
+     and the section ends with enough room that, scrolled to its end, the cards sit above the launcher
      (desktop: 30px + 186px orb; from 880px down the compact 96px orb). */
   .svc-section { padding-bottom: 180px; }
+  @media (min-width: 881px){ .svc-section .svc-grid { padding-right: max(0px, calc(300px - max(0px, (100vw - 1500px) / 2) - clamp(24px, 5vw, 72px))); } }
   @media (min-width: 881px){ .svc-section .svc-cta { padding-right: max(0px, calc(300px - max(0px, (100vw - 1500px) / 2) - clamp(24px, 5vw, 72px))); } }
   @media (max-width: 880px){ .svc-section { padding-bottom: 150px; } }
 
@@ -1566,7 +1567,7 @@
         </div>
       </article>
       <article class="svc-card">
-        <figure class="svc-media"><img src="assets/seomagic-hero.webp" width="854" height="480" alt="" loading="lazy" decoding="async" style="object-position:50% 0%" /><figcaption class="svc-ex">Example: our SEO tool</figcaption></figure>
+        <figure class="svc-media"><img src="assets/seomagic.webp" width="1054" height="610" alt="" loading="lazy" decoding="async" style="object-position:50% 20%" /><figcaption class="svc-ex">Example: our SEO tool</figcaption></figure>
         <div class="svc-body">
           <h3 class="svc-name">Online presence</h3>
           <p class="svc-promise">Websites, SEO, AI-optimisation and social media that get you found.</p>
