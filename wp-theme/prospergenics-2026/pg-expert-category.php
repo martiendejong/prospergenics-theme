@@ -44,7 +44,7 @@ get_template_part( 'header' );
           <?php endforeach; ?>
         </div>
       <?php else : ?>
-        <p>No experts in this category yet. <a href="<?php echo esc_url( home_url( 'security' === $cat_slug ? '/profile/security/' : '/profile/expert/' ) ); ?>">Apply to be listed.</a></p>
+        <p>No experts in this category yet. <a href="<?php echo esc_url( home_url( '/profile/expert/' ) ); ?>">Apply to be listed.</a></p>
       <?php endif; ?>
     </div>
   </section>

@@ -73,7 +73,6 @@ require get_template_directory() . '/inc/indexnow.php';
 require get_template_directory() . '/inc/platform-search.php';   // #6393 /find/: people by skill, project or problem
 require get_template_directory() . '/inc/platform-articles.php';
 require get_template_directory() . '/inc/platform-profiles.php';
-require get_template_directory() . '/inc/security-experts.php'; // security expert profiles, requests and MCP (needs experts + profiles, loaded below/above by hook time)
 require get_template_directory() . '/inc/members-directory.php'; // #6516/#6517 /members/ cards from PROFILES (people.json)
 require get_template_directory() . '/inc/services.php';          // #7219 /services/ cards and "What you get", from services.json (as on the homepage)
 require get_template_directory() . '/inc/listings-pages.php';    // #6538 jengo-listings cards: the branded pattern, no letter tiles

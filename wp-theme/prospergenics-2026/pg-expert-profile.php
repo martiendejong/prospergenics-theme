@@ -16,11 +16,6 @@ if ( ! $expert ) {
 	exit;
 }
 
-// Security experts have a richer profile of their own (inc/security-experts/).
-if ( function_exists( 'pgse_serve_profile' ) && pgse_serve_profile( $expert ) ) {
-	exit;
-}
-
 add_filter( 'pre_get_document_title', function () use ( $expert ) {
 	return esc_html( $expert['name'] ) . ' - AI Expert at ProsperGenics';
 } );
