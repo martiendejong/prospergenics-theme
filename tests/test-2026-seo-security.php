@@ -166,6 +166,15 @@ ok( 'Blog post body. Section More.' === prospergenics_2026_summarize( '<p>Blog p
 $long = prospergenics_2026_summarize( str_repeat( 'value creation ', 30 ) );
 ok( mb_strlen( $long ) <= 155 && '…' === mb_substr( $long, -1 ) && false === strpos( $long, 'creatio…' ), 'long text is cut on a word boundary with an ellipsis' );
 
+echo "One set of sharing tags on the homepage (card 6528)\n";
+$home_src = file_get_contents( $root . '/design/new-hero-2026-10/index.html' );
+foreach ( array( 'Join ProsperGenics to grow professionally' ) as $banned ) {
+	ok( false === strpos( $home_src, $banned ) && false === strpos( file_get_contents( $theme . '/front-page.php' ), $banned ), "homepage source and generated front-page.php do not hard-code the old description \"$banned\"" );
+}
+ok( 0 === preg_match( '/<meta (?:property="og:(?:type|site_name|title|description|url|image)"|name="twitter:)/', $home_src ), 'index.html prints no og/twitter title, description, url or image of its own (the theme prints the one set in wp_head)' );
+$seo_src = file_get_contents( $theme . '/inc/seo.php' );
+ok( false !== strpos( $seo_src, "is_page( 'about' )" ) && false !== strpos( $seo_src, 'pre_option_seo_god_optimizer_enable_opengraph' ), 'SEO God og/twitter output is also switched off on /about/ (it prints its own tags in the page head)' );
+
 echo "Structured data\n";
 $schema = prospergenics_2026_front_page_schema();
 $types  = array_map( function ( $n ) { return $n['@type']; }, $schema['@graph'] );

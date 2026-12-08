@@ -188,7 +188,8 @@
 .pgc-lesson-content{margin-bottom:28px;}
 .pgc-lesson-content img,.pgc-lesson-content iframe{max-width:100%;height:auto;}
 .pgc-locked{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;font-size:16px;line-height:1.6;}
-.pgc-locked a{color:var(--green-700);}
+/* not the buttons in the box: "Log in to enrol" is white on green and the link colour made it invisible */
+.pgc-locked a:not(.pgc-btn){color:var(--green-700);}
 .pgc-complete{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:28px;}
 .pgc-done-note{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--green-900);}
 .pgc-done-note .pgc-icon{color:var(--green-600);}

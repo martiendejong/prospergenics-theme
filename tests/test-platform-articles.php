@@ -213,6 +213,16 @@ foreach ( array( 'init', 'pre_get_posts', 'rest_api_init', 'wp_after_insert_post
 ok( false === strpos( $src, '__return_true' ), 'no REST route is public (no __return_true permission callback)' );
 ok( false !== strpos( $src, "'permission_callback' => 'prospergenics_articles_clap_permission'" ), 'the clap route has a permission callback' );
 ok( false !== strpos( $src, "do_action( 'prospergenics_platform_content_saved', \$post_id, 'article' )" ), 'fires prospergenics_platform_content_saved with type article' );
+echo "The theme owns /articles/ (cards 6366, 6436, 7224)\n";
+ok( isset( $GLOBALS['_hooks']['register_post_type_args'] ), 'hooks register_post_type_args' );
+$sg = array( 'public' => true, 'has_archive' => 'articles', 'rewrite' => array( 'slug' => 'articles' ) );
+ok( false === prospergenics_articles_claim_archive( $sg, 'seo_god_article' )['has_archive'], "SEO God's seo_god_article loses its 'articles' archive" );
+ok( false === prospergenics_articles_claim_archive( array( 'has_archive' => true, 'rewrite' => array( 'slug' => 'articles' ) ), 'seo_god_article' )['has_archive'], 'has_archive true on slug articles is dropped too' );
+ok( 'seo-notes' === prospergenics_articles_claim_archive( array( 'has_archive' => 'seo-notes' ), 'seo_god_article' )['has_archive'], 'an archive elsewhere is left alone' );
+ok( 'articles' === prospergenics_articles_claim_archive( $sg, 'pg_article' )['has_archive'], 'other post types are untouched' );
+ok( true === prospergenics_articles_claim_archive( array( 'has_archive' => true ), 'seo_god_article' )['has_archive'], 'has_archive true on its own slug is left alone' );
+$src0 = file_get_contents( $theme . '/inc/articles/seo.php' );
+ok( false !== strpos( $src0, "is_post_type_archive( 'pg_article' )" ) && false !== strpos( $src0, "'description'" ), '/articles/ gets a meta description and og/twitter tags (inc/articles/seo.php)' );
 ok( false !== strpos( $src, "'has_archive'     => 'articles'" ) && false !== strpos( $src, "register_post_type( 'pg_article'" ), 'pg_article with its archive at /articles/' );
 ok( false !== strpos( $src, "'show_in_rest'    => true" ), 'pg_article uses the block editor (show_in_rest)' );
 foreach ( array( 'pg_article_category', 'pg_article_tag', 'pg_series' ) as $tax ) {
