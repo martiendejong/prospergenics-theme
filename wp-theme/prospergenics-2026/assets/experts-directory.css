@@ -1,0 +1,25 @@
+/* /experts/ directory and /experts/category/<slug>/ (cards, hero, category tabs).
+   The markup comes from inc/experts/render.php; before this file the cards were unstyled and a
+   card without a photo let its pattern cover the whole viewport. */
+.pg-inner .l-hero--experts { padding: clamp(36px,6vw,72px) 0 clamp(10px,2vw,24px); position: relative; overflow: hidden; }
+.pg-inner .l-hero--experts::before { content:""; position:absolute; width:620px; height:620px; right:-240px; top:-80px; border-radius:50%; background:radial-gradient(circle,var(--green-100),transparent 65%); opacity:.7; pointer-events:none; }
+.pg-inner .l-hero--experts .wrap, .pg-inner .l-list .wrap, .pg-inner .experts-cats { max-width:1080px; margin:0 auto; padding-left:clamp(22px,5vw,72px); padding-right:clamp(22px,5vw,72px); position:relative; z-index:1; }
+.pg-inner .l-hero--experts .eyebrow { display:inline-flex; align-items:center; gap:10px; font-family:'Sora',sans-serif; font-weight:600; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--green-700); padding:8px 14px 8px 10px; border-radius:999px; background:var(--green-100); border:1px solid rgba(34,166,90,.2); }
+.pg-inner .l-hero--experts .eyebrow .dot { width:7px; height:7px; border-radius:50%; background:var(--green-500); box-shadow:0 0 0 4px rgba(52,199,89,.22); }
+.pg-inner .l-hero--experts h1 { font-family:'Gabarito',sans-serif; font-weight:800; font-size:clamp(38px,6vw,72px); line-height:1; letter-spacing:-.03em; margin-top:22px; max-width:20ch; }
+.pg-inner .l-hero--experts .lede { margin-top:22px; max-width:56ch; font-size:clamp(16.5px,1.8vw,19.5px); line-height:1.6; color:#27402f; }
+.pg-inner .experts-cats { display:flex; flex-wrap:wrap; gap:10px; margin:22px auto 0; }
+.pg-inner .ecat { font-family:'Sora',sans-serif; font-weight:600; font-size:13.5px; text-decoration:none; color:var(--green-900); background:#fff; border:1px solid var(--line); border-radius:999px; padding:8px 16px; }
+.pg-inner .ecat:hover { border-color:var(--green-500); }
+.pg-inner .ecat-active { background:var(--green-900); color:#fff; border-color:var(--green-900); }
+.pg-inner .l-list .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:clamp(18px,2.5vw,28px); padding:clamp(28px,4vw,48px) 0 clamp(40px,6vw,72px); }
+.pg-inner .pcard { display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:0 18px 44px -30px rgba(11,32,22,.4); transition:transform .25s var(--ease), box-shadow .25s var(--ease); }
+.pg-inner .pcard:hover { transform:translateY(-4px); box-shadow:0 26px 54px -30px rgba(11,32,22,.5); }
+.pg-inner .pc-media { position:relative; height:240px; overflow:hidden; background:linear-gradient(165deg,var(--green-100),var(--paper-2) 70%); }
+.pg-inner .pc-media img { width:100%; height:100%; object-fit:cover; }
+.pg-inner .pc-body { padding:18px 20px 22px; }
+.pg-inner .pc-body h2 { font-family:'Gabarito',sans-serif; font-weight:800; font-size:20px; letter-spacing:-.01em; color:var(--ink); }
+.pg-inner .pc-role { font-size:13.5px; color:var(--green-700); font-weight:600; margin:4px 0 10px; font-family:'Sora',sans-serif; }
+.pg-inner .pc-line { font-size:14.5px; line-height:1.55; color:#27402f; margin-bottom:12px; }
+.pg-inner .pc-body .chips { display:flex; flex-wrap:wrap; gap:7px; }
+.pg-inner .pc-body .chip { font-family:'Sora',sans-serif; font-weight:600; font-size:12px; color:var(--green-900); background:var(--green-100); border:1px solid rgba(34,166,90,.25); border-radius:999px; padding:5px 12px; }
