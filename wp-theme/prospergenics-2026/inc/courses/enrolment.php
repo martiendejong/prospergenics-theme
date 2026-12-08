@@ -181,6 +181,11 @@ function prospergenics_courses_set_lesson_complete( $user_id, $lesson_id, $done 
 			if ( $quiz_block ) {
 				return $quiz_block;
 			}
+			// ... and one with a required project assignment only once a mentor approved it (card #6463, assignment.php).
+			$assignment_block = prospergenics_courses_assignment_completion_block( $user_id, $lesson->ID );
+			if ( $assignment_block ) {
+				return $assignment_block;
+			}
 			$map[ $lesson->ID ] = time();
 		}
 	} else {
@@ -321,6 +326,13 @@ function prospergenics_courses_notices() {
 		'quiz_finished' => 'Quiz passed. Congratulations, you completed the course! Your certificate is ready.',
 		'quiz_finished_unverified' => 'Quiz passed. Congratulations, you completed the course! Confirm your email address to receive your certificate.',
 		'quiz_rate'     => 'Too many attempts in a short time. Wait a minute and try again.',
+		'project_submitted' => 'Project handed in. A mentor will review it and you will get an email.',
+		'project_bad_link'  => 'Add a link that starts with https:// (for example your GitHub repository or the live site).',
+		'project_approved'  => 'This project is already approved.',
+		'review_approved'   => 'Review saved: approved. The learner was emailed.',
+		'review_changes'    => 'Review saved: changes requested. The learner was emailed.',
+		'review_incomplete' => 'Say what should change: write a summary or a comment on a rubric item.',
+		'review_done'       => 'This submission was already reviewed.',
 	);
 }
 

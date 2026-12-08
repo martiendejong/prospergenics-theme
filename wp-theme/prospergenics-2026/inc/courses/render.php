@@ -83,7 +83,7 @@ function prospergenics_courses_notice_html() {
 	if ( ! isset( $notices[ $key ] ) ) {
 		return '';
 	}
-	$error = in_array( $key, array( 'error', 'paid', 'quiz_required', 'quiz_rate' ), true );
+	$error = in_array( $key, array( 'error', 'paid', 'quiz_required', 'quiz_rate', 'project_bad_link', 'review_incomplete' ), true );
 	return '<div class="pgc-notice' . ( $error ? ' pgc-notice--error' : '' ) . '" role="' . ( $error ? 'alert' : 'status' ) . '">' . esc_html( $notices[ $key ] ) . '</div>';
 }
 
