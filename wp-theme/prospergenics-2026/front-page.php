@@ -894,7 +894,7 @@
   /* homepage only: the fixed chat launcher (orb + WhatsApp, bottom right) never covers the section.
      The grid and button row keep out of the right 300px of the viewport, as the hero's CTA does,
      and the section ends with enough room that, scrolled to its end, the cards sit above the launcher
-     (desktop: 30px + 186px orb; from 880px down the compact 96px orb). */
+     (desktop: 30px + 149px orb; from 880px down the compact 96px orb). */
   .svc-section { padding-bottom: 180px; }
   @media (min-width: 881px){ .svc-section .svc-grid { padding-right: max(0px, calc(300px - max(0px, (100vw - 1500px) / 2) - clamp(24px, 5vw, 72px))); } }
   @media (min-width: 881px){ .svc-section .svc-cta { padding-right: max(0px, calc(300px - max(0px, (100vw - 1500px) / 2) - clamp(24px, 5vw, 72px))); } }
@@ -1003,7 +1003,7 @@
   .launcher { position: fixed; right: 30px; bottom: 30px; z-index: 60; display: flex; align-items: flex-end; gap: 12px; }
   .launcher-orb, .launcher .wa-btn, .launcher-bubble { transition: width .35s var(--ease), height .35s var(--ease), left .35s var(--ease), bottom .35s var(--ease), opacity .25s, transform .2s var(--ease); }
   .launcher-orb {
-    position: relative; width: 242px; height: 186px; border: none; background: transparent;
+    position: relative; width: 194px; height: 149px; border: none; background: transparent;
     padding: 0; cursor: pointer; filter: drop-shadow(0 20px 38px rgba(11,32,22,.44));
     transition: transform .2s var(--ease);
   }
@@ -1032,16 +1032,16 @@
     background: var(--green-500); border: 2.5px solid #fff; animation: pulse 2s infinite;
   }
   /* the CoachOS panel defaults to bottom:88px (embed.js inline CSS) which half-covers the orb;
-     lift it above the launcher (30px bottom + 186px orb + 20px gap) and shorten it to fit.
+     lift it above the launcher (30px bottom + 149px orb + 20px gap) and shorten it to fit.
      Phones (<= 560px) get their own rule below body.launcher-compact .co-embed-panel (#8078). */
   @media (min-width: 561px){
-    .co-embed-panel { bottom: 236px !important; height: min(560px, calc(100vh - 268px)) !important; }
+    .co-embed-panel { bottom: 200px !important; height: min(560px, calc(100vh - 232px)) !important; }
   }
   /* the photo is scaled 2.5x inside a clipped circle and the decorative rings orbit around the launcher; their boxes would otherwise swallow taps around the launcher - taps fall through to the button instead */
   .launcher-orb .l-photo, .launcher-orb .l-ring { pointer-events: none; }
   @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(52,199,89,.55);} 70%{box-shadow:0 0 0 13px rgba(52,199,89,0);} 100%{box-shadow:0 0 0 0 rgba(52,199,89,0);} }
   .launcher-bubble {
-    position: absolute; z-index: 5; right: 272px; bottom: 60px; white-space: nowrap;
+    position: absolute; z-index: 5; right: 224px; bottom: 48px; white-space: nowrap;
     background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 11px 16px;
     box-shadow: var(--shadow); font-family:'Sora',sans-serif; font-weight:700; font-size:13.5px; color: var(--green-900);
   }
