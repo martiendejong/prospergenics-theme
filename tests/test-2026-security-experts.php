@@ -63,6 +63,9 @@ foreach ( array( 'schema', 'data', 'tokens', 'api', 'mcp' ) as $f ) { require $t
 echo "schema\n";
 list( $c, $e ) = pgse_sanitize_profile( array( 'headline' => "  <b>Pentester</b>\n  ", 'story' => str_repeat( 'x', 2000 ), 'bogus' => 'x' ) );
 ok( $c['headline'] === 'Pentester', 'tags stripped, whitespace collapsed' );
+list( $c2 ) = pgse_sanitize_profile( array( 'stats' => array( array( 'value' => '<48h', 'label' => 'first response' ), array( 'value' => '<script>alert(1)</script>12', 'label' => '<b>x</b>' ) ) ) );
+ok( $c2['stats'][0]['value'] === '<48h', 'a value like "<48h" survives (it is text, not a tag)' );
+ok( $c2['stats'][1]['value'] === 'alert(1)12' && $c2['stats'][1]['label'] === 'x', 'real tags are stripped' );
 ok( mb_strlen( $c['story'] ) === 1500, 'story capped at 1500' );
 ok( ! isset( $c['bogus'] ) && ! array_key_exists( 'location', $c ), 'unknown and absent keys are not touched' );
 list( $c, $e ) = pgse_sanitize_profile( array( 'radar' => array( array( 'name' => 'Web', 'value' => 150 ), array( 'name' => 'Cloud', 'value' => -5 ), array( 'name' => 'AI', 'value' => '77' ) ) ) );

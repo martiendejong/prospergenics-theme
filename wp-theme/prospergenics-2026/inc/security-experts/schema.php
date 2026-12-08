@@ -39,7 +39,10 @@ function pgse_empty_profile() {
 
 function pgse_str( $v, $max ) {
 	$v = is_scalar( $v ) ? (string) $v : '';
-	$v = trim( preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', wp_strip_all_tags( $v ) ) );
+	// Remove real HTML tags only (a tag starts with a letter, "!" or "/"): "<48h" is text, not markup.
+	// Output is escaped everywhere regardless; this keeps stored data free of markup.
+	$v = preg_replace( '/<\/?[a-z!][^>]*>?/i', '', $v );
+	$v = trim( preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $v ) );
 	return mb_substr( $v, 0, $max );
 }
 

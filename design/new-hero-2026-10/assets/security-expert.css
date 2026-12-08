@@ -15,7 +15,7 @@
   .se-back { display:inline-flex; align-items:center; gap:8px; font-family:'Sora',sans-serif; font-weight:600; font-size:15px; color:var(--green-700); text-decoration:none; }
 
   .se-ribbon { display:inline-block; font-family:'Sora',sans-serif; font-weight:700; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#8a5a00; background:#fff3cf; border:1px dashed #d9a400; border-radius:999px; padding:6px 14px; margin-bottom:16px; }
-  .se-s-hero { position:relative; overflow:hidden; color:#e6f7ec; background:radial-gradient(1100px 520px at 85% -10%, #1a7a46 0%, transparent 60%), linear-gradient(170deg,#0b2016 0%,#0f3d28 100%); padding:clamp(38px,6vw,76px) 0 clamp(54px,7vw,92px); }
+  .se-s-hero { padding-top:clamp(70px,8vw,110px) !important; position:relative; overflow:hidden; color:#e6f7ec; background:radial-gradient(1100px 520px at 85% -10%, #1a7a46 0%, transparent 60%), linear-gradient(170deg,#0b2016 0%,#0f3d28 100%); padding:clamp(38px,6vw,76px) 0 clamp(54px,7vw,92px); }
   .se-s-hero::before { content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(134,224,166,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(134,224,166,.07) 1px,transparent 1px); background-size:44px 44px; -webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 0%,transparent 70%); mask-image:radial-gradient(ellipse at 70% 30%,#000 0%,transparent 70%); }
   .se-s-hero .se-wrap { position:relative; z-index:2; display:grid; grid-template-columns:300px minmax(0,1fr); gap:clamp(28px,5vw,64px); align-items:center; }
   .se-s-hero h1 { color:#fff; font-weight:800; font-size:clamp(36px,5.4vw,64px); line-height:1; letter-spacing:-.03em; margin-top:18px; text-shadow:none; }
