@@ -7,7 +7,7 @@
  * Run with: php tests/test-2026-security-experts.php
  */
 
-$theme = dirname( __DIR__ ) . '/wp-theme/prospergenics-2026/inc/security-experts/';
+$theme = dirname( __DIR__ ) . "/design/new-hero-2026-10/wp/inc/security-experts/";
 $failures = 0;
 function ok( $c, $m ) { global $failures; if ( $c ) { echo "  PASS  $m\n"; } else { echo "  FAIL  $m\n"; $failures++; } }
 
