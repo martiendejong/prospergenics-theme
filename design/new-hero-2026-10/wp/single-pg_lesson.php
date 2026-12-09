@@ -63,6 +63,7 @@ get_header();
       $pgc_video = (string) get_post_meta($pgc_lesson->ID, '_pg_courses_video_url', true);
       $pgc_video = prospergenics_courses_video_source($pgc_video) ? $pgc_video : '';
       $pgc_quiz_open = prospergenics_courses_lesson_has_quiz($pgc_lesson->ID) && !($pgc_enrolled && prospergenics_courses_quiz_passed($pgc_user, $pgc_lesson->ID));
+      $pgc_project_open = !$pgc_quiz_open && ($pgc_assignment = prospergenics_courses_get_assignment($pgc_lesson->ID)) && $pgc_assignment['required'] && !($pgc_enrolled && prospergenics_courses_assignment_approved($pgc_user, $pgc_lesson->ID));
     ?>
       <p class="pgc-lesson-tools">
         <a class="pgc-btn pgc-btn--ghost pgc-btn--small" href="<?= esc_url(prospergenics_courses_notes_url($pgc_lesson)) ?>" download>Download notes (PDF)</a>
@@ -79,6 +80,9 @@ get_header();
       <?php // quiz:start (card #6461, inc/courses/quiz.php) ?>
       <?php echo prospergenics_courses_quiz_html($pgc_lesson, $pgc_user, $pgc_enrolled); // escaped inside; '' without a quiz ?>
       <?php // quiz:end ?>
+      <?php // project:start (card #6463, inc/courses/assignment.php) ?>
+      <?php echo prospergenics_courses_assignment_html($pgc_lesson, $pgc_user, $pgc_enrolled); // escaped inside; '' without an assignment ?>
+      <?php // project:end ?>
 
       <div class="pgc-complete">
         <?php if ($pgc_enrolled) : ?>
@@ -87,11 +91,13 @@ get_header();
             <?php echo prospergenics_courses_action_form('pg_courses_complete', 'pg_courses_complete_' . $pgc_lesson->ID, array('lesson_id' => $pgc_lesson->ID, 'done' => 0), 'Mark as not complete', 'pgc-btn pgc-btn--ghost pgc-btn--small'); ?>
           <?php elseif ($pgc_quiz_open) : ?>
             <p class="pgc-muted">Pass the quiz above to complete this lesson.</p>
+          <?php elseif ($pgc_project_open) : ?>
+            <p class="pgc-muted">Hand in your project above. This lesson is complete when a mentor approves it.</p>
           <?php else : ?>
             <?php echo prospergenics_courses_action_form('pg_courses_complete', 'pg_courses_complete_' . $pgc_lesson->ID, array('lesson_id' => $pgc_lesson->ID, 'done' => 1, 'next' => $pgc_next ? $pgc_next->ID : 0), $pgc_next ? 'Mark as complete and continue' : 'Mark as complete'); ?>
           <?php endif; ?>
         <?php else : ?>
-          <p class="pgc-muted">You are previewing this lesson as an editor. Learners mark lessons complete here<?php echo $pgc_quiz_open ? ', by passing the quiz' : ''; ?>.</p>
+          <p class="pgc-muted">You are previewing this lesson as an editor. Learners mark lessons complete here<?php echo $pgc_quiz_open ? ', by passing the quiz' : ($pgc_project_open ? ', when a mentor approves their project' : ''); ?>.</p>
         <?php endif; ?>
       </div>
     <?php endif; ?>

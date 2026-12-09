@@ -60,7 +60,16 @@ ok( false !== $at_preload && $at_preload < strpos( $front, '<style' ), 'the prel
 ok( false !== strpos( $src, '<link rel="preload" as="image" href="assets/hero-top-mobile.webp" fetchpriority="high" media="(max-width: 480px)" />' ), 'edited in the design source (index.html), front-page.php is generated' );
 
 echo "Launcher photo\n";
-ok( (bool) preg_match( '~<span class="l-photo"><img loading="lazy" decoding="async" fetchpriority="low" width="480" height="640" src="[^"]*/assets/contact-bg\.webp"~', $front ), 'contact-bg.webp: fetchpriority="low", lazy, size attributes kept' );
+ok( (bool) preg_match( '~<span class="l-photo"><img decoding="async" width="480" height="640" data-lazy-src="[^"]*/assets/contact-bg\.webp" data-lazy-late alt=~', $front ), 'contact-bg.webp (card 9235): no src at load; the photo waits for the first scroll, touch or key press, or 4 s (size attributes kept)' );
+ok( (bool) preg_match( '~<noscript><img [^>]*src="[^"]*/assets/contact-bg\.webp"~', $front ) && (bool) preg_match( '~<noscript><img [^>]*src="[^"]*/assets/discover-alchemy\.webp"~', $front ), 'both deferred images have a <noscript> fallback' );
+ok( (bool) preg_match( '~<img decoding="async" width="1400" height="1050" data-lazy-src="[^"]*/assets/discover-alchemy\.webp"~', $front ), 'discover-alchemy.webp (card 9235): loaded by the observer when within 150px, not by the browser\'s 1250px look-ahead' );
+ok( false !== strpos( $front, "new IntersectionObserver" ) && false !== strpos( $front, "rootMargin: '0px 0px 150px 0px'" ) && false !== strpos( $front, 'setTimeout(go, 4000)' ), 'the loader uses IntersectionObserver with a 150px margin, and a 4 s fallback for the launcher photo' );
+ok( 1 === preg_match( '~preload" as="image" href="[^"]*hero-top-mobile\.webp" fetchpriority="high"~', $front ), 'the hero preload is untouched' );
+echo "Portrait cards (card 7225)\n";
+$fh = file_get_contents( $design . '/index.html' );
+ok( 1 === preg_match( '~a\.flow-card:focus-visible::after \{[^}]*z-index: 5;[^}]*border: 3px solid~', $fh ) && 1 === preg_match( '~a\.flow-card:focus-visible \{ outline: none;~', $fh ), 'the focus ring is drawn above the portrait, on all four sides (an inset outline sat under it)' );
+ok( false !== strpos( $fh, 'overflow: hidden; overflow: clip;' ) && false !== strpos( $fh, "getElementById('voices')" ), '.voices cannot be scrolled sideways by focus (overflow: clip, scrollLeft reset)' );
+ok( 1 === preg_match( '~@media \(max-width: 450px\)\{\s*\.flow-card \{ width: calc\(100vw - 16px\)~', $fh ), 'on phones a portrait card is never wider than the screen' );
 
 echo "Fonts inline\n";
 $fonts_css = file_get_contents( $design . '/assets/fonts/fonts.css' );

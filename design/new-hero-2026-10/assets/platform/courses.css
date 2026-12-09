@@ -188,7 +188,8 @@
 .pgc-lesson-content{margin-bottom:28px;}
 .pgc-lesson-content img,.pgc-lesson-content iframe{max-width:100%;height:auto;}
 .pgc-locked{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px;font-size:16px;line-height:1.6;}
-.pgc-locked a{color:var(--green-700);}
+/* not the buttons in the box: "Log in to enrol" is white on green and the link colour made it invisible */
+.pgc-locked a:not(.pgc-btn){color:var(--green-700);}
 .pgc-complete{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:20px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:28px;}
 .pgc-done-note{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--green-900);}
 .pgc-done-note .pgc-icon{color:var(--green-600);}
@@ -400,3 +401,29 @@
 .pg-apply-hint{font-size:14px;color:#4a5d52;}
 /* the next course after finishing one (ARC-20) */
 .pgc-grid--one{grid-template-columns:minmax(0,380px);}
+
+/* Project assignments with mentor review (card #6463, inc/courses/assignment.php) */
+.pgc-project{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);margin-bottom:28px;}
+.pgc-project-title{font-family:'Gabarito',sans-serif;font-weight:800;font-size:clamp(22px,2.4vw,26px);margin:0 0 6px;}
+.pgc-project-intro{color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:14px;}
+.pgc-project-sub{font-size:17px;font-weight:700;margin:18px 0 8px;}
+.pgc-sub-rubric{margin:0 0 14px;padding-left:20px;display:grid;gap:8px;}
+.pgc-sub-rubric.pgc-sub-rubric--plain{list-style:disc;}
+.pgc-sub-rubric li.is-met{color:#0b6b3a;}
+.pgc-sub-rubric li.is-unmet{color:#8a3b00;}
+.pgc-sub{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;background:#fafafa;}
+.pgc-sub.is-approved{border-color:#0b6b3a;}
+.pgc-sub.is-changes{border-color:#8a3b00;}
+.pgc-sub-status{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;border:1px solid currentColor;}
+.pgc-sub-status--submitted{color:#245b9e;}
+.pgc-sub-status--changes{color:#8a3b00;}
+.pgc-sub-status--approved{color:#0b6b3a;}
+.pgc-sub-notes,.pgc-sub-comment,.pgc-sub-summary{white-space:normal;overflow-wrap:anywhere;margin:6px 0 0;}
+.pgc-sub-review-title{font-size:16px;font-weight:700;margin:12px 0 6px;}
+.pgc-project-form .pgc-field{margin-bottom:14px;}
+.pgc-reviews{margin-top:32px;}
+.pgc-review{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:12px 0;}
+.pgc-review>summary{cursor:pointer;font-weight:700;}
+.pgc-review-item{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;}
+.pgc-review-item legend{font-weight:600;padding:0 6px;}
+.pgc-reviews-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;}

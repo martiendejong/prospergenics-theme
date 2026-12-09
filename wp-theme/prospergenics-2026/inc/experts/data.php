@@ -86,19 +86,24 @@ function prospergenics_experts_all( $category = '' ) {
 		if ( isset( $out[ $slug ] ) ) {
 			continue; // curated takes precedence
 		}
+		if ( function_exists( 'pgse_is_researcher' ) && pgse_is_researcher( $user->ID ) ) {
+			continue; // credited security researchers are not experts: they have their own page (/security-researchers/)
+		}
 		$cats = (array) json_decode( (string) get_user_meta( $user->ID, '_pg_expert_categories', true ), true );
 		if ( $category && ! in_array( $category, $cats, true ) ) {
 			continue;
 		}
+		$sec = function_exists( 'pgse_has_profile' ) && pgse_has_profile( $user->ID ) ? pgse_get_profile( $user->ID ) : null;
 		$out[ $slug ] = array(
 			'type'       => 'user',
 			'slug'       => $slug,
 			'name'       => $user->display_name,
 			'role'       => (string) get_user_meta( $user->ID, '_pg_expert_title', true ),
-			'quote'      => '',
+			'quote'      => $sec ? (string) $sec['quote'] : '',
 			'img'        => '',
+			'photo_url'  => $sec && function_exists( 'prospergenics_profiles_photo_url' ) ? (string) prospergenics_profiles_photo_url( $user->ID, 'medium' ) : '',
 			'pos'        => 'center',
-			'expertises' => array(),
+			'expertises' => $sec ? array_map( function ( $r ) { return array( 'name' => $r['name'] ); }, array_slice( $sec['radar'], 0, 3 ) ) : array(),
 			'categories' => $cats,
 			'bio'        => (string) get_user_meta( $user->ID, '_pg_expert_bio', true ),
 			'links'      => (array) json_decode( (string) get_user_meta( $user->ID, '_pg_expert_links', true ), true ),

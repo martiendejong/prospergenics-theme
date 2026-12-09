@@ -22,6 +22,7 @@
  *                                                      at most 60 requests a minute per learner;
  *                                                      refused for a quiz lesson until it is passed)
  *   POST               /courses/lessons/{id}/quiz   grade quiz answers on the server (quiz.php, #6461)
+ *   GET|POST           /courses/lessons/{id}/assignment   own project submission / hand in (assignment.php, #6463)
  *   GET                /courses/{id}/certificate
  *   GET                /courses/me
  * Public
@@ -134,7 +135,13 @@ function prospergenics_courses_rest_lesson( WP_Post $l, $full = false ) {
 			if ( $out['has_quiz'] && $user_id ) {
 				$out['quiz_passed'] = prospergenics_courses_quiz_passed( $user_id, $l->ID );
 			}
+			// The rubric is shown on the lesson page; the learner's own status is in assignment.php.
+			$out['has_assignment'] = prospergenics_courses_lesson_has_assignment( $l->ID );
+			if ( $out['has_assignment'] && $user_id ) {
+				$out['assignment_approved'] = prospergenics_courses_assignment_approved( $user_id, $l->ID );
+			}
 			if ( current_user_can( 'edit_post', $l->ID ) ) {
+				$out['assignment']     = prospergenics_courses_get_assignment( $l->ID, true );
 				$out['content']['raw'] = $l->post_content;
 				$out['quiz']           = prospergenics_courses_get_quiz( $l->ID, true );
 			}
@@ -304,6 +311,9 @@ function prospergenics_courses_rest_save_child( $type, $parent_id, array $fields
 	if ( 'pg_lesson' === $type && array_key_exists( 'quiz', $fields ) ) {
 		prospergenics_courses_save_quiz( $saved, is_array( $fields['quiz'] ) || is_string( $fields['quiz'] ) ? $fields['quiz'] : array() );
 	}
+	if ( 'pg_lesson' === $type && array_key_exists( 'assignment', $fields ) ) {
+		prospergenics_courses_save_assignment( $saved, is_array( $fields['assignment'] ) || is_string( $fields['assignment'] ) ? $fields['assignment'] : null );
+	}
 	return (int) $saved;
 }
 
@@ -354,6 +364,9 @@ function prospergenics_courses_sync_curriculum( $course_id, array $modules ) {
 			);
 			if ( array_key_exists( 'quiz', $l ) ) {
 				$lfields['quiz'] = $l['quiz']; // only when sent: older clients keep the quiz as it is
+			}
+			if ( array_key_exists( 'assignment', $l ) ) {
+				$lfields['assignment'] = $l['assignment']; // same for the project assignment (#6463)
 			}
 			$lid = prospergenics_courses_rest_save_child( 'pg_lesson', $mid, $lfields, $lid );
 			if ( is_wp_error( $lid ) ) {
@@ -590,7 +603,7 @@ add_action( 'rest_api_init', function () {
 					$parent = $to;
 				}
 				$fields = array();
-				foreach ( array( 'title', 'content', 'video_url', 'order', 'quiz' ) as $f ) {
+				foreach ( array( 'title', 'content', 'video_url', 'order', 'quiz', 'assignment' ) as $f ) {
 					if ( null !== $request[ $f ] ) {
 						$fields[ $f ] = $request[ $f ];
 					}
@@ -606,6 +619,7 @@ add_action( 'rest_api_init', function () {
 				'order'     => array( 'type' => 'integer' ),
 				'module'    => array( 'type' => 'integer' ),
 				'quiz'      => array( 'type' => 'object' ), // {pass_mark, questions}, see quiz.php
+				'assignment' => array( 'type' => array( 'object', 'null' ) ), // {required, rubric}, see assignment.php
 			),
 		),
 		array(
