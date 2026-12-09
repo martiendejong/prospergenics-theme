@@ -287,6 +287,86 @@ PROFILES = [
         "education": [("", "", FALLBACK)],
     },
     {
+        "slug": "boy", "name": "Boy Bakker", "role": "AI Software Specialist, CodeArmy",
+        "tags": ["expert"],
+        "img": None, "initial": "B",
+        "quote": "",
+        "story": "Boy Bakker is an AI software specialist at <a href=\"../../companies/codearmy/\">CodeArmy</a>, a software and AI company in Steenwijk. CodeArmy builds custom systems, AI agents, websites and integrations for businesses across the Netherlands.",
+        "contributions": [
+            ("AI & automation", "Builds AI agents and automation for businesses at CodeArmy."),
+            ("Custom software", "Develops custom systems and portals, and connects them to the tools a business already uses."),
+        ],
+        "expertises": [
+            {"name": "AI agents"},
+            {"name": "Custom software"},
+            {"name": "Automation"},
+            {"name": "Integrations"},
+        ],
+        "work": [
+            ("AI software specialist", "CodeArmy", "Custom software, AI agents, websites and integrations for businesses in the Netherlands."),
+        ],
+        "education": [("", "", FALLBACK)],
+    },
+    {
+        "slug": "toperian", "name": "Purity Toperian", "role": "Social media & content, Community member",
+        "tags": ["member"],
+        "img": "toperian-300x300.webp", "pos": "center 25%",
+        "quote": "",
+        "story": "Purity Toperian grows the ProsperGenics social media presence while learning technical skills such as video editing and content creation. She combines promotion with her own skill development to strengthen the community's digital reach. She joined the team in 2025 to build online visibility.",
+        "contributions": [
+            ("Social media promotion", "Grows the ProsperGenics presence on social media."),
+            ("Content creation", "Learns and applies video editing and content creation to strengthen the community's digital reach."),
+        ],
+        "expertises": [
+            {"name": "Social media"},
+            {"name": "Video editing"},
+            {"name": "Content creation"},
+        ],
+        "work": [
+            ("Social media promotion", "ProsperGenics", "Online visibility for the community, since 2025."),
+        ],
+        "education": [("", "", FALLBACK)],
+    },
+    {
+        "slug": "sonia", "name": "Sonia Sirintai", "role": "Social media & web management, Community member",
+        "tags": ["member"],
+        "img": "sonia-300x300.webp", "pos": "center 25%",
+        "quote": "",
+        "story": "Sonia Sirintai creates the video content and social media posts that bring ProsperGenics to life online. While mastering website management and development with Cursor and React, she keeps the community connected and visible across digital platforms. She joined in 2025 to lead digital content creation.",
+        "contributions": [
+            ("Video & social content", "Creates engaging video content and social media posts for ProsperGenics."),
+            ("Website management", "Manages the community's websites while learning development with Cursor and React."),
+        ],
+        "expertises": [
+            {"name": "Social media"},
+            {"name": "Video content"},
+            {"name": "Website management"},
+            {"name": "React"},
+        ],
+        "work": [
+            ("Digital content creation", "ProsperGenics", "Lead for video and social media content, since 2025."),
+        ],
+        "education": [("", "", FALLBACK)],
+    },
+    {
+        "slug": "benny", "name": "Benny", "role": "Web developer, Community member",
+        "tags": ["member"],
+        "img": None, "initial": "B",
+        "quote": "",
+        "story": "Benny is a web developer from Narok. He builds websites and web applications and brings technical expertise to the ProsperGenics community, combining coding skills with local market knowledge to create digital solutions that serve community needs.",
+        "contributions": [
+            ("Websites & web applications", "Builds websites and web applications for the community."),
+        ],
+        "expertises": [
+            {"name": "Web development"},
+            {"name": "Web applications"},
+        ],
+        "work": [
+            ("Web developer", "ProsperGenics", "Websites and web applications for community needs."),
+        ],
+        "education": [("", "", FALLBACK)],
+    },
+    {
         "slug": "natumi", "name": "Natumi", "role": "Livestock keeper, Community member",
         "tags": ["member"],
         "img": None, "initial": "N",
@@ -413,7 +493,7 @@ PROFILE_PAGE = """<!DOCTYPE html>
           <p class="eyebrow"><span class="dot"></span>{eyebrow}</p>
           <h1 style="margin-top:20px">{name}</h1>
           <p class="p-role">{role}</p>
-          <blockquote class="p-quote">"{quote}"</blockquote>
+          {quote_html}
         </div>
       </div>
     </section>
@@ -582,6 +662,7 @@ def build_profiles():
             head_meta=head_meta(url, f"{m['name']} · ProsperGenics", f"{m['name']}, {m['role']}. Story, value contributions and expertise at ProsperGenics.", image),
             style=STYLE,
             name=m["name"], role=m["role"], quote=m["quote"], story=m["story"],
+            quote_html=(f'<blockquote class="p-quote">"{m["quote"]}"</blockquote>' if m["quote"] else ""),
             eyebrow=eyebrow, portrait=portrait, initial_class=initial_class,
             jsonld=json.dumps(person_jsonld(m, f"{SITE}/people/{m['slug']}/"), indent=2),
             contributions="\n".join(card_item(t, "", d) for t, d in m["contributions"]),
@@ -606,7 +687,7 @@ def list_card(m):
             <div class="pc-body">
               <h2>{m['name']}</h2>
               <div class="pc-role">{m['role']}</div>
-              <p class="pc-line">{m['quote']}</p>
+              {('<p class="pc-line">' + m['quote'] + '</p>') if m['quote'] else ''}
               <div class="chips">
 {chips}
               </div>
@@ -642,8 +723,129 @@ def build_list(folder, tag, title, eyebrow, heading, lede, meta_desc):
     return len(people)
 
 
+# ---- companies: /companies/<slug>/ (a partner company page, linked from its people) ----
+COMPANIES = [
+    {
+        "slug": "codearmy", "name": "CodeArmy", "initial": "C",
+        "tagline": "Software and AI for your business. Built in Steenwijk.",
+        "story": "CodeArmy is a software and AI company in Steenwijk, the Netherlands. It builds custom systems for planning and work orders, connections with the programs a business already uses, AI agents and websites, for companies across the Netherlands.",
+        "offerings": [
+            ("AI & automation", "AI assistants and agents that take work off a team's hands, for example on a website or in WhatsApp."),
+            ("Custom software & portals", "Own systems for planning, work orders and customer portals."),
+            ("Websites & webshops", "Websites and webshops, including booking and ordering, for sectors such as hospitality, catering, rental and transport."),
+            ("Integrations & support", "Connections with existing programs, plus ongoing development and support."),
+        ],
+        "expertises": ["AI agents", "Custom software", "Websites & webshops", "Integrations", "Automation"],
+        "facts": [("Based in", "Steenwijk, the Netherlands"), ("Website", "<a href=\"https://codearmy.nl\" rel=\"noopener\">codearmy.nl</a>")],
+        "people": ["boy"],
+    },
+]
+
+COMPANY_PAGE = (PROFILE_PAGE.split("<body>")[0]
+    .replace('<meta name="description" content="{name}, {role}. Story, value contributions and expertise at ProsperGenics." />',
+             '<meta name="description" content="{description}" />')
+    .replace("<title>{name} \u00b7 ProsperGenics</title>", "<title>{name} \u00b7 ProsperGenics partner</title>")
+    + """<body>
+
+  {site_header}
+
+  <main>
+    <section class="p-hero">
+      <div class="wrap">
+        <div class="p-portrait p-initial">{initial}</div>
+        <div>
+          <p class="eyebrow"><span class="dot"></span>Partner company</p>
+          <h1 style="margin-top:20px">{name}</h1>
+          <p class="p-role">{tagline}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="pv">
+      <div class="wrap">
+        <div class="pv-block">
+          <h2>About <span class="accent">{name}</span></h2>
+          <div class="prose"><p>{story}</p></div>
+        </div>
+        <div class="pv-block">
+          <h2>What they <span class="accent">build</span></h2>
+          <ul class="cards">
+{offerings}
+          </ul>
+        </div>
+        <div class="pv-block">
+          <h2>Expertise</h2>
+          <div class="chips">
+{expertises}
+          </div>
+        </div>
+        <div class="pv-block">
+          <h2>Good to <span class="accent">know</span></h2>
+          <ul class="cards">
+{facts}
+          </ul>
+        </div>
+        <div class="pv-block">
+          <h2>People at <span class="accent">{name}</span></h2>
+          <ul class="cards">
+{people}
+          </ul>
+        </div>
+        <a class="back" href="../../experts/">&larr; Back to the experts</a>
+      </div>
+    </section>
+  </main>
+
+  {site_footer}
+
+  {chrome_js}
+</body>
+</html>
+""")
+
+
+def company_jsonld(c, url):
+    return {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": c["name"],
+        "url": url,
+        "description": c["story"],
+        "address": {"@type": "PostalAddress", "addressLocality": "Steenwijk", "addressCountry": "NL"},
+        "sameAs": ["https://codearmy.nl"] if c["slug"] == "codearmy" else [],
+        "knowsAbout": c["expertises"],
+    }
+
+
+def build_companies():
+    by_slug = {m["slug"]: m for m in PROFILES}
+    for c in COMPANIES:
+        url = f"{SITE}/companies/{c['slug']}/"
+        desc = f"{c['name']}: {c['tagline']} A partner company of ProsperGenics."
+        people = "\n".join(
+            card_item(f"<a href=\"../../people/{s}/\">{by_slug[s]['name']}</a>", "", by_slug[s]["role"])
+            for s in c["people"])
+        html = COMPANY_PAGE.format(
+            site_header=site_chrome.header("../../"), site_footer=site_chrome.footer("../../"),
+            chrome_css=site_chrome.CSS, chrome_js=site_chrome.JS,
+            head_meta=head_meta(url, f"{c['name']} \u00b7 ProsperGenics partner", desc, f"{SITE}/wp-content/themes/prospergenics-2026/assets/og-image.jpg"),
+            style=STYLE, name=c["name"], description=desc, initial=c["initial"], tagline=c["tagline"], story=c["story"],
+            jsonld=json.dumps(company_jsonld(c, url), indent=2),
+            offerings="\n".join(card_item(t, "", d) for t, d in c["offerings"]),
+            expertises="\n".join(f"            <span class=\"chip\">{e}</span>" for e in c["expertises"]),
+            facts="\n".join(card_item(t, "", d) for t, d in c["facts"]),
+            people=people,
+            role="", quote="",
+        )
+        out = os.path.normpath(os.path.join(HERE, "..", "companies", c["slug"]))
+        os.makedirs(out, exist_ok=True)
+        with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
+            f.write(html)
+
+
 def build():
     build_profiles()
+    build_companies()
     n_exp = build_list(
         "experts", "expert", "ProsperGenics experts", "Our experts",
         'Experts who <span class="accent">build value.</span>',

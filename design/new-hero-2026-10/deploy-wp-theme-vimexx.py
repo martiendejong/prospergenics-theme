@@ -121,6 +121,20 @@ def main():
                        io.BytesIO(REDIRECT.format(slug=slug).encode("utf-8")))
         count += 2
 
+    # partner company pages (static, like the profiles): companies/<slug>/index.html
+    COMPANIES = os.path.join(HERE, "companies")
+    if os.path.isdir(COMPANIES):
+        for slug in sorted(os.listdir(COMPANIES)):
+            page = os.path.join(COMPANIES, slug, "index.html")
+            if not os.path.isfile(page):
+                continue
+            with open(page, encoding="utf-8") as f:
+                html = f.read().replace("../../assets/", THEME_ASSETS)
+            remote_dir = f"{REMOTE_ROOT}/companies/{slug}"
+            ensure_dir(ftp, remote_dir)
+            ftp.storbinary(f"STOR {remote_dir}/index.html", io.BytesIO(html.encode("utf-8")))
+            count += 1
+
     # list pages (experts/, community/)
     for folder in LISTS:
         with open(os.path.join(HERE, folder, "index.html"), encoding="utf-8") as f:
