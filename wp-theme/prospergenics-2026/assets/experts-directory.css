@@ -35,7 +35,7 @@
 .pg-inner .pcard--researcher .pc-role { margin-bottom:12px; }
 .pg-inner .contact-badge { position:absolute; top:12px; right:12px; display:inline-flex; align-items:center; gap:6px; font-family:'Sora',sans-serif; font-weight:600; font-size:11.5px; color:var(--green-900); background:#fff; border:1px solid rgba(34,166,90,.35); border-radius:999px; padding:5px 11px 5px 9px; box-shadow:0 6px 16px -8px rgba(11,32,22,.5); }
 .pg-inner .contact-badge::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--green-500); box-shadow:0 0 0 3px rgba(52,199,89,.25); }
-.pg-inner .l-list .grid:has(.pcard--researcher) { padding-bottom:0; }
+.pg-inner .l-list .grid--researchers { grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); padding-bottom:0; } /* three across at desktop width, as in the mockup */
 @media (max-width:560px) {
   .pg-inner .pcard--researcher { display:grid; grid-template-columns:96px minmax(0,1fr); grid-template-rows:auto 1fr; }
   .pg-inner .pcard--researcher .pc-media { grid-row:1 / span 2; height:120px; align-self:start; border-bottom-right-radius:18px; }
@@ -45,6 +45,7 @@
 }
 .pg-inner .thanks { margin-top:clamp(30px,4vw,44px); font-size:16.5px; color:var(--body,#27402f); }
 .pg-inner .report { margin-top:clamp(28px,4vw,44px); margin-bottom:clamp(48px,7vw,88px); background:#fff; border:1px solid var(--line); border-radius:26px; padding:clamp(24px,4vw,40px); box-shadow:0 24px 54px -34px rgba(11,32,22,.45); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px 32px; }
+.pg-inner .report > div { flex:1 1 320px; min-width:0; }
 .pg-inner .report h2 { font-weight:800; font-size:clamp(22px,2.8vw,32px); letter-spacing:-.02em; color:var(--ink); }
 .pg-inner .report h2 .accent { color:var(--green-600); }
 .pg-inner .report p { margin-top:8px; color:var(--muted); font-size:15.5px; max-width:52ch; }
