@@ -201,5 +201,13 @@ ok( false !== strpos( $css, '@media (max-width:720px)' ) && false !== strpos( $c
 ok( false !== strpos( file_get_contents( $theme . '/inc/courses/routing.php' ), "prospergenics_courses_is_course_page()" ), 'assets are only enqueued on course pages' );
 ok( false !== strpos( file_get_contents( $theme . '/inc/courses/data-model.php' ), "'prospergenics_platform_content_saved'" ), 'content saves fire prospergenics_platform_content_saved' );
 
+// Buttons inside the locked-lesson box keep their own colour; "Log in to enrol" was invisible (green on green)
+ok( 1 === preg_match( '/\.pgc-locked a:not\(\.pgc-btn\)\{color:var\(--green-700\)/', $css ) && false === strpos( $css, '.pgc-locked a{' ), 'locked lesson: the link colour does not reach .pgc-btn (Log in to enrol stays white on green)' );
+function pgc_lum( $hex ) { $c = array_map( function ( $i ) use ( $hex ) { $v = hexdec( substr( ltrim( $hex, '#' ), $i, 2 ) ) / 255; return $v <= 0.03928 ? $v / 12.92 : pow( ( $v + 0.055 ) / 1.055, 2.4 ); }, array( 0, 2, 4 ) ); return 0.2126 * $c[0] + 0.7152 * $c[1] + 0.0722 * $c[2]; }
+function pgc_contrast( $a, $b ) { $x = pgc_lum( $a ); $y = pgc_lum( $b ); return ( max( $x, $y ) + 0.05 ) / ( min( $x, $y ) + 0.05 ); }
+ok( 1 === preg_match( '/\.pgc-btn\{[^}]*background:var\(--green-700\);color:#fff/', $css ) && pgc_contrast( '#ffffff', '#1a7a46' ) >= 4.5, '.pgc-btn: white on --green-700 is ' . round( pgc_contrast( '#ffffff', '#1a7a46' ), 1 ) . ':1 (needs 4.5)' );
+$learn_css = file_get_contents( $theme . '/inc/site-chrome/learn.css' );
+ok( 1 === preg_match( '/a\.lf-btn[^{]*\{\s*background: var\(--green-900, #0f3d28\); color: #fff;/', $learn_css ) && pgc_contrast( '#ffffff', '#0f3d28' ) >= 4.5, 'lesson foot "Browse more courses": white on #0f3d28 is ' . round( pgc_contrast( '#ffffff', '#0f3d28' ), 1 ) . ':1 (needs 4.5), links states included' );
+
 echo "\n" . ( $failures ? "$failures FAILED\n" : "All courses tests passed\n" );
 exit( $failures ? 1 : 0 );

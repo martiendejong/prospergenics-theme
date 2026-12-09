@@ -169,3 +169,10 @@
 .learn-body .lesson-header h1 { font-family: 'Sora', system-ui, sans-serif; font-size: clamp(26px, 3vw, 36px); margin: 0 0 8px; }
 .learn-body .try-it, .learn-body .challenge { margin-top: 28px; }
 .learn-body .challenge { padding: 6px 18px 12px; border: 1px dashed var(--green-600, #22a65a); border-radius: 12px; }
+
+/* Cards: "Browse more courses →" at the foot of a lesson was green text on a green button (about 1.2:1).
+   White on the darkest green (about 12:1), whatever the plugin's own link rule says, in every link state. */
+.learn-wrap .learn-foot a.lf-btn, .learn-wrap .learn-foot a.lf-btn:visited, .learn-wrap .learn-foot a.lf-btn:hover, .learn-wrap .learn-foot a.lf-btn:focus-visible {
+  background: var(--green-900, #0f3d28); color: #fff; text-decoration: none;
+}
+.learn-wrap .learn-foot a.lf-btn:focus-visible { outline: 3px solid var(--green-600, #1f8a50); outline-offset: 2px; }

@@ -5,19 +5,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ProsperGenics — Create value</title>
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="ProsperGenics" />
-<meta property="og:title" content="ProsperGenics &#8212; Create value together" />
-<meta property="og:description" content="Join ProsperGenics to grow professionally, create lasting value, and build a thriving global community." />
-<meta property="og:url" content="<?php echo esc_url( home_url( '/' ) ); ?>" />
-<meta property="og:image" content="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/og-image.jpg" />
+<!-- og:/twitter: title, description, url and image are printed once by the theme (inc/seo.php, wp_head); cards 6528/5322 -->
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:locale" content="en_US" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="ProsperGenics &#8212; Create value together" />
-<meta name="twitter:description" content="Join ProsperGenics to grow professionally, create lasting value, and build a thriving global community." />
-<meta name="twitter:image" content="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/og-image.jpg" />
 <link rel="icon" type="image/png" sizes="32x32" href="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/favicon-32x32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/favicon-16x16.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/apple-touch-icon.png" />
@@ -696,7 +687,7 @@
   }
 
   /* ───────────────  COMMUNITY VOICES · flowing review banner  ─────────────── */
-  .voices { position: relative; padding: clamp(10px, 1.6vw, 22px) 0 clamp(20px, 2.6vw, 34px); overflow: hidden; }
+  .voices { position: relative; padding: clamp(10px, 1.6vw, 22px) 0 clamp(20px, 2.6vw, 34px); overflow: hidden; overflow: clip; /* clip, unlike hidden, can never be scrolled sideways by focus (card 7225) */ }
   .voices-head { max-width: 1500px; margin: 0 auto; padding: 0 clamp(24px, 5vw, 72px); }
   /* same typography as the alchemy heading and the "Not sure where to start?" block */
   .voices-head h2, .projects-head h2 {
@@ -733,7 +724,11 @@
      While focus is inside, no edge fade and no scroll-zoom, so the whole ring is visible; the ring
      sits just inside the card, which is nearly as wide as a phone screen. */
   .flow:focus-within { -webkit-mask-image: none; mask-image: none; transform: none !important; }
-  a.flow-card:focus-visible { outline-offset: -3px; border-radius: 6px; }
+  /* the ring is drawn by a pseudo-element on top of the card (card 7225): an inset outline sat under
+     the portrait, so at 1440px its top and bottom edges were hidden; dark line with a white inner
+     line so it shows over the photo and over the page */
+  a.flow-card:focus-visible { outline: none; border-radius: 6px; }
+  a.flow-card:focus-visible::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border: 3px solid var(--green-900); border-radius: 6px; box-shadow: inset 0 0 0 2px #fff; }
   .flow-toggle { display: inline-flex; align-items: center; gap: 8px; font-family: 'Sora', sans-serif; font-weight: 600; font-size: 14px; color: var(--green-900); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
   .flow-toggle:hover { border-color: var(--green-700); }
   .flow-toggle.is-stopped .sc-toggle-icon { width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor; }
@@ -818,6 +813,12 @@
     .fc-quote { font-size: 13px; }
     .flow-lens { width: 56vw; height: 256px; }
   }
+  /* a card never wider than the screen (card 7225): at 436px it overran a 390px phone, so the focus ring
+     was cut on one side; narrower portrait, text column keeps ~178px */
+  @media (max-width: 450px){
+    .flow-card { width: calc(100vw - 16px); grid-template-columns: 180px minmax(0, 1fr); column-gap: 14px; }
+    .fc-portrait { width: 180px; height: 156px; clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); }
+  }
 
   /* ───────────────  SERVICES · four cards  ─────────────── */
   .projects { max-width: 1500px; margin: 0 auto; padding: clamp(28px, 3.6vw, 52px) clamp(24px, 5vw, 72px) 110px; }
@@ -893,7 +894,7 @@
   /* homepage only: the fixed chat launcher (orb + WhatsApp, bottom right) never covers the section.
      The grid and button row keep out of the right 300px of the viewport, as the hero's CTA does,
      and the section ends with enough room that, scrolled to its end, the cards sit above the launcher
-     (desktop: 30px + 186px orb; from 880px down the compact 96px orb). */
+     (desktop: 30px + 149px orb; from 880px down the compact 96px orb). */
   .svc-section { padding-bottom: 180px; }
   @media (min-width: 881px){ .svc-section .svc-grid { padding-right: max(0px, calc(300px - max(0px, (100vw - 1500px) / 2) - clamp(24px, 5vw, 72px))); } }
   @media (min-width: 881px){ .svc-section .svc-cta { padding-right: max(0px, calc(300px - max(0px, (100vw - 1500px) / 2) - clamp(24px, 5vw, 72px))); } }
@@ -1002,7 +1003,7 @@
   .launcher { position: fixed; right: 30px; bottom: 30px; z-index: 60; display: flex; align-items: flex-end; gap: 12px; }
   .launcher-orb, .launcher .wa-btn, .launcher-bubble { transition: width .35s var(--ease), height .35s var(--ease), left .35s var(--ease), bottom .35s var(--ease), opacity .25s, transform .2s var(--ease); }
   .launcher-orb {
-    position: relative; width: 242px; height: 186px; border: none; background: transparent;
+    position: relative; width: 194px; height: 149px; border: none; background: transparent;
     padding: 0; cursor: pointer; filter: drop-shadow(0 20px 38px rgba(11,32,22,.44));
     transition: transform .2s var(--ease);
   }
@@ -1031,16 +1032,16 @@
     background: var(--green-500); border: 2.5px solid #fff; animation: pulse 2s infinite;
   }
   /* the CoachOS panel defaults to bottom:88px (embed.js inline CSS) which half-covers the orb;
-     lift it above the launcher (30px bottom + 186px orb + 20px gap) and shorten it to fit.
+     lift it above the launcher (30px bottom + 149px orb + 20px gap) and shorten it to fit.
      Phones (<= 560px) get their own rule below body.launcher-compact .co-embed-panel (#8078). */
   @media (min-width: 561px){
-    .co-embed-panel { bottom: 236px !important; height: min(560px, calc(100vh - 268px)) !important; }
+    .co-embed-panel { bottom: 200px !important; height: min(560px, calc(100vh - 232px)) !important; }
   }
   /* the photo is scaled 2.5x inside a clipped circle and the decorative rings orbit around the launcher; their boxes would otherwise swallow taps around the launcher - taps fall through to the button instead */
   .launcher-orb .l-photo, .launcher-orb .l-ring { pointer-events: none; }
   @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(52,199,89,.55);} 70%{box-shadow:0 0 0 13px rgba(52,199,89,0);} 100%{box-shadow:0 0 0 0 rgba(52,199,89,0);} }
   .launcher-bubble {
-    position: absolute; z-index: 5; right: 272px; bottom: 60px; white-space: nowrap;
+    position: absolute; z-index: 5; right: 224px; bottom: 48px; white-space: nowrap;
     background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 11px 16px;
     box-shadow: var(--shadow); font-family:'Sora',sans-serif; font-weight:700; font-size:13.5px; color: var(--green-900);
   }
@@ -1190,7 +1191,8 @@
       </div>
       <div class="proof-visual reveal d2">
         <a class="pv-scale pv-link" href="/courses/">
-          <img loading="lazy" decoding="async" width="1400" height="1050" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/discover-alchemy.webp" alt="A ProsperGenics community session - browse the course material" />
+          <img decoding="async" width="1400" height="1050" data-lazy-src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/discover-alchemy.webp" alt="A ProsperGenics community session - browse the course material" />
+          <noscript><img loading="lazy" decoding="async" width="1400" height="1050" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/discover-alchemy.webp" alt="A ProsperGenics community session - browse the course material" /></noscript>
           <span class="pv-caption">Browse Course Material <span class="arrow">&rarr;</span></span>
         </a>
       </div>
@@ -1617,7 +1619,7 @@
     <button class="launcher-orb" type="button" aria-haspopup="dialog" aria-label="Open ProsperGenics chat">
       <span class="l-ring"></span><span class="l-ring l-ring2"></span>
       <span class="l-blob"></span>
-      <span class="l-photo"><img loading="lazy" decoding="async" fetchpriority="low" width="480" height="640" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/contact-bg.webp" alt="Lessy &amp; Diko — chat with ProsperGenics" /></span>
+      <span class="l-photo"><img decoding="async" width="480" height="640" data-lazy-src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/contact-bg.webp" data-lazy-late alt="Lessy &amp; Diko — chat with ProsperGenics" /><noscript><img decoding="async" width="480" height="640" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/contact-bg.webp" alt="Lessy &amp; Diko — chat with ProsperGenics" /></noscript></span>
       <span class="l-pulse"></span>
     </button>
     <a class="wa-btn" href="https://wa.me/254741619743" target="_blank" rel="noopener" aria-label="Chat with ProsperGenics on WhatsApp" title="Chat with ProsperGenics on WhatsApp">
@@ -1734,19 +1736,29 @@
     (function () {
       const flow = document.querySelector('.flow');
       const track = flow && flow.querySelector('.flow-track');
+      const voices = document.getElementById('voices');
       if (!track) return;
       let shift = 0;
+      // focus can scroll the overflow-hidden strip itself sideways (card 7225, 390px): never leave it scrolled
+      [voices, flow].forEach(function (el) { if (el) el.addEventListener('scroll', function () { if (el.scrollLeft) el.scrollLeft = 0; }); });
       flow.addEventListener('focusin', function (e) {
         const card = e.target.closest ? e.target.closest('.flow-card') : null;
         if (!card) return;
-        const r = card.getBoundingClientRect();
         const mid = document.documentElement.clientWidth / 2;
-        shift += mid - (r.left + r.width / 2);
-        track.style.translate = Math.round(shift) + 'px 0';
+        // :focus-within also drops the strip's scroll-zoom and edge fade, which moves the card, so
+        // measure again after that has been applied and correct, or on a phone the ring ends up
+        // cut off at one edge (card 7225)
+        function centre() {
+          const r = card.getBoundingClientRect();
+          shift += mid - (r.left + r.width / 2);
+          track.style.translate = Math.round(shift) + 'px 0';
+        }
+        centre();
+        window.requestAnimationFrame(function () { window.requestAnimationFrame(centre); });
         // focusing an off-screen link may have scrolled the page sideways (body is overflow-x: hidden)
         // (only when it did: any scroll call would cancel the browser's smooth vertical scroll to the card)
         window.requestAnimationFrame(function () {
-          [document.documentElement, document.body].forEach(function (el) { if (el.scrollLeft) el.scrollLeft = 0; });
+          [document.documentElement, document.body, voices, flow].forEach(function (el) { if (el && el.scrollLeft) el.scrollLeft = 0; });
         });
       });
       flow.addEventListener('focusout', function (e) {
@@ -2171,6 +2183,41 @@
 })();
   </script>
   <!-- /site-chrome:js -->
+  <script>
+    // Card 9235: images below the first screen load only when scrolled to (Chrome's own lazy loading
+    // starts ~1250px early, which on a phone pulled in discover-alchemy before anyone got there).
+    // data-lazy-src loads when the image is within 150px of the viewport; data-lazy-late (the chat
+    // launcher photo, which is on screen from the start but is decoration until someone reaches for
+    // it) waits for the first scroll, touch or key press, or 4 seconds.
+    (function () {
+      var imgs = Array.prototype.slice.call(document.querySelectorAll('img[data-lazy-src]'));
+      function load(img) {
+        var src = img.getAttribute('data-lazy-src');
+        if (src) { img.removeAttribute('data-lazy-src'); img.src = src; }
+      }
+      var late = imgs.filter(function (i) { return i.hasAttribute('data-lazy-late'); });
+      var near = imgs.filter(function (i) { return !i.hasAttribute('data-lazy-late'); });
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); load(e.target); } });
+        }, { rootMargin: '0px 0px 150px 0px' });
+        near.forEach(function (i) { io.observe(i); });
+      } else {
+        near.forEach(load);
+      }
+      if (late.length) {
+        var done = false, events = ['scroll', 'pointerdown', 'touchstart', 'keydown'];
+        var go = function () {
+          if (done) return;
+          done = true;
+          events.forEach(function (ev) { window.removeEventListener(ev, go); });
+          late.forEach(load);
+        };
+        events.forEach(function (ev) { window.addEventListener(ev, go, { passive: true }); });
+        setTimeout(go, 4000);
+      }
+    })();
+  </script>
 <?php wp_footer(); ?>
 </body>
 </html>

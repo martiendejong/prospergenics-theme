@@ -40,6 +40,7 @@ function prospergenics_courses_wizard_config() {
 				$l['content_raw'] = $post ? $post->post_content : '';
 				$l['video_url']   = (string) get_post_meta( $l['id'], '_pg_courses_video_url', true );
 				$l['quiz']        = prospergenics_courses_get_quiz( $l['id'], true ); // editors only (checked above)
+				$l['assignment']  = prospergenics_courses_get_assignment( $l['id'], true ); // #6463
 			}
 			unset( $l );
 		}
