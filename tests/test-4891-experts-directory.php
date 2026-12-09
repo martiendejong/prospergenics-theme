@@ -78,9 +78,9 @@ require $theme . '/inc/experts/self-service.php';
 // ═══════════════════════════════════════════
 echo "Categories\n";
 $cats = prospergenics_expert_categories();
-ok( is_array( $cats ) && count( $cats ) === 8, '8 categories defined' );
+ok( is_array( $cats ) && count( $cats ) === 9, '9 categories defined (security experts added the 9th)' );
 $slugs = array_column( $cats, 'slug' );
-foreach ( array( 'ai-agents', 'software-dev', 'web-design', 'wordpress', 'marketing', 'training', 'business', 'art' ) as $expected ) {
+foreach ( array( 'ai-agents', 'software-dev', 'web-design', 'wordpress', 'marketing', 'training', 'business', 'security', 'art' ) as $expected ) {
 	ok( in_array( $expected, $slugs, true ), "category slug '$expected' exists" );
 }
 ok( null !== prospergenics_expert_category( 'ai-agents' ), 'category lookup by slug returns ai-agents' );

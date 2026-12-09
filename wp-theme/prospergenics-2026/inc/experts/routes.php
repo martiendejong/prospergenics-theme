@@ -46,6 +46,15 @@ function prospergenics_experts_route() {
 	return '';
 }
 
+// Styles for the directory + category pages (cards, hero, tabs).
+add_action( 'wp_head', function () {
+	if ( in_array( prospergenics_experts_route(), array( 'directory', 'category' ), true ) ) {
+		$f = get_template_directory() . '/assets/experts-directory.css';
+		echo '<link rel="stylesheet" href="' . esc_url( get_template_directory_uri() . '/assets/experts-directory.css?ver=' . ( file_exists( $f ) ? filemtime( $f ) : '1' ) ) . '" />' . "
+";
+	}
+} );
+
 // Skip the main blog query behind these pages.
 add_filter( 'posts_pre_query', function ( $posts, $query ) {
 	if ( $query->is_main_query() && (
