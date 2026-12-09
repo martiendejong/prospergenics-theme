@@ -227,10 +227,19 @@ function pgr_contact_form_html( array $e, array $state = array() ) {
 	$errors = isset( $state['errors'] ) ? $state['errors'] : array();
 	$old    = isset( $state['old'] ) ? $state['old'] : array();
 	$o      = function ( $k ) use ( $old ) { return isset( $old[ $k ] ) ? esc_attr( $old[ $k ] ) : ''; };
+	$name   = esc_html( $e['name'] );
 	$html   = '<div class="se-req" id="request"><h2>Get in <span class="se-accent">touch</span></h2>'
-		. '<p class="se-hint">Write to ' . esc_html( $e['name'] ) . ' through ProsperGenics. We send your message from info@prospergenics.com to ' . esc_html( $e['name'] ) . ', and a copy stays with the ProsperGenics team so we know who was introduced. Your email address is shared with ' . esc_html( $e['name'] ) . ' so they can reply to you. Nothing is published, and your details are never sold.</p>';
+		. '<p class="se-hint">Write to ' . $name . ' through ProsperGenics. We send your message from info@prospergenics.com to the email address of ' . $name . ', and nobody else receives it. Your email address is shared with ' . $name . ' so they can reply to you. Nothing is published, and your details are never sold.</p>'
+		. '<details class="se-keep"><summary>What we keep</summary><ul>'
+		. '<li>Once the mail server has accepted your message, we delete the message and your address from our records. We keep only the time, the delivery status and a technical message id, for 12 months.</li>'
+		. '<li>If delivery fails, we keep your message and address for up to 30 days, so the ProsperGenics team can try again or forward it. After that it is deleted.</li>'
+		. '<li>To stop abuse we keep a one-way fingerprint of your email address for one day and of your network address for one hour. We do not keep the addresses themselves for this.</li>'
+		. '<li>If something on the form is wrong, what you typed is held for 10 minutes to fill the form in again.</li></ul></details>';
 	if ( ! empty( $state['sent'] ) ) {
-		return $html . '<div class="se-ok">Thank you. Your message has been received and ProsperGenics is passing it on. ' . esc_html( $e['name'] ) . ' decides whether and how to answer.</div></div>';
+		$failed = isset( $state['sent_status'] ) && 'failed' === $state['sent_status'];
+		return $html . ( $failed
+			? '<div class="se-errs" role="status">We could not hand your message to the mail server just now. It was saved for the ProsperGenics team, who will try again or pass it on (kept for at most 30 days). You can also try again later.</div></div>'
+			: '<div class="se-ok" role="status">Your message was handed to the mail server and is on its way to ' . $name . '. "Sent" here means the mail server accepted it; it does not mean it was delivered or read. ' . $name . ' decides whether and how to answer.</div></div>' );
 	}
 	$html .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '#request">';
 	if ( $errors ) {
@@ -248,6 +257,6 @@ function pgr_contact_form_html( array $e, array $state = array() ) {
 		. '<div><label for="se-email">Your email</label><input id="se-email" type="email" name="email" required maxlength="120" value="' . $o( 'email' ) . '" /></div>'
 		. '<div class="se-full"><label for="se-company">Company (optional)</label><input id="se-company" type="text" name="company" maxlength="100" value="' . $o( 'company' ) . '" /></div>'
 		. '<div class="se-full"><label for="se-msg">Your message</label><textarea id="se-msg" name="message" required maxlength="2000">' . ( isset( $old['message'] ) ? esc_textarea( $old['message'] ) : '' ) . '</textarea></div>'
-		. '<div class="se-full se-consent"><label><input type="checkbox" name="consent" value="1" required /> I agree that my message and email address are shared with ' . esc_html( $e['name'] ) . ' and the ProsperGenics team.</label></div>'
+		. '<div class="se-full se-consent"><label><input type="checkbox" name="consent" value="1" required /> I agree that my message and email address are shared with ' . esc_html( $e['name'] ) . '.</label></div>'
 		. '<div class="se-full"><button class="se-btn se-btn-primary" type="submit">Send message</button></div></form></div>';
 }

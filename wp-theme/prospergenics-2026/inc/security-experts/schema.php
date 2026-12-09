@@ -223,7 +223,7 @@ function pgse_sanitize_request( array $in, $kind = 'expert' ) {
 	}
 	if ( empty( $in['consent'] ) ) {
 		$err['consent'] = 'researcher' === $kind
-			? 'Please agree that your message and email address are shared with this person and the ProsperGenics team.'
+			? 'Please agree that your message and email address are shared with this person.'
 			: 'Please agree that your request is shared with this expert.';
 	}
 	return array( $clean, $err );

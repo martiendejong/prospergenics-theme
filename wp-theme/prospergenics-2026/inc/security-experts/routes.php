@@ -56,7 +56,8 @@ function pgse_output_profile( array $e ) {
 	$res   = 'researcher' === $e['kind'];
 	$state = array();
 	if ( isset( $_GET['pgse_sent'] ) ) {
-		$state['sent'] = true;
+		$state['sent']        = true;
+		$state['sent_status'] = 'failed' === (string) $_GET['pgse_sent'] ? 'failed' : 'ok'; // researchers: handed to the mail server, or not
 	} elseif ( isset( $_GET['pgse_err'] ) && preg_match( '/^[0-9a-f]{16}$/', (string) $_GET['pgse_err'] ) ) {
 		$saved = get_transient( 'pgse_form_' . $_GET['pgse_err'] );
 		if ( is_array( $saved ) ) {

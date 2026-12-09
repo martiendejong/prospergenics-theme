@@ -69,8 +69,30 @@ function prospergenics_expert_users_all() {
 $GLOBALS['mails'] = array(); $GLOBALS['mail_fail_first_from'] = false;
 function prospergenics_profiles_send_mail( $to, $subject, $body, $type, $user_id = 0, array $headers = array() ) {
 	$GLOBALS['mails'][] = compact( 'to', 'subject', 'body', 'type', 'headers' );
+	if ( ! empty( $GLOBALS['mail_fail'] ) && 'pgr_relay_failed' !== $type ) { return new WP_Error( 'pg_profiles_mail_failed', 'SMTP refused' ); }
 	return true;
 }
+function wp_generate_password() { return 'x'; }
+const ARRAY_A = 'ARRAY_A';
+/** In-memory stand-in for $wpdb: only the statements the relay log uses. */
+class Fake_Wpdb {
+	public $prefix = 'wp_'; public $rows = array(); public $insert_id = 0; public $last_error = '';
+	function prepare( $sql, ...$args ) { return array( $sql, $args ); }
+	function insert( $t, $d ) { $d['id'] = ++$this->insert_id; $this->rows[ $d['id'] ] = $d; return 1; }
+	function update( $t, $d, $w ) { $this->rows[ $w['id'] ] = array_merge( $this->rows[ $w['id'] ], $d ); return 1; }
+	function get_row( $q, $o = null ) { return $this->rows[ $q[1][0] ] ?? null; }
+	function get_results( $q, $o = null ) {
+		$rows = array_reverse( array_values( $this->rows ) );
+		if ( false !== strpos( $q[0], "status = 'failed'" ) ) { $rows = array_values( array_filter( $rows, function ( $r ) { return 'failed' === $r['status'] && null !== $r['payload']; } ) ); }
+		return $rows;
+	}
+	function query( $q ) {
+		if ( 0 === strpos( $q[0], 'UPDATE' ) ) { foreach ( $this->rows as $id => $r ) { if ( null !== $r['payload'] && $r['created_gmt'] < $q[1][0] ) { $this->rows[ $id ]['payload'] = null; } } }
+		if ( 0 === strpos( $q[0], 'DELETE' ) ) { foreach ( $this->rows as $id => $r ) { if ( $r['created_gmt'] < $q[1][0] ) { unset( $this->rows[ $id ] ); } } }
+		return 1;
+	}
+}
+$GLOBALS['wpdb'] = new Fake_Wpdb(); $GLOBALS['options']['pgr_relay_log_version'] = '2'; $GLOBALS['options']['admin_email'] = 'admin@example.org';
 function pgse_request_get( $id, $u = 0 ) { return $GLOBALS['requests'][ $id ] ?? null; }
 function pgse_request_new_count( $u ) { return 0; }
 function update_post_meta( $id, $k, $v ) { $GLOBALS['postmeta'][ $id ][ $k ] = $v; return true; }
@@ -224,7 +246,9 @@ ok( false === pgse_public( 'test-b' )['verified'], 'even a stray verified flag n
 $on   = pgse_public( 'test-a' );
 $html = pgse_profile_html( $on );
 ok( false !== strpos( $html, 'id="request"' ) && false !== strpos( $html, 'name="expert"' ) && false !== strpos( $html, 'Get in <span' ), 'contact ON: form present' );
-ok( false !== strpos( $html, 'info@prospergenics.com' ) && false !== stripos( $html, 'copy stays with the ProsperGenics team' ) && false !== stripos( $html, 'email address is shared with Test Researcher A' ), 'contact ON: the privacy text says what really happens (relay, team copy, visitor address shared)' );
+ok( false !== strpos( $html, 'info@prospergenics.com' ) && false !== stripos( $html, 'nobody else receives it' ) && false !== stripos( $html, 'email address is shared with Test Researcher A' ), 'contact ON: the form says what happens (relay, nobody else, visitor address shared with the researcher)' );
+ok( false === stripos( $html, 'copy stays' ) && false === strpos( $html, 'and the ProsperGenics team.</label>' ) && false !== strpos( $html, 'shared with Test Researcher A.</label>' ), 'contact ON: no team copy in the intro, and the consent names only the researcher' );
+ok( false !== strpos( $html, 'What we keep' ) && false !== strpos( $html, 'delete the message and your address' ) && false !== strpos( $html, '30 days' ) && false !== strpos( $html, '12 months' ), 'contact ON: the privacy text states what is kept (metadata 12 months, failed messages 30 days)' );
 ok( false === strpos( $html, 'This request goes to this expert only' ) && false === stripos( $html, 'not shared with anyone else' ), 'contact ON: the expert wording "goes to this expert only" is not used' );
 ok( false === strpos( $html, 'real-a@example.org' ) && false === strpos( json_encode( pgse_jsonld( $on ) ), 'real-a@example.org' ), 'the researcher\'s known email is nowhere in the HTML or JSON-LD' );
 ok( false === strpos( json_encode( $on ), 'real-a@example.org' ), 'nor in the public view model' );
@@ -244,12 +268,12 @@ ok( false !== strpos( pgr_index_html( array() ), 'No researchers are listed yet'
 // ───────────── contact relay ─────────────
 echo "contact relay\n";
 $clean = array( 'name' => "Eve\r\nBcc: spy@example.com", 'email' => 'visitor@example.com', 'company' => 'Acme', 'message' => 'Hello, we need a pentest for our new app.' );
-list( $subj, $body, $hdr ) = pgr_relay_message( 'Test Researcher A', $clean, 'info@martiendejong.nl' );
+list( $subj, $body, $hdr ) = pgr_relay_message( 'Test Researcher A', $clean );
 ok( false === strpos( $subj, "\n" ) && false === strpos( $subj, "\r" ), 'subject has no line breaks (no header injection)' );
 ok( 1 === count( $hdr ) && 0 === strpos( $hdr[0], 'Reply-To: ' ) && false === strpos( $hdr[0], "\n" ) && false !== strpos( $hdr[0], '<visitor@example.com>' ), 'exactly one header, Reply-To = the visitor, no injected Bcc' );
 ok( false !== strpos( $body, 'visitor@example.com' ) && false !== strpos( $body, 'info@prospergenics.com' ), 'body names the sender address and the ProsperGenics contact' );
-ok( false !== strpos( $body, 'copy of this introduction went to the ProsperGenics team' ), 'the mail tells the researcher that the team got a copy' );
-ok( 'info@prospergenics.com' === pgr_relay_from() && 'info@martiendejong.nl' === pgr_team_copy_address(), 'From info@prospergenics.com, team copy to info@martiendejong.nl' );
+ok( false !== strpos( $body, 'Nobody else received this message' ) && false === stripos( $body, 'copy' ), 'the mail tells the researcher that nobody else got it (no team copy)' );
+ok( 'info@prospergenics.com' === pgr_relay_from(), 'From info@prospergenics.com' );
 
 // sink
 ok( '' === pgr_mail_sink(), 'no sink on a live host' );
@@ -259,22 +283,55 @@ list( $sto, $sts, $stb ) = pgr_apply_sink( 'real-a@example.org', 'Subject', 'Bod
 ok( 'info@martiendejong.nl' === $sto && false !== strpos( $sts, 'r***@example.org' ) && false === strpos( $sts . $stb, 'real-a@example.org' ), 'sink: recipient replaced, real address masked, never printed in full' );
 
 // full relay through the stubs (test host = sink)
-$GLOBALS['requests'][5] = array( 'id' => 5, 'expert' => 10, 'status' => 'new', 'name' => 'Eve', 'email' => 'visitor@example.com', 'company' => 'Acme', 'message' => 'Hello, we need a pentest for our new app.', 'spam' => false );
 $GLOBALS['mails'] = array();
-$out = pgr_relay_request( 5 );
-ok( $out['sent'] && $out['team'] && 1 === count( $GLOBALS['mails'] ), 'relay is ONE message (the team copy is a Bcc of it)' );
+$vis = array( 'name' => 'Eve', 'email' => 'visitor@example.com', 'company' => 'Acme', 'message' => 'Hello, we need a pentest for our new app.' );
+$out = pgr_relay_submit( $vis, 10 );
+ok( 'sent' === $out['status'] && 1 === count( $GLOBALS['mails'] ), 'relay is ONE message to the researcher (no Bcc, no team copy)' );
 ok( 'pgr_relay' === $GLOBALS['mails'][0]['type'] && 'info@martiendejong.nl' === $GLOBALS['mails'][0]['to'], 'on the test host the mail went to the test inbox, not to the researcher' );
-ok( ! preg_grep( '/^Bcc:/i', $GLOBALS['mails'][0]['headers'] ), 'test host: sink equals the team address, so no duplicate Bcc' );
+ok( ! preg_grep( '/^Bcc:/i', $GLOBALS['mails'][0]['headers'] ), 'no Bcc header at all' );
 ok( false === strpos( json_encode( $GLOBALS['mails'] ), 'real-a@example.org' ), 'the researcher\'s real address does not appear in any outgoing test mail' );
+$row = $GLOBALS['wpdb']->rows[ $out['row'] ];
+ok( 'sent' === $row['status'] && null === $row['payload'] && 1 === $row['attempts'] && 0 === strpos( $row['message_id'], '<pgr.' ), 'success: the message is wiped, status sent, message id and attempt kept' );
+ok( false === strpos( json_encode( $row ), 'visitor@example.com' ) && false === strpos( json_encode( $row ), 'pentest' ), 'success: no visitor address and no message text in the log row' );
 $GLOBALS['home'] = 'https://www.example.org/';
 $GLOBALS['mails'] = array();
-pgr_relay_request( 5 );
-ok( 'real-a@example.org' === $GLOBALS['mails'][0]['to'] && in_array( 'Bcc: info@martiendejong.nl', $GLOBALS['mails'][0]['headers'], true ), 'live host: relay to the known address with an explicit Bcc to the team' );
-ok( 1 === count( $GLOBALS['mails'] ), 'live host: still one message' );
+pgr_relay_submit( $vis, 10 );
+ok( 'real-a@example.org' === $GLOBALS['mails'][0]['to'] && 1 === count( $GLOBALS['mails'] ) && ! preg_grep( '/^Bcc:/i', $GLOBALS['mails'][0]['headers'] ), 'live host: one mail to the known address, nothing else' );
 $GLOBALS['mails'] = array();
-$GLOBALS['requests'][6] = array_merge( $GLOBALS['requests'][5], array( 'id' => 6, 'expert' => 11 ) );
-$res = pgr_relay_request( 6 );
-ok( ! $res['sent'] && ! $GLOBALS['mails'], 'contact OFF (or no address): nothing is relayed' );
+$res = pgr_relay_submit( $vis, 11 );
+ok( 'failed' === $res['status'] && ! preg_grep( '/pgr_relay$/', array_column( $GLOBALS['mails'], 'type' ) ), 'contact OFF (or no address): nothing is relayed' );
+$GLOBALS['wpdb']->rows = array(); $GLOBALS['mails'] = array();
+$sp = pgr_relay_submit( $vis, 10, array( 'honeypot filled' ) );
+ok( 'spam' === $sp['status'] && ! $GLOBALS['mails'] && null === $GLOBALS['wpdb']->rows[ $sp['row'] ]['payload'], 'spam-flagged: not relayed and not kept' );
+
+// failure: the full message is kept, the admin is told without the content, staff can retry, forward, discard; purge
+echo "relay failure, retry, retention\n";
+$GLOBALS['mails'] = array(); $GLOBALS['mail_fail'] = true;
+$f = pgr_relay_submit( $vis, 10 );
+$frow = $GLOBALS['wpdb']->rows[ $f['row'] ];
+ok( 'failed' === $f['status'] && 'failed' === $frow['status'] && false !== strpos( (string) $frow['payload'], 'pentest' ) && false !== strpos( (string) $frow['payload'], 'visitor@example.com' ), 'failure: status failed and the full payload is kept for staff' );
+$admin = array_values( array_filter( $GLOBALS['mails'], function ( $m ) { return 'pgr_relay_failed' === $m['type']; } ) );
+ok( 1 === count( $admin ) && 'admin@example.org' === $admin[0]['to'] && false === strpos( $admin[0]['subject'] . $admin[0]['body'], 'pentest' ) && false === strpos( $admin[0]['subject'] . $admin[0]['body'], 'visitor@example.com' ) && false !== strpos( $admin[0]['subject'], 'see the log' ), 'failure: the admin is mailed "relay failed, see log" without the content' );
+ok( 1 === count( pgr_failed_relays() ), 'failed list holds it' );
+list( $okr ) = pgr_relay_retry( $f['row'] );
+ok( ! $okr && 'failed' === $GLOBALS['wpdb']->rows[ $f['row'] ]['status'] && 2 === $GLOBALS['wpdb']->rows[ $f['row'] ]['attempts'], 'retry while the mail server still refuses: stays failed, attempts counted' );
+$GLOBALS['mail_fail'] = false; $GLOBALS['mails'] = array();
+list( $okr ) = pgr_relay_retry( $f['row'] );
+$frow = $GLOBALS['wpdb']->rows[ $f['row'] ];
+ok( $okr && 'sent' === $frow['status'] && null === $frow['payload'] && 3 === $frow['attempts'], 'retry succeeds: sent and the message is wiped' );
+$f2 = null; $GLOBALS['mail_fail'] = true; $f2 = pgr_relay_submit( $vis, 10 ); $GLOBALS['mail_fail'] = false; $GLOBALS['mails'] = array();
+list( $fo ) = pgr_relay_forward( $f2['row'], 'staff@example.org' );
+ok( $fo && 'staff@example.org' === $GLOBALS['mails'][0]['to'] && false !== strpos( $GLOBALS['mails'][0]['body'], 'pentest' ), 'staff can forward a failed message to themselves' );
+ok( pgr_relay_discard( $f2['row'] ) && null === $GLOBALS['wpdb']->rows[ $f2['row'] ]['payload'] && 'discarded' === $GLOBALS['wpdb']->rows[ $f2['row'] ]['status'], 'staff can discard it' );
+// retention
+$GLOBALS['wpdb']->rows = array();
+$now = 1800000000;
+foreach ( array( 'young' => 5, 'old' => 31, 'ancient' => 400 ) as $k => $days ) {
+	$GLOBALS['wpdb']->insert( 't', array( 'created_gmt' => gmdate( 'Y-m-d H:i:s', $now - $days * 86400 ), 'status' => 'failed', 'payload' => '{"x":1}' ) );
+}
+pgr_relay_purge( $now );
+$left = array_values( $GLOBALS['wpdb']->rows );
+ok( 2 === count( $left ) && null !== $left[0]['payload'] && null === $left[1]['payload'], 'purge: a failed payload is wiped after 30 days, the metadata row after 12 months' );
 
 // avatar, health, guard form
 echo "avatar, health and guard

@@ -92,3 +92,6 @@
   .se-links { list-style:none; margin:14px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:10px; }
   .se-links a { display:inline-block; font-family:'Sora',sans-serif; font-weight:600; font-size:14px; color:var(--green-900); background:var(--green-100); border:1px solid rgba(34,166,90,.25); border-radius:999px; padding:8px 16px; text-decoration:none; }
   .se-links a:hover { background:#fff; }
+  .se-keep { margin:0 0 20px; max-width:60ch; font-size:14px; color:var(--muted); }
+  .se-keep summary { cursor:pointer; font-family:'Sora',sans-serif; font-weight:600; color:var(--green-700); }
+  .se-keep ul { margin:8px 0 0 18px; }

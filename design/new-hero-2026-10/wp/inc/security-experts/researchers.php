@@ -118,7 +118,7 @@ function pgr_mail_sink() {
 	return ( '-' !== $sink && is_email( $sink ) ) ? $sink : '';
 }
 
-/** The address of the ProsperGenics team copy of every relayed introduction. */
+/** The ProsperGenics test inbox: only the default recipient of the mail health check (relayed messages go to nobody else than the researcher). */
 function pgr_team_copy_address() {
 	$to = defined( 'PGR_TEAM_COPY' ) ? (string) PGR_TEAM_COPY : 'info@martiendejong.nl';
 	$to = (string) apply_filters( 'pgr_team_copy_to', $to );
@@ -172,18 +172,20 @@ function pgr_without_mail( callable $fn ) {
  * @param string $from_name    Display name for the forced From.
  * @return true|WP_Error
  */
-function pgr_send_mail( $to, $subject, $body, $type, $user_id = 0, array $headers = array(), $from_address = '', $from_name = '', $bcc = '' ) {
+function pgr_send_mail( $to, $subject, $body, $type, $user_id = 0, array $headers = array(), $from_address = '', $from_name = '', $message_id = '' ) {
 	list( $to, $subject, $body ) = pgr_apply_sink( $to, $subject, $body );
-	if ( '' !== $bcc && is_email( $bcc ) && 0 !== strcasecmp( $bcc, $to ) ) {
-		$headers[] = 'Bcc: ' . $bcc; // explicit Bcc: the team's copy is part of the very same message
-	}
-	if ( '' === $from_address ) {
+	if ( '' === $from_address && '' === $message_id ) {
 		return prospergenics_profiles_send_mail( $to, $subject, $body, $type, $user_id, $headers );
 	}
 	// The site's SMTP mu-plugin forces From in phpmailer_init (priority 10); override it later, for this one mail only.
-	$force = function ( $phpmailer ) use ( $from_address, $from_name ) {
+	$force = function ( $phpmailer ) use ( $from_address, $from_name, $message_id ) {
 		try {
-			$phpmailer->setFrom( $from_address, $from_name, false );
+			if ( '' !== $from_address ) {
+				$phpmailer->setFrom( $from_address, $from_name, false );
+			}
+			if ( '' !== $message_id ) {
+				$phpmailer->MessageID = $message_id; // known up front, so the log can name the message the mail server accepted
+			}
 		} catch ( \Exception $e ) { // keep the default sender: the mail still goes out
 			unset( $e );
 		}

@@ -74,6 +74,17 @@ function pgr_admin_page() {
 			set_transient( 'pgr_plan_' . $token, array( 'user' => get_current_user_id(), 'plan' => $plan ), 15 * MINUTE_IN_SECONDS );
 			$plan = array( 'token' => $token, 'items' => $plan );
 		}
+	} elseif ( in_array( $action, array( 'retry', 'forward', 'discard' ), true ) ) {
+		$id = isset( $_POST['pgr_id'] ) ? (int) $_POST['pgr_id'] : 0;
+		if ( 'retry' === $action ) {
+			list( , $msg ) = pgr_relay_retry( $id );
+		} elseif ( 'forward' === $action ) {
+			$me            = wp_get_current_user();
+			list( , $msg ) = pgr_relay_forward( $id, $me->user_email );
+		} else {
+			$msg = pgr_relay_discard( $id ) ? 'Discarded.' : 'Nothing to discard.';
+		}
+		$errors[] = $msg;
 	} elseif ( 'health' === $action ) {
 		$e        = pgr_health_run();
 		$errors[] = 'Health check: ' . ( $e['ok'] ? 'the mail server accepted the test mail (token ' . $e['token'] . ').' : 'FAILED: ' . $e['error'] );
@@ -140,20 +151,38 @@ function pgr_admin_page() {
 		echo '</tbody></table>';
 	}
 
-	echo '<h2>Recent relayed messages</h2><p class="description">Log of every message passed on (SMTP leaves no Sent copy, so this is the record). The team copy is a Bcc of the same mail.</p>';
-	$rel = pgr_recent_relays( 20 );
-	if ( ! $rel ) {
-		echo '<p>None.</p>';
+	// Failed relays still hold their message: staff can retry, forward to themselves, or discard.
+	echo '<h2 id="pgr-failed">Failed relays (message kept ' . (int) PGR_FAILED_RETENTION_DAYS . ' days)</h2>';
+	$failed = pgr_failed_relays( 50 );
+	if ( ! $failed ) {
+		echo '<p>None. A message that the mail server accepted is wiped from the log at once.</p>';
 	} else {
-		echo '<table class="widefat striped"><thead><tr><th>When (UTC)</th><th>Researcher</th><th>Visitor</th><th>To</th><th>From</th><th>Outcome</th></tr></thead><tbody>';
-		foreach ( $rel as $r ) {
-			$u = get_userdata( (int) $r['researcher_id'] );
-			echo '<tr><td>' . esc_html( $r['created_gmt'] ) . '</td><td>' . esc_html( $u ? $u->display_name : '?' ) . '</td><td>' . esc_html( $r['visitor_name'] ) . '</td><td>' . esc_html( $r['to_masked'] ) . ' (bcc ' . esc_html( $r['bcc'] ) . ')</td><td>' . esc_html( $r['from_used'] ?: 'default sender' ) . '</td><td>' . ( (int) $r['sent'] ? 'accepted by the mail server' : 'FAILED: ' . esc_html( $r['error'] ) ) . '</td></tr>';
+		echo '<table class="widefat striped"><thead><tr><th>When (UTC)</th><th>Researcher</th><th>Visitor</th><th>Message</th><th>Error</th><th>Action</th></tr></thead><tbody>';
+		foreach ( $failed as $f ) {
+			$c = json_decode( (string) $f['payload'], true );
+			$c = is_array( $c ) ? $c : array( 'name' => '?', 'email' => '?', 'message' => '?', 'company' => '' );
+			$u = get_userdata( (int) $f['researcher_id'] );
+			echo '<tr><td>' . esc_html( $f['created_gmt'] ) . '</td><td>' . esc_html( $u ? $u->display_name : '?' ) . '</td><td>' . esc_html( $c['name'] . ( $c['company'] ? ' (' . $c['company'] . ')' : '' ) ) . '<br />' . esc_html( $c['email'] ) . '</td><td style="max-width:28rem;white-space:pre-wrap">' . esc_html( $c['message'] ) . '</td><td>' . esc_html( (string) $f['error'] ) . '<br />attempts: ' . (int) $f['attempts'] . '</td><td>'
+				. '<form method="post" style="display:inline">' . wp_nonce_field( 'pgr_admin', '_pgr_nonce', true, false ) . '<input type="hidden" name="pgr_id" value="' . (int) $f['id'] . '" />'
+				. '<button class="button" name="pgr_action" value="retry">Retry</button> <button class="button" name="pgr_action" value="forward">Forward to me</button> <button class="button" name="pgr_action" value="discard" data-c="Delete this message without sending it?" onclick="return confirm(this.dataset.c)">Discard</button></form></td></tr>';
 		}
 		echo '</tbody></table>';
 	}
 
-	echo '<h2>Mail delivery health</h2><p class="description">A test mail from ' . esc_html( pgr_relay_from() ) . ' to ' . esc_html( pgr_health_to() ) . ' runs daily. It proves the mail server accepts that sender; whether it lands in the inbox can be checked by looking for the token in the subject.</p>';
+	echo '<h2>Recent relays (metadata only)</h2><p class="description">Time, researcher, status and message id, kept 12 months. No message text and no visitor address once the mail server accepted it. "Accepted" means the mail server took the message; later bounces are not seen here.</p>';
+	$rel = pgr_recent_relays( 20 );
+	if ( ! $rel ) {
+		echo '<p>None.</p>';
+	} else {
+		echo '<table class="widefat striped"><thead><tr><th>When (UTC)</th><th>Researcher</th><th>Status</th><th>From</th><th>Message id</th></tr></thead><tbody>';
+		foreach ( $rel as $r ) {
+			$u = get_userdata( (int) $r['researcher_id'] );
+			echo '<tr><td>' . esc_html( $r['created_gmt'] ) . '</td><td>' . esc_html( $u ? $u->display_name : '?' ) . '</td><td>' . esc_html( $r['status'] ) . ( 'failed' === $r['status'] || 'spam' === $r['status'] ? ': ' . esc_html( (string) $r['error'] ) : '' ) . '</td><td>' . esc_html( $r['from_used'] ?: '-' ) . '</td><td><code>' . esc_html( $r['message_id'] ) . '</code></td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+
+	echo '<h2>Mail delivery health</h2><p class="description">A test mail from ' . esc_html( pgr_relay_from() ) . ' to ' . esc_html( pgr_health_to() ) . ' runs daily. It proves that the mail server accepts that sender. It does not see bounces after acceptance; whether the mail lands in the inbox can be checked by looking for the token in the subject.</p>';
 	echo '<form method="post">' . wp_nonce_field( 'pgr_admin', '_pgr_nonce', true, false ) . '<input type="hidden" name="pgr_action" value="health" /><button class="button" type="submit">Run the health check now</button></form>';
 	$h = pgr_health_log();
 	if ( $h ) {

@@ -4,10 +4,14 @@
  *
  * CONTACT (only where staff switched it on, default OFF): a visitor writes on the researcher's page,
  * ProsperGenics relays the message to the address the researcher gave us, FROM info@prospergenics.com,
- * Reply-To = the visitor, with an explicit Bcc to the team (info@martiendejong.nl) so the introduction
- * is visible, and a row in the relay log table (SMTP sends leave no Sent copy). The researcher's address never leaves the server (not in HTML, JSON-LD or any JSON); the
- * visitor's address is only seen by the researcher and the team, and the form says so.
- * Store first, mail second (like every form on the site): the request is a private post before any mail.
+ * Reply-To = the visitor. The message goes ONLY to the researcher (no Bcc, no team copy). The researcher's
+ * address never leaves the server (not in HTML, JSON-LD or any JSON); the visitor's address is only seen by the
+ * researcher, and the form says so.
+ *
+ * WHAT IS KEPT (the privacy text on the form says exactly this): the message is written to the relay table first (so a crash
+ * cannot lose it) and wiped as soon as the mail server has accepted it; then only metadata stays (time, researcher, status,
+ * message id) for 12 months. If delivery FAILS the full message stays for 30 days so staff can retry or forward it from
+ * wp-admin; the admin is told by mail that a relay failed, without the content. Spam-flagged messages are not kept at all.
  *
  * INVITATION (mode "account"): a mail with a single-use link (7 days) to the address we know. The link opens a
  * page with a button (so mail scanners do not use it up); the button creates a normal WordPress password-reset
@@ -36,7 +40,7 @@ function pgr_header_text( $s, $max = 60 ) {
  *
  * @param array $clean Sanitized request (pgse_sanitize_request): name, email, company, message.
  */
-function pgr_relay_message( $researcher_name, array $clean, $team_address ) {
+function pgr_relay_message( $researcher_name, array $clean ) {
 	$vname   = pgr_header_text( $clean['name'] );
 	$subject = 'Introduction via ProsperGenics: ' . ( '' !== $vname ? $vname : 'a visitor' );
 	$body    = 'Hello ' . pgr_header_text( $researcher_name, 80 ) . ",\n\n"
@@ -45,7 +49,7 @@ function pgr_relay_message( $researcher_name, array $clean, $team_address ) {
 		. 'Email: ' . $clean['email'] . "\n\n"
 		. "Message:\n" . $clean['message'] . "\n\n"
 		. "You can simply reply to this mail: your answer goes straight to the sender. You do not have to answer. If you do not want to be contacted through ProsperGenics, tell us at info@prospergenics.com and we switch the contact form off.\n\n"
-		. "--\nSent by ProsperGenics on behalf of a visitor. A copy of this introduction went to the ProsperGenics team (Bcc).\n";
+		. "--\nSent by ProsperGenics on behalf of a visitor. Nobody else received this message.\n";
 	$headers = array( 'Reply-To: ' . ( '' !== $vname ? $vname . ' ' : '' ) . '<' . $clean['email'] . '>' );
 	return array( $subject, $body, $headers );
 }
@@ -88,8 +92,6 @@ function pgr_handle_contact_post( array $e ) {
 	$post = wp_unslash( $_POST );
 	unset( $post['type'], $post['timeframe'] ); // researchers have no engagement types
 	list( $clean, $errors ) = pgse_sanitize_request( $post, 'researcher' );
-	$clean['type']      = '';
-	$clean['timeframe'] = '';
 	if ( ! $errors ) {
 		$limit = pgr_rate_check( $e['user_id'], $clean['email'] );
 		if ( '' !== $limit ) {
@@ -113,66 +115,165 @@ function pgr_handle_contact_post( array $e ) {
 		exit;
 	}
 	$reasons = prospergenics_spam_reasons( $clean['message'], $post );
-	$id      = pgse_request_create( $e['user_id'], $clean, (bool) $reasons, $reasons );
-	if ( ! is_wp_error( $id ) && ! $reasons ) {
+	if ( ! $reasons ) {
 		pgr_rate_check( $e['user_id'], $clean['email'], true );
-		pgr_relay_request( $id ); // outcome recorded on the request; the visitor sees the same page either way
 	}
-	wp_safe_redirect( add_query_arg( 'pgse_sent', '1', $back ) . '#request' );
+	$out = pgr_relay_submit( $clean, (int) $e['user_id'], $reasons );
+	// A bot-flagged message looks the same as a delivered one (no signal for bots); a real delivery failure is told honestly.
+	wp_safe_redirect( add_query_arg( 'pgse_sent', 'failed' === $out['status'] ? 'failed' : 'ok', $back ) . '#request' );
 	exit;
 }
 
+/* ───────────────────────── relay: send, log, retry ───────────────────────── */
+
+const PGR_FAILED_RETENTION_DAYS = 30;
+const PGR_META_RETENTION_DAYS   = 365;
+const PGR_PURGE_HOOK            = 'pgr_relay_purge_cron';
+
+/** A fresh Message-ID for one send attempt (so the log can say which message the mail server accepted). */
+function pgr_new_message_id() {
+	$host = (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+	return '<pgr.' . bin2hex( random_bytes( 12 ) ) . '@' . ( '' !== $host ? $host : 'prospergenics.com' ) . '>';
+}
+
 /**
- * Relay one stored request. From = info@prospergenics.com (forced for this mail only); when the mail server
- * refuses that sender, the same mail goes out once more with the site's default sender, and that is recorded.
+ * Hand one message to the mail server. From = info@prospergenics.com (forced for this mail only); when the server refuses that
+ * sender, the same mail goes out once more with the site's default sender. "ok" means ACCEPTED by the mail server, not delivered or read.
  *
- * @return array{sent:bool,from:string,team:bool,error:string}
+ * @param array $clean Sanitized request: name, email, company, message.
+ * @return array{ok:bool,from:string,error:string,message_id:string}
  */
-function pgr_relay_request( $request_id ) {
-	$r    = pgse_request_get( $request_id );
-	$uid  = $r ? (int) $r['expert'] : 0;
-	$out  = array( 'sent' => false, 'from' => '', 'team' => false, 'error' => '', 'at' => gmdate( 'c' ) );
-	$user = $uid ? get_userdata( $uid ) : null;
-	if ( ! $r || ! $user || ! pgse_is_researcher( $uid ) || ! pgr_contact_active( $uid ) ) {
-		$out['error'] = 'Contact is off or the request is unknown.';
+function pgr_relay_deliver( $researcher_id, array $clean ) {
+	$out  = array( 'ok' => false, 'from' => '', 'error' => '', 'message_id' => '' );
+	$user = get_userdata( (int) $researcher_id );
+	if ( ! $user || ! pgse_is_researcher( $researcher_id ) || ! pgr_contact_active( $researcher_id ) ) {
+		$out['error'] = 'Contact is off or the researcher is unknown.';
 		return $out;
 	}
-	$clean = array( 'name' => $r['name'], 'email' => $r['email'], 'company' => $r['company'], 'message' => $r['message'] );
-	list( $subject, $body, $headers ) = pgr_relay_message( $user->display_name, $clean, pgr_team_copy_address() );
-	$to   = pgr_known_email( $uid );
+	list( $subject, $body, $headers ) = pgr_relay_message( $user->display_name, $clean );
+	$to   = pgr_known_email( $researcher_id );
 	$from = pgr_relay_from();
-	$bcc  = pgr_team_copy_address();
-	$res  = pgr_send_mail( $to, $subject, $body, 'pgr_relay', $uid, $headers, $from, 'ProsperGenics', $bcc );
+	$mid  = pgr_new_message_id();
+	$res  = pgr_send_mail( $to, $subject, $body, 'pgr_relay', (int) $researcher_id, $headers, $from, 'ProsperGenics', $mid );
 	if ( is_wp_error( $res ) ) {
 		$out['error'] = $res->get_error_message();
-		$res          = pgr_send_mail( $to, $subject, $body, 'pgr_relay', $uid, $headers, '', '', $bcc );
+		$mid          = pgr_new_message_id();
+		$res          = pgr_send_mail( $to, $subject, $body, 'pgr_relay', (int) $researcher_id, $headers, '', '', $mid );
 		$out['from']  = is_wp_error( $res ) ? '' : 'default';
+		if ( is_wp_error( $res ) ) {
+			$out['error'] .= ' / ' . $res->get_error_message();
+		}
 	} else {
 		$out['from'] = $from;
 	}
-	$out['sent'] = ! is_wp_error( $res );
-	$out['team'] = $out['sent']; // the team copy is the Bcc of the same message
-	if ( is_wp_error( $res ) ) {
-		$out['error'] .= ' / ' . $res->get_error_message();
+	$out['ok']         = ! is_wp_error( $res );
+	$out['message_id'] = $out['ok'] ? $mid : '';
+	if ( $out['ok'] ) {
+		$out['error'] = ''; // a fallback sender is visible in "from"; no error to report
 	}
-	update_post_meta( (int) $request_id, '_pgse_relay', wp_slash( wp_json_encode( $out ) ) );
-	pgr_log_relay( array(
-		'request_id' => (int) $request_id, 'researcher_id' => $uid, 'visitor_name' => $r['name'], 'visitor_email' => $r['email'], 'subject' => $subject, 'body' => $body,
-		'to_masked' => pgr_mask_email( '' !== pgr_mail_sink() ? pgr_mail_sink() : $to ), 'bcc' => $bcc, 'from_used' => $out['from'], 'sent' => $out['sent'] ? 1 : 0, 'error' => $out['error'],
-	) );
 	return $out;
 }
 
-/* ───────────────────────── relay log (a "Sent" folder for the relay) ───────────────────────── */
+/**
+ * The whole relay of one visitor message: write it down first, send, then wipe it (success) or keep it for staff (failure).
+ * Spam-flagged messages are not relayed and not kept (only a metadata row with the reasons).
+ *
+ * @param string[] $spam_reasons Reasons from prospergenics_spam_reasons(); non-empty = flagged.
+ * @return array{status:string,row:int}  status sent | failed | spam
+ */
+function pgr_relay_submit( array $clean, $researcher_id, array $spam_reasons = array() ) {
+	if ( $spam_reasons ) {
+		return array( 'status' => 'spam', 'row' => pgr_log_insert( array( 'researcher_id' => (int) $researcher_id, 'status' => 'spam', 'error' => implode( '; ', $spam_reasons ) ) ) );
+	}
+	$row = pgr_log_insert( array( 'researcher_id' => (int) $researcher_id, 'status' => 'pending', 'payload' => wp_json_encode( $clean ) ) );
+	$out = pgr_relay_deliver( $researcher_id, $clean );
+	pgr_relay_finish( $row, $out, 1 );
+	if ( ! $out['ok'] ) {
+		pgr_notify_relay_failed( $row );
+	}
+	return array( 'status' => $out['ok'] ? 'sent' : 'failed', 'row' => $row );
+}
 
-const PGR_LOG_DB_VERSION = '1';
+/** Record the outcome: success wipes the message, failure keeps it. */
+function pgr_relay_finish( $row_id, array $out, $attempts ) {
+	if ( $out['ok'] ) {
+		pgr_log_update( $row_id, array( 'status' => 'sent', 'message_id' => $out['message_id'], 'from_used' => $out['from'], 'error' => '', 'attempts' => (int) $attempts, 'payload' => null ) );
+	} else {
+		pgr_log_update( $row_id, array( 'status' => 'failed', 'from_used' => '', 'error' => mb_substr( $out['error'], 0, 500 ), 'attempts' => (int) $attempts ) );
+	}
+}
+
+/** Tell the admin that a relay failed. Never contains the message or the visitor's details. */
+function pgr_notify_relay_failed( $row_id ) {
+	return prospergenics_profiles_send_mail(
+		get_option( 'admin_email' ),
+		'Researcher contact relay failed, see the log',
+		"A message for a security researcher could not be handed to the mail server. The content is not in this mail.\n\nSee, retry or forward it (kept for " . PGR_FAILED_RETENTION_DAYS . " days):\n" . admin_url( 'users.php?page=pgr-researchers#pgr-failed' ) . "\n",
+		'pgr_relay_failed',
+		0
+	);
+}
+
+/** Staff: send a failed message again. Returns [ ok, message ]. */
+function pgr_relay_retry( $row_id ) {
+	$row = pgr_log_get( $row_id );
+	if ( ! $row || 'failed' !== $row['status'] || empty( $row['payload'] ) ) {
+		return array( false, 'Nothing to retry for this entry.' );
+	}
+	$clean = json_decode( (string) $row['payload'], true );
+	if ( ! is_array( $clean ) ) {
+		return array( false, 'The stored message is unreadable.' );
+	}
+	$out = pgr_relay_deliver( (int) $row['researcher_id'], $clean );
+	pgr_relay_finish( $row_id, $out, (int) $row['attempts'] + 1 );
+	return array( $out['ok'], $out['ok'] ? 'Handed to the mail server again; the message was wiped from the log.' : 'Still failing: ' . $out['error'] );
+}
+
+/** Staff: forward a failed message to a staff address (the payload stays until it is retried, discarded or purged). */
+function pgr_relay_forward( $row_id, $to ) {
+	$row = pgr_log_get( $row_id );
+	$c   = $row && ! empty( $row['payload'] ) ? json_decode( (string) $row['payload'], true ) : null;
+	$u   = $row ? get_userdata( (int) $row['researcher_id'] ) : null;
+	if ( ! is_array( $c ) || ! is_email( $to ) ) {
+		return array( false, 'Nothing to forward.' );
+	}
+	$body = 'This message for ' . ( $u ? $u->display_name : 'a researcher' ) . " could not be relayed and is forwarded to you by staff.\n\nFrom: " . $c['name'] . ( ! empty( $c['company'] ) ? ' (' . $c['company'] . ')' : '' ) . "\nEmail: " . $c['email'] . "\n\nMessage:\n" . $c['message'] . "\n";
+	$res  = prospergenics_profiles_send_mail( $to, 'Forwarded researcher message (relay failed)', $body, 'pgr_relay_forward', 0 );
+	return array( ! is_wp_error( $res ), is_wp_error( $res ) ? $res->get_error_message() : 'Forwarded to ' . pgr_mask_email( $to ) . '.' );
+}
+
+/** Staff: drop the stored message without sending it. */
+function pgr_relay_discard( $row_id ) {
+	$row = pgr_log_get( $row_id );
+	if ( ! $row || 'failed' !== $row['status'] ) {
+		return false;
+	}
+	pgr_log_update( $row_id, array( 'status' => 'discarded', 'payload' => null ) );
+	return true;
+}
+
+/** Retention: stored messages lose their content after 30 days, every row goes after 12 months. */
+function pgr_relay_purge( $now = null ) {
+	$now = null === $now ? time() : (int) $now;
+	pgr_log_purge( gmdate( 'Y-m-d H:i:s', $now - PGR_FAILED_RETENTION_DAYS * DAY_IN_SECONDS ), gmdate( 'Y-m-d H:i:s', $now - PGR_META_RETENTION_DAYS * DAY_IN_SECONDS ) );
+}
+add_action( PGR_PURGE_HOOK, 'pgr_relay_purge' );
+add_action( 'init', function () {
+	if ( ! wp_next_scheduled( PGR_PURGE_HOOK ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', PGR_PURGE_HOOK );
+	}
+} );
+
+/* ───────────────────────── relay log table ───────────────────────── */
+
+const PGR_LOG_DB_VERSION = '2';
 
 function pgr_log_table() {
 	global $wpdb;
-	return $wpdb->prefix . 'pgr_relay_log';
+	return $wpdb->prefix . 'pgr_relay';
 }
 
-/** Create the table once (dbDelta). Safe to call on every request: a cheap option check. */
+/** Create the table once (dbDelta; cheap option check on every request). v2 is a new table; the first draft table (pgr_relay_log, test site only) is simply no longer used. */
 function pgr_log_install() {
 	global $wpdb;
 	if ( ! isset( $wpdb ) || get_option( 'pgr_relay_log_version' ) === PGR_LOG_DB_VERSION ) {
@@ -182,51 +283,79 @@ function pgr_log_install() {
 	dbDelta( 'CREATE TABLE ' . pgr_log_table() . ' (
 		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 		created_gmt datetime NOT NULL,
-		request_id bigint(20) unsigned NOT NULL DEFAULT 0,
 		researcher_id bigint(20) unsigned NOT NULL DEFAULT 0,
-		visitor_name varchar(120) NOT NULL DEFAULT \'\',
-		visitor_email varchar(190) NOT NULL DEFAULT \'\',
-		subject varchar(255) NOT NULL DEFAULT \'\',
-		body text NOT NULL,
-		to_masked varchar(190) NOT NULL DEFAULT \'\',
-		bcc varchar(190) NOT NULL DEFAULT \'\',
+		status varchar(12) NOT NULL DEFAULT \'pending\',
+		message_id varchar(190) NOT NULL DEFAULT \'\',
 		from_used varchar(190) NOT NULL DEFAULT \'\',
-		sent tinyint(1) NOT NULL DEFAULT 0,
-		error text NOT NULL,
+		attempts smallint(5) unsigned NOT NULL DEFAULT 0,
+		error text NULL,
+		payload longtext NULL,
 		PRIMARY KEY  (id)
 	) ' . $wpdb->get_charset_collate() . ';' );
 	update_option( 'pgr_relay_log_version', PGR_LOG_DB_VERSION, false );
 }
 add_action( 'init', 'pgr_log_install' );
 
-/** One row per relayed message: what was sent, from which address, to whom (masked), and whether the server accepted it. */
-function pgr_log_relay( array $row ) {
+/** Insert a row; returns its id (0 when the database refused). */
+function pgr_log_insert( array $row ) {
 	global $wpdb;
 	if ( ! isset( $wpdb ) ) {
-		return false;
+		return 0;
 	}
 	pgr_log_install();
-	$ok = $wpdb->insert( pgr_log_table(), array(
-		'created_gmt' => gmdate( 'Y-m-d H:i:s' ), 'request_id' => $row['request_id'], 'researcher_id' => $row['researcher_id'],
-		'visitor_name' => mb_substr( $row['visitor_name'], 0, 120 ), 'visitor_email' => mb_substr( $row['visitor_email'], 0, 190 ),
-		'subject' => mb_substr( $row['subject'], 0, 255 ), 'body' => $row['body'], 'to_masked' => $row['to_masked'], 'bcc' => $row['bcc'],
-		'from_used' => $row['from_used'], 'sent' => $row['sent'], 'error' => (string) $row['error'],
-	) );
+	$ok = $wpdb->insert( pgr_log_table(), array_merge( array( 'created_gmt' => gmdate( 'Y-m-d H:i:s' ), 'researcher_id' => 0, 'status' => 'pending', 'message_id' => '', 'from_used' => '', 'attempts' => 0, 'error' => '', 'payload' => null ), $row ) );
 	if ( false === $ok ) {
 		error_log( '[prospergenics] relay log insert failed: ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+		return 0;
 	}
-	return false !== $ok;
+	return (int) $wpdb->insert_id;
 }
 
-/** The last relayed messages for the staff overview (from the log table; no message text). */
+function pgr_log_update( $id, array $data ) {
+	global $wpdb;
+	if ( isset( $wpdb ) && $id ) {
+		$wpdb->update( pgr_log_table(), $data, array( 'id' => (int) $id ) );
+	}
+}
+
+function pgr_log_get( $id ) {
+	global $wpdb;
+	if ( ! isset( $wpdb ) ) {
+		return null;
+	}
+	$r = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . pgr_log_table() . ' WHERE id = %d', (int) $id ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	return is_array( $r ) ? $r : null;
+}
+
+/** Metadata of the latest rows (no message text). */
 function pgr_recent_relays( $limit = 20 ) {
 	global $wpdb;
 	if ( ! isset( $wpdb ) ) {
 		return array();
 	}
 	pgr_log_install();
-	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_gmt, researcher_id, visitor_name, to_masked, bcc, from_used, sent, error FROM ' . pgr_log_table() . ' ORDER BY id DESC LIMIT %d', (int) $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_gmt, researcher_id, status, message_id, from_used, attempts, error FROM ' . pgr_log_table() . ' ORDER BY id DESC LIMIT %d', (int) $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB
 	return is_array( $rows ) ? $rows : array();
+}
+
+/** Failed relays that still hold their message (for the staff list). */
+function pgr_failed_relays( $limit = 50 ) {
+	global $wpdb;
+	if ( ! isset( $wpdb ) ) {
+		return array();
+	}
+	pgr_log_install();
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . pgr_log_table() . " WHERE status = 'failed' AND payload IS NOT NULL ORDER BY id DESC LIMIT %d", (int) $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	return is_array( $rows ) ? $rows : array();
+}
+
+function pgr_log_purge( $stored_cutoff, $all_cutoff ) {
+	global $wpdb;
+	if ( ! isset( $wpdb ) ) {
+		return;
+	}
+	$wpdb->query( $wpdb->prepare( 'UPDATE ' . pgr_log_table() . ' SET payload = NULL WHERE payload IS NOT NULL AND created_gmt < %s', $stored_cutoff ) ); // phpcs:ignore WordPress.DB
+	$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . pgr_log_table() . ' WHERE created_gmt < %s', $all_cutoff ) ); // phpcs:ignore WordPress.DB
 }
 
 /* ───────────────────────── account invitation ───────────────────────── */
