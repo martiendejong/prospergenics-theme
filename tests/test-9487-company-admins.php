@@ -67,6 +67,9 @@ ok( isset( $m[1] ) && false === strpos( preg_replace( '#//.*#', '', $m[1] ), 'pu
 ok( false !== strpos( $roles, "apply_filters( 'prospergenics_company_profile_ids'" ), 'the account menu link also looks at the profiles an account administers' );
 $fn = file_get_contents( $design . '/wp/functions.php' );
 ok( false !== strpos( $fn, "inc/company-admins.php" ) && strpos( $fn, 'company-admins.php' ) > strpos( $fn, 'platform-roles.php' ), 'functions.php loads the module after the roles' );
+$mod = file_get_contents( $design . '/wp/inc/company-admins.php' );
+ok( false !== strpos( $mod, "current_user_can( 'edit_others_posts' )" ), 'staff means: may edit posts of other users (the Company role never has it)' );
+ok( false !== strpos( $mod, "add_filter( 'user_has_cap'" ) && false !== strpos( $mod, "'editpost' !== " ), 'an administrator may save the organisation staff created: the edit-others capability, for that one request only (WordPress refuses otherwise, HTTP 500)' );
 ok( file_exists( $design . '/wp/single-pg_company_profile.php' ), 'a template for /companies/<slug>/ exists' );
 foreach ( array( 'single-pg_company_profile.php', 'inc/company-admins.php', 'inc/companies.json' ) as $f2 ) {
 	ok( file_exists( $theme . '/' . $f2 ), "the built theme ships $f2" );
