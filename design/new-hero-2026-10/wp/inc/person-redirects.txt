@@ -105,9 +105,12 @@ members/timothy              /people/timothy/
 author/timothy               /people/timothy/
 members/nico                 /people/nico/
 
-# Production-only profiles with no /people/ page: Sonia, Toperian (card #6521).
-# DECISION PENDING (owners): give them a profile in build-profiles.py PROFILES (then point these
-# rules at /people/<slug>/) or keep them off the site. Until then they go to the members list,
-# the least surprising landing for someone looking for a person who has no page.
-members/sonia                /members/
-members/toperian             /members/
+# Sonia, Purity Toperian and Benny (old-site team members) and Boy Bakker (CodeArmy) now have /people/ pages;
+# their /members/ paths redirect to them (decision by Martien, 9 Dec 2026).
+members/sonia                /people/sonia/
+members/sonia-sirintai       /people/sonia/
+members/toperian             /people/toperian/
+members/purity-toperian      /people/toperian/
+members/benny                /people/benny/
+members/boy                  /people/boy/
+members/boy-bakker           /people/boy/
