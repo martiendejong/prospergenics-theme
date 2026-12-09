@@ -281,42 +281,6 @@
       ],
       "members": true
     },
-    "timothy": {
-      "name": "Timothy Rop",
-      "role": "AI Trainer, Community member",
-      "img": "",
-      "pos": "center",
-      "initial": "T",
-      "quote": "I help people understand AI and put it to work in their daily business.",
-      "expertises": [
-        "AI tools for non-developers",
-        "Training & teaching",
-        "Community building"
-      ],
-      "members": true,
-      "expert_categories": [
-        "training",
-        "ai-agents"
-      ]
-    },
-    "nico": {
-      "name": "Nico van der Berg",
-      "role": "Data Scientist, Community member",
-      "img": "",
-      "pos": "center",
-      "initial": "N",
-      "quote": "Data tells stories most people miss. I help you read them.",
-      "expertises": [
-        "Data science & analytics",
-        "Machine learning",
-        "Business intelligence"
-      ],
-      "members": true,
-      "expert_categories": [
-        "ai-agents",
-        "software-dev"
-      ]
-    },
     "jengo": {
       "name": "Jengo",
       "role": "AI Agent, ProsperGenics",
