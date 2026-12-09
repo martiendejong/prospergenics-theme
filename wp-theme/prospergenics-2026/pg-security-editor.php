@@ -11,21 +11,25 @@ if ( ! is_user_logged_in() ) {
 }
 
 $user_id = get_current_user_id();
-$profile = pgse_get_profile( $user_id );
+$profile = pgse_get_working_profile( $user_id );
+$kind    = pgse_kind( $user_id ); // 'researcher' = a credited reporter's credit page; 'expert' = the expert editor
 $slug    = pgse_slug_for_user( $user_id );
 $config  = array(
 	'rest'       => esc_url_raw( rest_url( 'prospergenics/v1/security/' ) ),
 	'nonce'      => wp_create_nonce( 'wp_rest' ),
-	'profileUrl' => $slug ? home_url( '/experts/' . $slug . '/' ) : '',
+	'profileUrl' => $slug ? ( 'researcher' === $kind ? pgr_profile_url( $slug ) : home_url( '/experts/' . $slug . '/' ) ) : '',
+	'kind'       => $kind,
+	'changes'    => pgse_changes_state( $user_id ),
+	'contact'    => 'researcher' === $kind && pgr_contact_active( $user_id ),
 	'status'     => pgse_status( $user_id ),
 	'mcpUrl'     => esc_url_raw( rest_url( 'prospergenics/v1/security/mcp' ) ),
 	'limits'     => pgse_limits(),
 	'severities' => PGSE_SEVERITIES,
-	'missing'    => pgse_missing_for_review( $profile ),
+	'missing'    => pgse_missing_for_review( $profile, $kind ),
 );
 
 add_filter( 'pre_get_document_title', function () {
-	return 'Your security expert profile - ProsperGenics';
+	return 'researcher' === pgse_kind( get_current_user_id() ) ? 'Your credit page - ProsperGenics' : 'Your security expert profile - ProsperGenics';
 } );
 
 $ver = static function ( $file ) {

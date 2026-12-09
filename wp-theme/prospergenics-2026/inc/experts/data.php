@@ -86,6 +86,9 @@ function prospergenics_experts_all( $category = '' ) {
 		if ( isset( $out[ $slug ] ) ) {
 			continue; // curated takes precedence
 		}
+		if ( function_exists( 'pgse_is_researcher' ) && pgse_is_researcher( $user->ID ) ) {
+			continue; // credited security researchers are not experts: they have their own page (/security-researchers/)
+		}
 		$cats = (array) json_decode( (string) get_user_meta( $user->ID, '_pg_expert_categories', true ), true );
 		if ( $category && ! in_array( $category, $cats, true ) ) {
 			continue;

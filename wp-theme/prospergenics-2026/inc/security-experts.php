@@ -19,4 +19,10 @@ require $_pgse_dir . 'routes.php';     // /profile/security/, public profile, re
 require $_pgse_dir . 'rest.php';       // editor REST API
 require $_pgse_dir . 'mcp.php';        // MCP endpoint
 require $_pgse_dir . 'admin.php';      // staff approve / verify
+// Credited security researchers (not hired experts): settings, import, contact relay, invitation, pages
+require $_pgse_dir . 'researchers.php';
+require $_pgse_dir . 'researcher-contact.php';
+require $_pgse_dir . 'researcher-pages.php';
+require $_pgse_dir . 'researcher-health.php';
+require $_pgse_dir . 'researcher-admin.php';
 unset( $_pgse_dir );

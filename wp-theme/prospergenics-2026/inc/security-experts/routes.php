@@ -44,33 +44,42 @@ add_action( 'template_redirect', function () {
  */
 function pgse_serve_profile( array $expert ) {
 	$e = pgse_public( $expert['slug'] );
-	if ( ! $e ) {
+	if ( ! $e || 'researcher' === $e['kind'] ) { // researchers live under /security-researchers/, never under /experts/
 		return false;
 	}
+	pgse_output_profile( $e );
+	return true;
+}
+
+/** Output the whole public page of a security profile (expert or researcher). */
+function pgse_output_profile( array $e ) {
+	$res   = 'researcher' === $e['kind'];
 	$state = array();
 	if ( isset( $_GET['pgse_sent'] ) ) {
-		$state['sent'] = true;
+		$state['sent']        = true;
+		$state['sent_status'] = 'failed' === (string) $_GET['pgse_sent'] ? 'failed' : 'ok'; // researchers: handed to the mail server, or not
 	} elseif ( isset( $_GET['pgse_err'] ) && preg_match( '/^[0-9a-f]{16}$/', (string) $_GET['pgse_err'] ) ) {
 		$saved = get_transient( 'pgse_form_' . $_GET['pgse_err'] );
 		if ( is_array( $saved ) ) {
 			$state = $saved;
 		}
 	}
-	add_filter( 'pre_get_document_title', function () use ( $e ) {
-		return $e['name'] . ' · Security expert · ProsperGenics';
+	add_filter( 'pre_get_document_title', function () use ( $e, $res ) {
+		return $e['name'] . ( $res ? ' · Security researcher · ProsperGenics' : ' · Security expert · ProsperGenics' );
 	} );
 	add_action( 'wp_head', function () use ( $e ) {
 		if ( ! empty( $e['example'] ) ) {
 			echo '<meta name="robots" content="noindex" />' . "
 ";
 		}
-		echo '<link rel="stylesheet" href="' . esc_url( get_template_directory_uri() . '/assets/security-expert.css?ver=' . filemtime( get_template_directory() . '/assets/security-expert.css' ) ) . '" />' . "\n";
-		echo '<script type="application/ld+json">' . wp_json_encode( pgse_jsonld( $e ), JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
+		echo '<link rel="stylesheet" href="' . esc_url( get_template_directory_uri() . '/assets/security-expert.css?ver=' . filemtime( get_template_directory() . '/assets/security-expert.css' ) ) . '" />' . "
+";
+		echo '<script type="application/ld+json">' . wp_json_encode( pgse_jsonld( $e ), JSON_UNESCAPED_SLASHES ) . '</script>' . "
+";
 	} );
 	get_template_part( 'header' );
 	echo '<main id="main" class="pg-inner">' . pgse_profile_html( $e, $state ) . '</main>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside
 	get_template_part( 'footer' );
-	return true;
 }
 
 /* ───────────── engagement request from a visitor ───────────── */
@@ -83,6 +92,9 @@ function pgse_handle_request_post() {
 		wp_die( 'This expert is not available.', '', array( 'response' => 404 ) );
 	}
 	$back = $e['url'];
+	if ( 'researcher' === $e['kind'] ) {
+		pgr_handle_contact_post( $e ); // the relay (researcher-contact.php): ends in a redirect
+	}
 	if ( ! isset( $_POST['_pgse_nonce'] ) || ! wp_verify_nonce( wp_unslash( $_POST['_pgse_nonce'] ), 'pgse_request' ) ) {
 		wp_die( 'Security check failed. Please go back and try again.', '', array( 'response' => 403 ) );
 	}

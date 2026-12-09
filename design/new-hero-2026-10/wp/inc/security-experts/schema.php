@@ -18,14 +18,24 @@ const PGSE_SEVERITIES = array( 'Critical', 'High', 'Medium', 'Low' );
 /** The limits per field: [max length] for strings, [max items] for lists. */
 function pgse_limits() {
 	return array(
-		'headline' => 90, 'location' => 80, 'quote' => 200, 'story' => 1500, 'available' => 120, 'pgp' => 80,
-		'languages' => 6, 'stats' => 4, 'radar' => 8, 'focus' => 6, 'certs' => 10, 'disclosures' => 15, 'engagements' => 5,
+		'headline' => 90, 'location' => 80, 'quote' => 200, 'story' => 1500, 'available' => 120, 'pgp' => 80, 'bio' => 400, 'handle' => 40, 'areas' => 10,
+		'languages' => 6, 'links' => 4, 'stats' => 4, 'radar' => 8, 'focus' => 6, 'certs' => 10, 'disclosures' => 15, 'engagements' => 5,
 	);
 }
 
 /** The keys a writer may send. */
 function pgse_profile_keys() {
-	return array( 'headline', 'location', 'languages', 'quote', 'story', 'available', 'accepting', 'stats', 'radar', 'focus', 'certs', 'disclosures', 'engagements', 'pgp' );
+	return array( 'headline', 'location', 'languages', 'quote', 'story', 'available', 'accepting', 'stats', 'radar', 'focus', 'certs', 'disclosures', 'engagements', 'pgp', 'bio', 'links', 'handle', 'areas' );
+}
+
+/** Researcher facts only staff set (what they are credited for): the editor, REST and MCP cannot write these. */
+function pgse_researcher_staff_keys() {
+	return array( 'areas', 'handle' );
+}
+
+/** Profile keys a security RESEARCHER (credit page, not a hired expert) can never set: no track record, no engagements, no "accepting". */
+function pgse_researcher_blocked_keys() {
+	return array( 'disclosures', 'engagements', 'accepting' );
 }
 
 /** An empty profile. */
@@ -33,7 +43,7 @@ function pgse_empty_profile() {
 	return array(
 		'headline' => '', 'location' => '', 'languages' => array(), 'quote' => '', 'story' => '', 'available' => '',
 		'accepting' => true, 'stats' => array(), 'radar' => array(), 'focus' => array(), 'certs' => array(),
-		'disclosures' => array(), 'engagements' => array(), 'pgp' => '',
+		'disclosures' => array(), 'engagements' => array(), 'pgp' => '', 'bio' => '', 'links' => array(), 'handle' => '', 'areas' => array(),
 	);
 }
 
@@ -69,6 +79,44 @@ function pgse_sanitize_profile( array $in ) {
 	}
 	if ( array_key_exists( 'story', $in ) ) {
 		$out['story'] = pgse_str( $in['story'], $lim['story'] );
+	}
+	if ( array_key_exists( 'bio', $in ) ) {
+		$out['bio'] = pgse_str( $in['bio'], $lim['bio'] );
+	}
+	if ( array_key_exists( 'handle', $in ) ) {
+		$out['handle'] = pgse_line( $in['handle'], $lim['handle'] );
+	}
+	if ( array_key_exists( 'areas', $in ) ) {
+		// What the person is credited for: a title (no technical detail) and an optional "critical" flag.
+		$rows = array();
+		foreach ( array_slice( is_array( $in['areas'] ) ? $in['areas'] : array(), 0, $lim['areas'] ) as $row ) {
+			$row   = is_array( $row ) ? $row : array( 'title' => $row );
+			$title = pgse_line( isset( $row['title'] ) ? $row['title'] : '', 90 );
+			if ( '' !== $title ) {
+				$rows[] = array( 'title' => $title, 'critical' => ! empty( $row['critical'] ) && filter_var( $row['critical'], FILTER_VALIDATE_BOOLEAN ) );
+			}
+		}
+		$out['areas'] = $rows;
+	}
+	if ( array_key_exists( 'links', $in ) ) {
+		$rows = array();
+		foreach ( array_slice( is_array( $in['links'] ) ? $in['links'] : array(), 0, $lim['links'] ) as $row ) {
+			$row = is_array( $row ) ? $row : array();
+			$url = trim( (string) ( isset( $row['url'] ) && is_scalar( $row['url'] ) ? $row['url'] : '' ) );
+			if ( '' === $url ) {
+				continue;
+			}
+			// Only plain http(s) URLs: no javascript:, data:, mailto: (an email address must never be published through a link).
+			if ( ! preg_match( '#^https?://[^\s<>"\']+$#i', $url ) || ! filter_var( $url, FILTER_VALIDATE_URL ) || mb_strlen( $url ) > 200 ) {
+				$err['links'] = 'Links must be full web addresses starting with http:// or https://.';
+				continue;
+			}
+			$label = pgse_line( isset( $row['label'] ) ? $row['label'] : '', 40 );
+			$rows[] = array( 'label' => '' !== $label ? $label : preg_replace( '#^https?://(www\.)?#i', '', $url ), 'url' => $url );
+		}
+		if ( empty( $err['links'] ) ) {
+			$out['links'] = $rows;
+		}
 	}
 	if ( array_key_exists( 'accepting', $in ) ) {
 		$out['accepting'] = filter_var( $in['accepting'], FILTER_VALIDATE_BOOLEAN );
@@ -148,8 +196,17 @@ function pgse_sanitize_profile( array $in ) {
 }
 
 /** What an expert must have filled in before the profile can go to review. */
-function pgse_missing_for_review( array $profile ) {
+function pgse_missing_for_review( array $profile, $kind = 'expert' ) {
 	$missing = array();
+	if ( 'researcher' === $kind ) {
+		// A credit page needs the credit line (headline) and the credit text (story), nothing else.
+		foreach ( array( 'headline' => 'the credit line (headline)', 'story' => 'the credit text' ) as $k => $label ) {
+			if ( '' === trim( (string) ( isset( $profile[ $k ] ) ? $profile[ $k ] : '' ) ) ) {
+				$missing[] = $label;
+			}
+		}
+		return $missing;
+	}
 	foreach ( array( 'headline' => 'a headline', 'story' => 'your story', 'quote' => 'a one-line quote' ) as $k => $label ) {
 		if ( '' === trim( (string) ( isset( $profile[ $k ] ) ? $profile[ $k ] : '' ) ) ) {
 			$missing[] = $label;
@@ -165,7 +222,7 @@ function pgse_missing_for_review( array $profile ) {
 }
 
 /** Validate a visitor's engagement request. Returns [ clean, errors ]. */
-function pgse_sanitize_request( array $in ) {
+function pgse_sanitize_request( array $in, $kind = 'expert' ) {
 	$err   = array();
 	$clean = array(
 		'name'      => pgse_line( isset( $in['name'] ) ? $in['name'] : '', 80 ),
@@ -185,7 +242,9 @@ function pgse_sanitize_request( array $in ) {
 		$err['message'] = 'Please describe what you need in a few sentences (at least 20 characters).';
 	}
 	if ( empty( $in['consent'] ) ) {
-		$err['consent'] = 'Please agree that your request is shared with this expert.';
+		$err['consent'] = 'researcher' === $kind
+			? 'Please agree that your message and email address are shared with this person.'
+			: 'Please agree that your request is shared with this expert.';
 	}
 	return array( $clean, $err );
 }
