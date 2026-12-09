@@ -88,7 +88,9 @@ foreach ( $listed as $i => $m ) {
 	$this_ok = TEST_HOME . '/people/' . $m['slug'] . '/' === $c[1]
 		&& false !== strpos( $c[2], '<div class="dc-title">' . esc_html( $m['name'] ) . '</div>' )
 		&& false !== strpos( $c[2], '<div class="dc-subtitle">' . esc_html( $m['role'] ) . '</div>' )
-		&& false !== strpos( $c[2], '<div class="dc-quote">“' . esc_html( $m['quote'] ) . '”</div>' )
+		&& ( '' === (string) $m['quote']
+			? false === strpos( $c[2], 'dc-quote' ) // a profile without a quote shows no quote line, never an empty “”
+			: false !== strpos( $c[2], '<div class="dc-quote">“' . esc_html( $m['quote'] ) . '”</div>' ) )
 		&& ( $m['img']
 			? false !== strpos( $c[2], 'src="' . TEST_HOME . '/wp-content/themes/prospergenics-2026/assets/' . $m['img'] . '"' )
 			: false !== strpos( $c[2], '<div class="dc-thumb"><span class="pg-pattern pg-pattern--' . ( abs( crc32( $m['slug'] ) ) % 3 + 1 ) . '" aria-hidden="true"></span></div>' ) && false === strpos( $c[2], 'dc-initial' ) );

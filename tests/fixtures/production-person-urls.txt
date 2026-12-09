@@ -8,11 +8,11 @@
 # team_member-sitemap.xml (canonical /members/<slug>/)
 /members/lessy/              /people/lessy/
 /members/frank/              /people/frank/
-/members/sonia/              /members/
+/members/sonia/              /people/sonia/
 /members/diko/               /people/diko/
 /members/sandra/             /people/simitia/
 /members/timothy/            /people/timothy/
-/members/toperian/           /members/
+/members/toperian/           /people/toperian/
 /members/martien-de-jong/    /people/martien/
 /members/sjoerd-schepman/    /people/sjoerd/
 /members/farid/              /people/farid/
