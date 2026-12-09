@@ -36,6 +36,9 @@ function remove_filter( ...$a ) {}
 function do_action( ...$a ) {}
 function add_rewrite_rule( ...$a ) {}
 function get_option( $k, $d = false ) { return $GLOBALS['options'][ $k ] ?? $d; }
+function update_option( $k, $v, $a = null ) { $GLOBALS['options'][ $k ] = $v; return true; }
+function wp_next_scheduled( $h ) { return false; }
+function wp_schedule_event( ...$a ) {}
 function sanitize_title( $s ) { return strtolower( trim( preg_replace( '/[^a-z0-9]+/i', '-', $s ), '-' ) ); }
 function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $s ) { return esc_html( $s ); }
@@ -45,7 +48,7 @@ function wp_nonce_field( $a, $n, $r = true, $e = true ) { return '<input type="h
 function prospergenics_spam_protection_fields() { return '<input type="hidden" name="pg_form_time" value="1" />'; }
 function prospergenics_client_ip() { return '203.0.113.9'; }
 function get_template_directory_uri() { return 'https://x/theme'; }
-function prospergenics_expert_card( array $x ) { return '<a class="pcard" href="' . esc_url( $x['url'] ) . '"><h2>' . esc_html( $x['name'] ) . '</h2><div class="pc-role">' . esc_html( $x['role'] ) . '</div></a>'; }
+function prospergenics_expert_card( array $x ) { return '<a class="pcard" href="' . esc_url( $x['url'] ) . '"><img src="' . esc_url( $x['photo_url'] ) . '" alt="' . esc_attr( $x['photo_alt'] ?? $x['name'] ) . '" /><h2>' . esc_html( $x['name'] ) . '</h2><div class="pc-role">' . esc_html( $x['role'] ) . '</div></a>'; }
 $GLOBALS['meta'] = array(); $GLOBALS['transients'] = array(); $GLOBALS['options'] = array();
 $GLOBALS['users'] = array();
 function get_userdata( $id ) { return isset( $GLOBALS['users'][ $id ] ) ? new WP_User( $GLOBALS['users'][ $id ] ) : false; }
@@ -73,7 +76,7 @@ function pgse_request_new_count( $u ) { return 0; }
 function update_post_meta( $id, $k, $v ) { $GLOBALS['postmeta'][ $id ][ $k ] = $v; return true; }
 $GLOBALS['requests'] = array(); $GLOBALS['postmeta'] = array();
 
-foreach ( array( 'schema', 'data', 'api', 'render', 'researchers', 'researcher-contact', 'researcher-pages' ) as $f ) { require $theme . $f . '.php'; }
+foreach ( array( 'schema', 'data', 'api', 'render', 'researchers', 'researcher-contact', 'researcher-pages', 'researcher-health' ) as $f ) { require $theme . $f . '.php'; }
 
 function mk_user( $id, $login, $name, $email = 'x@researchers.invalid' ) { $GLOBALS['users'][ $id ] = array( 'ID' => $id, 'user_login' => $login, 'display_name' => $name, 'user_email' => $email ); }
 function mk_researcher( $id, $slug, $name, $line, $opts = array() ) {
@@ -245,8 +248,7 @@ list( $subj, $body, $hdr ) = pgr_relay_message( 'Test Researcher A', $clean, 'in
 ok( false === strpos( $subj, "\n" ) && false === strpos( $subj, "\r" ), 'subject has no line breaks (no header injection)' );
 ok( 1 === count( $hdr ) && 0 === strpos( $hdr[0], 'Reply-To: ' ) && false === strpos( $hdr[0], "\n" ) && false !== strpos( $hdr[0], '<visitor@example.com>' ), 'exactly one header, Reply-To = the visitor, no injected Bcc' );
 ok( false !== strpos( $body, 'visitor@example.com' ) && false !== strpos( $body, 'info@prospergenics.com' ), 'body names the sender address and the ProsperGenics contact' );
-list( $ts, $tb ) = pgr_team_copy_message( 'Test Researcher A', $clean, false );
-ok( false === strpos( $tb . $ts, 'real-a@example.org' ) && false !== strpos( $tb, 'Hello, we need a pentest' ), 'team copy carries the message but never the researcher\'s address' );
+ok( false !== strpos( $body, 'copy of this introduction went to the ProsperGenics team' ), 'the mail tells the researcher that the team got a copy' );
 ok( 'info@prospergenics.com' === pgr_relay_from() && 'info@martiendejong.nl' === pgr_team_copy_address(), 'From info@prospergenics.com, team copy to info@martiendejong.nl' );
 
 // sink
@@ -260,17 +262,35 @@ ok( 'info@martiendejong.nl' === $sto && false !== strpos( $sts, 'r***@example.or
 $GLOBALS['requests'][5] = array( 'id' => 5, 'expert' => 10, 'status' => 'new', 'name' => 'Eve', 'email' => 'visitor@example.com', 'company' => 'Acme', 'message' => 'Hello, we need a pentest for our new app.', 'spam' => false );
 $GLOBALS['mails'] = array();
 $out = pgr_relay_request( 5 );
-ok( $out['sent'] && $out['team'] && 2 === count( $GLOBALS['mails'] ), 'relay sends the researcher mail and the team copy' );
-ok( 'pgr_relay' === $GLOBALS['mails'][0]['type'] && 'info@martiendejong.nl' === $GLOBALS['mails'][0]['to'] && 'info@martiendejong.nl' === $GLOBALS['mails'][1]['to'], 'on the test host both mails went to the test inbox, none to the researcher' );
+ok( $out['sent'] && $out['team'] && 1 === count( $GLOBALS['mails'] ), 'relay is ONE message (the team copy is a Bcc of it)' );
+ok( 'pgr_relay' === $GLOBALS['mails'][0]['type'] && 'info@martiendejong.nl' === $GLOBALS['mails'][0]['to'], 'on the test host the mail went to the test inbox, not to the researcher' );
+ok( ! preg_grep( '/^Bcc:/i', $GLOBALS['mails'][0]['headers'] ), 'test host: sink equals the team address, so no duplicate Bcc' );
 ok( false === strpos( json_encode( $GLOBALS['mails'] ), 'real-a@example.org' ), 'the researcher\'s real address does not appear in any outgoing test mail' );
 $GLOBALS['home'] = 'https://www.example.org/';
 $GLOBALS['mails'] = array();
 pgr_relay_request( 5 );
-ok( 'real-a@example.org' === $GLOBALS['mails'][0]['to'] && 'info@martiendejong.nl' === $GLOBALS['mails'][1]['to'], 'live host: relay to the known address, copy to the team' );
+ok( 'real-a@example.org' === $GLOBALS['mails'][0]['to'] && in_array( 'Bcc: info@martiendejong.nl', $GLOBALS['mails'][0]['headers'], true ), 'live host: relay to the known address with an explicit Bcc to the team' );
+ok( 1 === count( $GLOBALS['mails'] ), 'live host: still one message' );
 $GLOBALS['mails'] = array();
 $GLOBALS['requests'][6] = array_merge( $GLOBALS['requests'][5], array( 'id' => 6, 'expert' => 11 ) );
 $res = pgr_relay_request( 6 );
 ok( ! $res['sent'] && ! $GLOBALS['mails'], 'contact OFF (or no address): nothing is relayed' );
+
+// avatar, health, guard form
+echo "avatar, health and guard
+";
+$cards2 = pgr_public_researchers();
+ok( false !== strpos( pgr_index_html( $cards2 ), 'researcher-avatar.svg' ) && false !== strpos( pgr_index_html( $cards2 ), 'Anonymous security researcher' ), 'cards use the anonymous avatar with an alt text' );
+$ph = pgse_profile_html( pgse_public( 'test-b' ) );
+ok( false !== strpos( $ph, 'researcher-avatar.svg' ) && false !== strpos( $ph, 'alt="Anonymous security researcher (no photo provided)"' ) && false === strpos( $ph, 'se-p-initial' ), 'the profile portrait is the avatar, with alt text' );
+ok( false === strpos( json_encode( pgse_jsonld( pgse_public( 'test-b' ) ) ), 'avatar' ), 'the placeholder is not published as the person image in JSON-LD' );
+ok( 'never' === pgr_health_status( array(), 1000000 ) && 'ok' === pgr_health_status( array( array( 'time' => gmdate( 'c', 999000 ), 'ok' => true ) ), 1000000 ) && 'failing' === pgr_health_status( array( array( 'time' => gmdate( 'c', 999000 ), 'ok' => false ) ), 1000000 ) && 'stale' === pgr_health_status( array( array( 'time' => gmdate( 'c', 1000 ), 'ok' => true ) ), 1000000 ), 'health status: never, ok, failing, stale' );
+$GLOBALS['mails'] = array();
+$h = pgr_health_run();
+ok( $h['ok'] && 'info@prospergenics.com' === $h['from'] && 1 === count( pgr_health_log() ) && 'pgr_health' === $GLOBALS['mails'][0]['type'], 'health run: mail sent from info@, outcome logged' );
+$flag = pgr_contact_form_html( $on, array( 'flagged' => 'This message was categorized as spam.' ) );
+ok( false !== strpos( $flag, 'categorized as spam' ) && false !== strpos( $flag, 'pgr_confirm_send' ), 'guard: a flagged message shows the notice and a send-anyway confirmation' );
+ok( false === strpos( pgr_contact_form_html( $on, array() ), 'pgr_confirm_send' ), 'no guard, no extra confirmation' );
 
 // rate limits
 $GLOBALS['transients'] = array();

@@ -122,13 +122,15 @@ function pgse_profile_html( array $e, array $state = array() ) {
 	$ver   = ! $res && ! empty( $e['verified'] );
 	$photo = $e['photo']
 		? '<img src="' . esc_url( $e['photo'] ) . '" alt="' . esc_attr( $e['name'] ) . '" style="width:100%;height:100%;object-fit:cover" />'
-		: esc_html( mb_strtoupper( mb_substr( $e['name'], 0, 1 ) ) );
+		: ( $res
+			? '<img src="' . esc_url( pgr_avatar_url() ) . '" alt="' . esc_attr( PGR_AVATAR_ALT ) . '" width="300" height="330" style="width:100%;height:100%;object-fit:cover" />'
+			: esc_html( mb_strtoupper( mb_substr( $e['name'], 0, 1 ) ) ) );
 	$lang  = $e['languages'] ? '<span><b>Languages:</b> ' . esc_html( implode( ' · ', $e['languages'] ) ) . '</span>' : '';
 	$meta  = ( $e['location'] ? '<span><b>Based:</b> ' . esc_html( $e['location'] ) . '</span>' : '' ) . $lang
 		. ( $e['available'] ? '<span><b>Status:</b> ' . esc_html( $e['available'] ) . '</span>' : '' );
 
 	$h  = '<div class="se-page"><section class="se-s-hero"><div class="se-wrap">'
-		. '<div class="se-p-portrait' . ( $e['photo'] ? '' : ' se-p-initial' ) . '">' . $photo . ( $ver ? pgse_shield_svg() : '' ) . '</div><div>'
+		. '<div class="se-p-portrait' . ( $e['photo'] || $res ? '' : ' se-p-initial' ) . '">' . $photo . ( $ver ? pgse_shield_svg() : '' ) . '</div><div>'
 		. ( ! empty( $e['example'] ) ? '<span class="se-ribbon">Example profile · fictional data</span><br />' : '' )
 		. ( $res
 			// The label is the same words as the credit line sometimes ("Independent Security Researcher"): then it is shown once.
@@ -234,7 +236,13 @@ function pgr_contact_form_html( array $e, array $state = array() ) {
 	if ( $errors ) {
 		$html .= '<div class="se-errs"><ul>' . implode( '', array_map( function ( $m ) { return '<li>' . esc_html( $m ) . '</li>'; }, $errors ) ) . '</ul></div>';
 	}
-	return $html . '<input type="hidden" name="action" value="pgse_request" /><input type="hidden" name="expert" value="' . (int) $e['user_id'] . '" />'
+	if ( ! empty( $state['flagged'] ) ) { // a shared guard flagged the message: say so, and let a human send it anyway
+		$html .= '<div class="se-errs" role="alert"><strong>' . esc_html( $state['flagged'] ) . '</strong><br /><label style="margin-top:8px"><input type="checkbox" name="pgr_confirm_send" value="1" required /> This is not spam, send it anyway.</label></div>';
+	}
+	ob_start();
+	do_action( 'pgr_contact_form_guard', $e ); // the shared guard can add its hidden fields or challenge here
+	$guard = ob_get_clean();
+	return $html . '<input type="hidden" name="action" value="pgse_request" /><input type="hidden" name="expert" value="' . (int) $e['user_id'] . '" />' . $guard
 		. wp_nonce_field( 'pgse_request', '_pgse_nonce', true, false ) . prospergenics_spam_protection_fields()
 		. '<div><label for="se-name">Your name</label><input id="se-name" type="text" name="name" required maxlength="80" value="' . $o( 'name' ) . '" /></div>'
 		. '<div><label for="se-email">Your email</label><input id="se-email" type="email" name="email" required maxlength="120" value="' . $o( 'email' ) . '" /></div>'

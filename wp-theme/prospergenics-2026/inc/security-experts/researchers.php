@@ -60,6 +60,13 @@ function pgr_contact_active( $user_id ) {
 	return pgr_contact_enabled( $user_id ) && '' !== pgr_known_email( $user_id );
 }
 
+/** The default portrait of a researcher without a photo: an anonymous security-expert illustration in the site's palette. */
+function pgr_avatar_url() {
+	return get_template_directory_uri() . '/assets/researcher-avatar.svg';
+}
+
+const PGR_AVATAR_ALT = 'Anonymous security researcher (no photo provided)';
+
 /** A masked address for logs and test mails: j***@gmail.com. */
 function pgr_mask_email( $email ) {
 	$email = (string) $email;
@@ -165,8 +172,11 @@ function pgr_without_mail( callable $fn ) {
  * @param string $from_name    Display name for the forced From.
  * @return true|WP_Error
  */
-function pgr_send_mail( $to, $subject, $body, $type, $user_id = 0, array $headers = array(), $from_address = '', $from_name = '' ) {
+function pgr_send_mail( $to, $subject, $body, $type, $user_id = 0, array $headers = array(), $from_address = '', $from_name = '', $bcc = '' ) {
 	list( $to, $subject, $body ) = pgr_apply_sink( $to, $subject, $body );
+	if ( '' !== $bcc && is_email( $bcc ) && 0 !== strcasecmp( $bcc, $to ) ) {
+		$headers[] = 'Bcc: ' . $bcc; // explicit Bcc: the team's copy is part of the very same message
+	}
 	if ( '' === $from_address ) {
 		return prospergenics_profiles_send_mail( $to, $subject, $body, $type, $user_id, $headers );
 	}

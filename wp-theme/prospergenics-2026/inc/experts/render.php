@@ -13,7 +13,8 @@ function prospergenics_expert_card( array $expert ) {
 	$slug = $expert['slug'];
 
 	if ( ! empty( $expert['photo_url'] ) ) {
-		$media = '<div class="pc-media"><img src="' . esc_url( $expert['photo_url'] ) . '" alt="' . $name . '" loading="lazy" /></div>';
+		$alt   = isset( $expert['photo_alt'] ) ? esc_attr( $expert['photo_alt'] ) : $name;
+		$media = '<div class="pc-media"><img src="' . esc_url( $expert['photo_url'] ) . '" alt="' . $alt . '" loading="lazy" /></div>';
 	} elseif ( ! empty( $expert['img'] ) ) {
 		$src   = esc_url( get_template_directory_uri() . '/assets/' . $expert['img'] );
 		$pos   = esc_attr( $expert['pos'] );

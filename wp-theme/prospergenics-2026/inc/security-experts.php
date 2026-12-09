@@ -23,5 +23,6 @@ require $_pgse_dir . 'admin.php';      // staff approve / verify
 require $_pgse_dir . 'researchers.php';
 require $_pgse_dir . 'researcher-contact.php';
 require $_pgse_dir . 'researcher-pages.php';
+require $_pgse_dir . 'researcher-health.php';
 require $_pgse_dir . 'researcher-admin.php';
 unset( $_pgse_dir );

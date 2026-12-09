@@ -74,6 +74,9 @@ function pgr_admin_page() {
 			set_transient( 'pgr_plan_' . $token, array( 'user' => get_current_user_id(), 'plan' => $plan ), 15 * MINUTE_IN_SECONDS );
 			$plan = array( 'token' => $token, 'items' => $plan );
 		}
+	} elseif ( 'health' === $action ) {
+		$e        = pgr_health_run();
+		$errors[] = 'Health check: ' . ( $e['ok'] ? 'the mail server accepted the test mail (token ' . $e['token'] . ').' : 'FAILED: ' . $e['error'] );
 	} elseif ( 'apply' === $action ) {
 		$token  = isset( $_POST['pgr_token'] ) ? preg_replace( '/[^0-9a-f]/', '', (string) wp_unslash( $_POST['pgr_token'] ) ) : '';
 		$stored = get_transient( 'pgr_plan_' . $token );
@@ -137,16 +140,26 @@ function pgr_admin_page() {
 		echo '</tbody></table>';
 	}
 
-	echo '<h2>Recent relayed messages</h2>';
+	echo '<h2>Recent relayed messages</h2><p class="description">Log of every message passed on (SMTP leaves no Sent copy, so this is the record). The team copy is a Bcc of the same mail.</p>';
 	$rel = pgr_recent_relays( 20 );
 	if ( ! $rel ) {
 		echo '<p>None.</p>';
 	} else {
-		echo '<table class="widefat striped"><thead><tr><th>When (UTC)</th><th>Researcher</th><th>Visitor</th><th>Outcome</th></tr></thead><tbody>';
+		echo '<table class="widefat striped"><thead><tr><th>When (UTC)</th><th>Researcher</th><th>Visitor</th><th>To</th><th>From</th><th>Outcome</th></tr></thead><tbody>';
 		foreach ( $rel as $r ) {
-			$u   = get_userdata( $r['researcher'] );
-			$out = $r['spam'] ? 'flagged as spam, not sent' : ( $r['relay'] ? ( $r['relay']['sent'] ? 'sent from ' . $r['relay']['from'] : 'FAILED: ' . $r['relay']['error'] ) . ( ! empty( $r['relay']['team'] ) ? ' · team copy sent' : ' · team copy FAILED' ) : 'not relayed' );
-			echo '<tr><td>' . esc_html( $r['time'] ) . '</td><td>' . esc_html( $u ? $u->display_name : '?' ) . '</td><td>' . esc_html( $r['visitor'] ) . '</td><td>' . esc_html( $out ) . '</td></tr>';
+			$u = get_userdata( (int) $r['researcher_id'] );
+			echo '<tr><td>' . esc_html( $r['created_gmt'] ) . '</td><td>' . esc_html( $u ? $u->display_name : '?' ) . '</td><td>' . esc_html( $r['visitor_name'] ) . '</td><td>' . esc_html( $r['to_masked'] ) . ' (bcc ' . esc_html( $r['bcc'] ) . ')</td><td>' . esc_html( $r['from_used'] ?: 'default sender' ) . '</td><td>' . ( (int) $r['sent'] ? 'accepted by the mail server' : 'FAILED: ' . esc_html( $r['error'] ) ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+
+	echo '<h2>Mail delivery health</h2><p class="description">A test mail from ' . esc_html( pgr_relay_from() ) . ' to ' . esc_html( pgr_health_to() ) . ' runs daily. It proves the mail server accepts that sender; whether it lands in the inbox can be checked by looking for the token in the subject.</p>';
+	echo '<form method="post">' . wp_nonce_field( 'pgr_admin', '_pgr_nonce', true, false ) . '<input type="hidden" name="pgr_action" value="health" /><button class="button" type="submit">Run the health check now</button></form>';
+	$h = pgr_health_log();
+	if ( $h ) {
+		echo '<table class="widefat striped" style="margin-top:1rem"><thead><tr><th>When (UTC)</th><th>Result</th><th>From used</th><th>Token</th><th>Error</th></tr></thead><tbody>';
+		foreach ( array_slice( $h, 0, 10 ) as $e ) {
+			echo '<tr><td>' . esc_html( $e['time'] ) . '</td><td>' . ( $e['ok'] ? 'accepted' : 'FAILED' ) . '</td><td>' . esc_html( $e['from'] ) . '</td><td><code>' . esc_html( $e['token'] ) . '</code></td><td>' . esc_html( $e['error'] ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 	}

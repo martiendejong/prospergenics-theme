@@ -4,8 +4,8 @@
  *
  * CONTACT (only where staff switched it on, default OFF): a visitor writes on the researcher's page,
  * ProsperGenics relays the message to the address the researcher gave us, FROM info@prospergenics.com,
- * Reply-To = the visitor, with a separate copy for the team (info@martiendejong.nl) so the introduction
- * is visible. The researcher's address never leaves the server (not in HTML, JSON-LD or any JSON); the
+ * Reply-To = the visitor, with an explicit Bcc to the team (info@martiendejong.nl) so the introduction
+ * is visible, and a row in the relay log table (SMTP sends leave no Sent copy). The researcher's address never leaves the server (not in HTML, JSON-LD or any JSON); the
  * visitor's address is only seen by the researcher and the team, and the form says so.
  * Store first, mail second (like every form on the site): the request is a private post before any mail.
  *
@@ -45,21 +45,9 @@ function pgr_relay_message( $researcher_name, array $clean, $team_address ) {
 		. 'Email: ' . $clean['email'] . "\n\n"
 		. "Message:\n" . $clean['message'] . "\n\n"
 		. "You can simply reply to this mail: your answer goes straight to the sender. You do not have to answer. If you do not want to be contacted through ProsperGenics, tell us at info@prospergenics.com and we switch the contact form off.\n\n"
-		. "--\nSent by ProsperGenics on behalf of a visitor. A copy of this introduction (without your email address) went to the ProsperGenics team.\n";
+		. "--\nSent by ProsperGenics on behalf of a visitor. A copy of this introduction went to the ProsperGenics team (Bcc).\n";
 	$headers = array( 'Reply-To: ' . ( '' !== $vname ? $vname . ' ' : '' ) . '<' . $clean['email'] . '>' );
 	return array( $subject, $body, $headers );
-}
-
-/** The team's copy. Pure. Never contains the researcher's address. */
-function pgr_team_copy_message( $researcher_name, array $clean, $delivered_to_sink = false ) {
-	$vname   = pgr_header_text( $clean['name'] );
-	$subject = '[Introduction] ' . ( '' !== $vname ? $vname : 'a visitor' ) . ' to ' . pgr_header_text( $researcher_name, 80 );
-	$body    = 'A visitor used the contact form on the credit page of ' . $researcher_name . ".\n\n"
-		. 'From: ' . $clean['name'] . ( '' !== $clean['company'] ? ' (' . $clean['company'] . ')' : '' ) . "\n"
-		. 'Email: ' . $clean['email'] . "\n\n"
-		. "Message:\n" . $clean['message'] . "\n\n"
-		. ( $delivered_to_sink ? "(Test site: the relay to the researcher was redirected to the test inbox.)\n" : "The same message was sent to the researcher, Reply-To = the visitor.\n" );
-	return array( $subject, $body, array( 'Reply-To: ' . ( '' !== $vname ? $vname . ' ' : '' ) . '<' . $clean['email'] . '>' ) );
 }
 
 /* ───────────────────────── relay: rate limits ───────────────────────── */
@@ -114,6 +102,16 @@ function pgr_handle_contact_post( array $e ) {
 		wp_safe_redirect( add_query_arg( 'pgse_err', $tok, $back ) . '#request' );
 		exit;
 	}
+	// Plug-in point for the shared form guard (background human/AI checks, "adds nothing for the recipient" rules, optional captcha).
+	// A guard returns array( 'needs_confirmation' => bool, 'notice' => string ). Without a guard nothing changes: the interim
+	// guard is the honeypot, the minimum fill time and the rate limits (prospergenics_spam_reasons + pgr_rate_check).
+	$verdict = (array) apply_filters( 'pgr_contact_guard', array( 'needs_confirmation' => false, 'notice' => '' ), $clean, $post, $e );
+	if ( ! empty( $verdict['needs_confirmation'] ) && empty( $post['pgr_confirm_send'] ) ) {
+		$tok = bin2hex( random_bytes( 8 ) );
+		set_transient( 'pgse_form_' . $tok, array( 'flagged' => ( '' !== (string) $verdict['notice'] ? (string) $verdict['notice'] : 'This message was categorized as spam.' ), 'old' => $clean ), 10 * MINUTE_IN_SECONDS );
+		wp_safe_redirect( add_query_arg( 'pgse_err', $tok, $back ) . '#request' );
+		exit;
+	}
 	$reasons = prospergenics_spam_reasons( $clean['message'], $post );
 	$id      = pgse_request_create( $e['user_id'], $clean, (bool) $reasons, $reasons );
 	if ( ! is_wp_error( $id ) && ! $reasons ) {
@@ -143,42 +141,92 @@ function pgr_relay_request( $request_id ) {
 	list( $subject, $body, $headers ) = pgr_relay_message( $user->display_name, $clean, pgr_team_copy_address() );
 	$to   = pgr_known_email( $uid );
 	$from = pgr_relay_from();
-	$res  = pgr_send_mail( $to, $subject, $body, 'pgr_relay', $uid, $headers, $from, 'ProsperGenics' );
+	$bcc  = pgr_team_copy_address();
+	$res  = pgr_send_mail( $to, $subject, $body, 'pgr_relay', $uid, $headers, $from, 'ProsperGenics', $bcc );
 	if ( is_wp_error( $res ) ) {
 		$out['error'] = $res->get_error_message();
-		$res          = pgr_send_mail( $to, $subject, $body, 'pgr_relay', $uid, $headers );
+		$res          = pgr_send_mail( $to, $subject, $body, 'pgr_relay', $uid, $headers, '', '', $bcc );
 		$out['from']  = is_wp_error( $res ) ? '' : 'default';
 	} else {
 		$out['from'] = $from;
 	}
 	$out['sent'] = ! is_wp_error( $res );
+	$out['team'] = $out['sent']; // the team copy is the Bcc of the same message
 	if ( is_wp_error( $res ) ) {
 		$out['error'] .= ' / ' . $res->get_error_message();
 	}
-	// The team's copy is a separate mail: the researcher's address is not in it, and a failing relay still gets noticed.
-	list( $ts, $tb, $th ) = pgr_team_copy_message( $user->display_name, $clean, '' !== pgr_mail_sink() );
-	$team                 = pgr_send_mail( pgr_team_copy_address(), $ts, $tb, 'pgr_team_copy', $uid, $th );
-	$out['team']          = ! is_wp_error( $team );
 	update_post_meta( (int) $request_id, '_pgse_relay', wp_slash( wp_json_encode( $out ) ) );
+	pgr_log_relay( array(
+		'request_id' => (int) $request_id, 'researcher_id' => $uid, 'visitor_name' => $r['name'], 'visitor_email' => $r['email'], 'subject' => $subject, 'body' => $body,
+		'to_masked' => pgr_mask_email( '' !== pgr_mail_sink() ? pgr_mail_sink() : $to ), 'bcc' => $bcc, 'from_used' => $out['from'], 'sent' => $out['sent'] ? 1 : 0, 'error' => $out['error'],
+	) );
 	return $out;
 }
 
-/** The last relay outcomes for the staff overview (no message text). */
-function pgr_recent_relays( $limit = 20 ) {
-	$ids = get_posts( array( 'post_type' => PGSE_REQUEST_TYPE, 'post_status' => 'private', 'posts_per_page' => (int) $limit, 'orderby' => 'date', 'order' => 'DESC', 'fields' => 'ids' ) );
-	$out = array();
-	foreach ( $ids as $id ) {
-		$uid = (int) get_post_meta( $id, '_pgse_expert', true );
-		if ( ! pgse_is_researcher( $uid ) ) {
-			continue;
-		}
-		$relay = json_decode( (string) get_post_meta( $id, '_pgse_relay', true ), true );
-		$out[] = array(
-			'id' => (int) $id, 'time' => get_post_field( 'post_date_gmt', $id ), 'researcher' => (int) $uid, 'visitor' => (string) get_post_meta( $id, '_pgse_name', true ),
-			'spam' => '' !== (string) get_post_meta( $id, '_pgse_spam', true ), 'relay' => is_array( $relay ) ? $relay : null,
-		);
+/* ───────────────────────── relay log (a "Sent" folder for the relay) ───────────────────────── */
+
+const PGR_LOG_DB_VERSION = '1';
+
+function pgr_log_table() {
+	global $wpdb;
+	return $wpdb->prefix . 'pgr_relay_log';
+}
+
+/** Create the table once (dbDelta). Safe to call on every request: a cheap option check. */
+function pgr_log_install() {
+	global $wpdb;
+	if ( ! isset( $wpdb ) || get_option( 'pgr_relay_log_version' ) === PGR_LOG_DB_VERSION ) {
+		return;
 	}
-	return $out;
+	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+	dbDelta( 'CREATE TABLE ' . pgr_log_table() . ' (
+		id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		created_gmt datetime NOT NULL,
+		request_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		researcher_id bigint(20) unsigned NOT NULL DEFAULT 0,
+		visitor_name varchar(120) NOT NULL DEFAULT \'\',
+		visitor_email varchar(190) NOT NULL DEFAULT \'\',
+		subject varchar(255) NOT NULL DEFAULT \'\',
+		body text NOT NULL,
+		to_masked varchar(190) NOT NULL DEFAULT \'\',
+		bcc varchar(190) NOT NULL DEFAULT \'\',
+		from_used varchar(190) NOT NULL DEFAULT \'\',
+		sent tinyint(1) NOT NULL DEFAULT 0,
+		error text NOT NULL,
+		PRIMARY KEY  (id)
+	) ' . $wpdb->get_charset_collate() . ';' );
+	update_option( 'pgr_relay_log_version', PGR_LOG_DB_VERSION, false );
+}
+add_action( 'init', 'pgr_log_install' );
+
+/** One row per relayed message: what was sent, from which address, to whom (masked), and whether the server accepted it. */
+function pgr_log_relay( array $row ) {
+	global $wpdb;
+	if ( ! isset( $wpdb ) ) {
+		return false;
+	}
+	pgr_log_install();
+	$ok = $wpdb->insert( pgr_log_table(), array(
+		'created_gmt' => gmdate( 'Y-m-d H:i:s' ), 'request_id' => $row['request_id'], 'researcher_id' => $row['researcher_id'],
+		'visitor_name' => mb_substr( $row['visitor_name'], 0, 120 ), 'visitor_email' => mb_substr( $row['visitor_email'], 0, 190 ),
+		'subject' => mb_substr( $row['subject'], 0, 255 ), 'body' => $row['body'], 'to_masked' => $row['to_masked'], 'bcc' => $row['bcc'],
+		'from_used' => $row['from_used'], 'sent' => $row['sent'], 'error' => (string) $row['error'],
+	) );
+	if ( false === $ok ) {
+		error_log( '[prospergenics] relay log insert failed: ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
+	}
+	return false !== $ok;
+}
+
+/** The last relayed messages for the staff overview (from the log table; no message text). */
+function pgr_recent_relays( $limit = 20 ) {
+	global $wpdb;
+	if ( ! isset( $wpdb ) ) {
+		return array();
+	}
+	pgr_log_install();
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT id, created_gmt, researcher_id, visitor_name, to_masked, bcc, from_used, sent, error FROM ' . pgr_log_table() . ' ORDER BY id DESC LIMIT %d', (int) $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB
+	return is_array( $rows ) ? $rows : array();
 }
 
 /* ───────────────────────── account invitation ───────────────────────── */
