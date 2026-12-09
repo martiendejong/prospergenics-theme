@@ -137,7 +137,7 @@ function pgr_index_html( array $cards ) {
 		. ( $n ? '<p class="meta-line"><span><b>' . (int) $n . '</b> credited researcher' . ( 1 === $n ? '' : 's' ) . '</span><span><b>Product:</b> ' . esc_html( $cd['product'] ) . '</span><span><b>Reported:</b> ' . esc_html( $cd['when'] ) . '</span></p>' : '' )
 		. '</div></section><section class="l-list"><div class="wrap">';
 	if ( $cards ) {
-		$h .= '<div class="grid">';
+		$h .= '<div class="grid grid--researchers">';
 		foreach ( $cards as $r ) {
 			$h .= pgr_card_html( $r );
 		}
