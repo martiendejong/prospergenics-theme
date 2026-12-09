@@ -129,8 +129,9 @@ function pgc_is_admin( $post_id, $user_id ) {
 	return (int) $user_id > 0 && in_array( (int) $user_id, pgc_admin_ids( $post_id ), true );
 }
 
+/** Staff = everyone who can edit other people's posts (editors, administrators). Not the Company role, even while it saves its own organisation. */
 function pgc_is_staff( $user_id = 0 ) {
-	return $user_id ? user_can( (int) $user_id, 'edit_others_pg_company_profiles' ) : current_user_can( 'edit_others_pg_company_profiles' );
+	return $user_id ? user_can( (int) $user_id, 'edit_others_posts' ) : current_user_can( 'edit_others_posts' );
 }
 
 /* ───────────────────────── capabilities ───────────────────────── */
@@ -145,6 +146,24 @@ add_filter( 'map_meta_cap', function ( $caps, $cap, $user_id, $args ) {
 		return $caps;
 	}
 	return 'publish' === $post->post_status ? array( 'edit_pg_company_profiles', 'edit_published_pg_company_profiles' ) : array( 'edit_pg_company_profiles' );
+}, 10, 4 );
+
+// WordPress refuses to save a post whose author is somebody else unless the user may edit others' posts
+// (wp_die, HTTP 500: "not allowed to edit posts as this user"). An administrator of an organisation saves
+// a post that staff created, so for exactly that request, and only for a post they administer, they get
+// that one capability. Nothing else changes: edit_post still comes from map_meta_cap above, and
+// pgc_is_staff() does not look at this capability.
+add_filter( 'user_has_cap', function ( $allcaps, $caps, $args, $user ) {
+	global $pagenow;
+	if ( ! empty( $allcaps['edit_others_pg_company_profiles'] ) || 'post.php' !== $pagenow || empty( $_POST['post_ID'] ) || 'editpost' !== ( isset( $_POST['action'] ) ? $_POST['action'] : '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		return $allcaps;
+	}
+	$post_id = (int) $_POST['post_ID']; // phpcs:ignore WordPress.Security.NonceVerification
+	$post    = get_post( $post_id );
+	if ( $post && 'pg_company_profile' === $post->post_type && $user instanceof WP_User && pgc_is_admin( $post_id, (int) $user->ID ) ) {
+		$allcaps['edit_others_pg_company_profiles'] = true;
+	}
+	return $allcaps;
 }, 10, 4 );
 
 // The profile ids of an account: its own and those it administers (the account menu link).
