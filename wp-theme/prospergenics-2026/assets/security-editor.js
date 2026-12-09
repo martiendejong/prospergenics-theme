@@ -5,7 +5,8 @@
   var app = document.getElementById('sed-app');
   if (!app) return;
   var L = C.limits || {};
-  var state = { profile: null, saved: null, status: C.status || 'draft', newReq: 0, missing: C.missing || [], publicUrl: C.profileUrl || '', tab: 'profile', errors: {}, requests: null, conn: null, token: null, openReq: null };
+  var RES = C.kind === 'researcher'; // a credited security researcher: credit page, not an expert's sales page
+  var state = { changes: C.changes || '', contact: !!C.contact, profile: null, saved: null, status: C.status || 'draft', newReq: 0, missing: C.missing || [], publicUrl: C.profileUrl || '', tab: 'profile', errors: {}, requests: null, conn: null, token: null, openReq: null };
 
   /* ---------- helpers ---------- */
   function el(tag, attrs, kids) {
@@ -103,7 +104,24 @@
   /* ---------- sections ---------- */
   var TABS = [['profile', 'Profile'], ['focus', 'Focus areas'], ['radar', 'Radar'], ['stats', 'Stats'], ['certs', 'Certifications'], ['record', 'Track record'], ['work', 'Work together'], ['requests', 'Requests'], ['agent', 'AI agent']];
 
+  function secResearcherProfile() {
+    var p = state.profile;
+    var lang = el('input', { type: 'text' }); lang.value = (p.languages || []).join(', ');
+    lang.addEventListener('input', function () { p.languages = lang.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean); refreshBar(); });
+    return el('div', {}, [
+      el('div', { class: 'sed-warn', role: 'note' }, [el('strong', { text: 'Please keep it safe. ' }), 'Do not add technical details of findings (endpoints, steps, proof of concept) that are not fixed everywhere yet, and no email addresses or phone numbers. Everything you save is looked at by ProsperGenics before it is public' + (state.status === 'live' ? ', also changes to a page that is already published.' : '.')]),
+      el('p', { class: 'sed-hint', text: state.contact ? 'People can send you a message through your page; ProsperGenics passes it on to your own email address and keeps a copy. To switch that off, write to info@prospergenics.com.' : 'Your page has no contact form. If you want one, write to info@prospergenics.com.' }),
+      textInput('headline', 'Credit line', 'How you want to be introduced, exactly as you wrote it to us, e.g. "Independent Security Researcher".', L.headline || 90),
+      textInput('story', 'Credit text', 'The sentence or two of credit. No details of the findings.', L.story || 1500, true),
+      textInput('bio', 'About you (optional)', 'One or two lines, only if you want them shown.', L.bio || 400, true),
+      listField('links', 'Links (optional)', [{ k: 'label', label: 'Label', max: 40, ph: 'GitHub' }, { k: 'url', label: 'Web address', max: 200, ph: 'https://github.com/you', wide: true }], { noun: 'link' }),
+      textInput('location', 'Location (optional)', '', L.location || 80),
+      field('Languages (optional)', lang, 'Comma separated.', 'languages'),
+      textInput('pgp', 'PGP fingerprint (optional)', 'Hexadecimal, 16 to 80 characters.', L.pgp || 80)
+    ]);
+  }
   function secProfile() {
+    if (RES) return secResearcherProfile();
     var p = state.profile;
     var acc = el('input', { type: 'checkbox' }); acc.checked = !!p.accepting;
     acc.addEventListener('change', function () { p.accepting = acc.checked; refreshBar(); });
@@ -228,6 +246,7 @@
     return box;
   }
 
+  if (RES) TABS = [['profile', 'Credit page'], ['focus', 'Focus areas'], ['certs', 'Certifications'], ['agent', 'AI agent']];
   var SECTIONS = { profile: secProfile, focus: secFocus, radar: secRadar, stats: secStats, certs: secCerts, record: secRecord, work: secWork, requests: secRequests, agent: secAgent };
 
   /* ---------- header + shell ---------- */
@@ -236,11 +255,14 @@
   function buildBar() {
     var st = STATUS[state.status] || STATUS.draft;
     var dirty = dirtyKeys().length > 0;
-    var chip = el('span', { class: 'sed-chip st-' + state.status, text: st[0], title: st[1] });
+    var noteTxt = st[1];
+    if (RES && state.status === 'live' && state.changes === 'draft') { st = ['Live', 'Your edits are saved but not public: send them for review']; noteTxt = st[1]; }
+    if (RES && state.status === 'live' && state.changes === 'pending') { st = ['Live', 'Your edits are waiting for review; the page still shows the old text']; noteTxt = st[1]; }
+    var chip = el('span', { class: 'sed-chip st-' + state.status, text: st[0], title: noteTxt });
     var save = el('button', { type: 'button', class: 'sed-btn sed-btn-primary', id: 'sed-save', text: dirty ? 'Save changes' : 'Saved', disabled: !dirty, onclick: doSave });
-    var kids = [el('div', { class: 'sed-status' }, [chip, el('span', { class: 'sed-status-note', text: dirty ? 'Unsaved changes' : st[1] })]), el('div', { class: 'sed-bar-actions' }, [save])];
+    var kids = [el('div', { class: 'sed-status' }, [chip, el('span', { class: 'sed-status-note', text: dirty ? 'Unsaved changes' : noteTxt })]), el('div', { class: 'sed-bar-actions' }, [save])];
     var acts = kids[1];
-    if (state.status !== 'live' && state.status !== 'pending') acts.appendChild(el('button', { type: 'button', class: 'sed-btn sed-btn-ghost', text: 'Submit for review', onclick: doSubmit }));
+    if ((state.status !== 'live' && state.status !== 'pending') || (RES && state.status === 'live' && state.changes === 'draft')) acts.appendChild(el('button', { type: 'button', class: 'sed-btn sed-btn-ghost', text: RES && state.status === 'live' ? 'Send edits for review' : 'Submit for review', onclick: doSubmit }));
     if (state.status !== 'draft') acts.appendChild(el('button', { type: 'button', class: 'sed-btn sed-btn-quiet', text: 'Take offline', onclick: doUnpublish }));
     if (state.publicUrl) acts.appendChild(el('a', { class: 'sed-btn sed-btn-quiet', href: state.publicUrl, target: '_blank', rel: 'noopener', text: 'View public profile' }));
     return el('div', { class: 'sed-bar' }, kids);
@@ -259,10 +281,10 @@
       else { toast(e.message, true); refreshBar(); }
     });
   }
-  function tabForKey(k) { return { focus: 'focus', radar: 'radar', stats: 'stats', certs: 'certs', disclosures: 'record', engagements: 'work' }[k] || 'profile'; }
+  function tabForKey(k) { return { links: 'profile', bio: 'profile', focus: 'focus', radar: 'radar', stats: 'stats', certs: 'certs', disclosures: 'record', engagements: 'work' }[k] || 'profile'; }
   function doSubmit() {
     if (dirtyKeys().length) { toast('Save your changes first.', true); return; }
-    api('POST', 'submit').then(function (j) { state.status = j.status || 'pending'; state.missing = []; toast('Submitted for review.'); render(); })
+    api('POST', 'submit').then(function (j) { state.status = j.status || 'pending'; if (typeof j.changes === 'string') state.changes = j.changes; state.missing = []; toast('Submitted for review.'); render(); })
       .catch(function (e) { var m = e.body && e.body.data && e.body.data.missing; if (m) { state.missing = m; toast('Your profile is not complete yet.', true); render(); } else toast(e.message, true); });
   }
   function doUnpublish() {
@@ -274,13 +296,15 @@
     if (typeof j.new_requests === 'number') state.newReq = j.new_requests;
     if (j.missing) state.missing = j.missing;
     if (j.public_url) state.publicUrl = j.public_url;
+    if (typeof j.changes === 'string') state.changes = j.changes;
+    if (typeof j.contact === 'boolean') state.contact = j.contact;
   }
 
   function render() {
     var keepFocus = document.activeElement && document.activeElement.closest && document.activeElement.closest('.sed-tabs') ? document.activeElement.getAttribute('data-tab') : null;
     app.textContent = '';
     uid = 0;
-    app.appendChild(el('h1', { text: 'Your security expert profile' }));
+    app.appendChild(el('h1', { text: RES ? 'Your credit page' : 'Your security expert profile' }));
     bar = buildBar(); app.appendChild(bar);
     if (state.missing.length && state.status === 'draft') {
       app.appendChild(el('div', { class: 'sed-note' }, [el('strong', { text: 'Before you can submit for review, add: ' }), state.missing.join(', ') + '.']));

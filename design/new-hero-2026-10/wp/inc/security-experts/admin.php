@@ -21,14 +21,17 @@ function pgse_user_box( $user ) {
 	$p = pgse_get_profile( $user->ID );
 	$v = pgse_verified( $user->ID );
 	$s = pgse_status( $user->ID );
-	echo '<h2>Security expert</h2><table class="form-table" role="presentation">';
+	$res = pgse_is_researcher( $user->ID );
+	echo '<h2>' . ( $res ? 'Security researcher: publication' : 'Security expert' ) . '</h2><table class="form-table" role="presentation">';
 	echo '<tr><th>Status</th><td><strong>' . esc_html( $s ) . '</strong> · ';
-	echo '<a href="' . esc_url( home_url( '/experts/' . pgse_slug_for_user( $user->ID ) . '/' ) ) . '" target="_blank" rel="noopener">public page</a>';
+	echo '<a href="' . esc_url( $res ? pgr_profile_url( pgse_slug_for_user( $user->ID ) ) : home_url( '/experts/' . pgse_slug_for_user( $user->ID ) . '/' ) ) . '" target="_blank" rel="noopener">public page</a>';
 	echo '<br /><label><input type="checkbox" name="pgse_approved" value="1"' . checked( 'live' === $s, true, false ) . ' /> Approved: listed publicly in /experts/category/security/</label>';
 	echo wp_nonce_field( 'pgse_staff_' . $user->ID, '_pgse_staff', true, false ) . '</td></tr>';
-	echo '<tr><th>Verified expert</th><td><label><input type="checkbox" name="pgse_verified_expert" value="1"' . checked( $v['expert'], true, false ) . ' /> Identity and standing checked (shows the shield)</label></td></tr>';
+	if ( ! $res ) { // a credited researcher never gets the shield
+		echo '<tr><th>Verified expert</th><td><label><input type="checkbox" name="pgse_verified_expert" value="1"' . checked( $v['expert'], true, false ) . ' /> Identity and standing checked (shows the shield)</label></td></tr>';
+	}
 	echo '<tr><th>Example profile</th><td><label><input type="checkbox" name="pgse_example" value="1"' . checked( '' !== (string) get_user_meta( $user->ID, '_pgse_example', true ), true, false ) . ' /> Fictional demo: shows an "Example profile" ribbon and noindex</label></td></tr>';
-	if ( $p['certs'] ) {
+	if ( $p['certs'] && ! $res ) {
 		echo '<tr><th>Certifications</th><td>';
 		foreach ( $p['certs'] as $c ) {
 			$k = pgse_cert_key( $c );
@@ -36,7 +39,7 @@ function pgse_user_box( $user ) {
 		}
 		echo '</td></tr>';
 	}
-	if ( $p['disclosures'] ) {
+	if ( $p['disclosures'] && ! $res ) {
 		echo '<tr><th>Track record</th><td>';
 		foreach ( $p['disclosures'] as $d ) {
 			$k = pgse_disclosure_key( $d );
@@ -63,6 +66,9 @@ function pgse_user_box_save( $user_id ) {
 		update_user_meta( $user_id, '_pgse_example', '1' );
 	} else {
 		delete_user_meta( $user_id, '_pgse_example' );
+	}
+	if ( pgse_is_researcher( $user_id ) ) {
+		return; // researchers are never marked verified: the form does not even show those fields
 	}
 	pgse_set_verified( $user_id, array(
 		'expert'      => ! empty( $_POST['pgse_verified_expert'] ),

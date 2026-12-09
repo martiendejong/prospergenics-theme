@@ -106,6 +106,9 @@ function pgse_request_new_count( $user_id ) {
 function pgse_request_notify_expert( $request_id ) {
 	$r    = pgse_request_get( $request_id );
 	$user = $r ? get_userdata( $r['expert'] ) : null;
+	if ( $user && pgse_is_researcher( $user->ID ) ) {
+		return new WP_Error( 'pgse_researcher', 'Researcher requests are relayed by pgr_relay_request().' ); // never to the WP user address
+	}
 	if ( ! $user ) {
 		return new WP_Error( 'pgse_no_expert', 'Expert not found.' );
 	}
@@ -126,7 +129,7 @@ function pgse_request_notify_expert( $request_id ) {
  */
 function pgse_request_respond( $request_id, $user_id, $status, $message = '' ) {
 	$r = pgse_request_get( $request_id, $user_id );
-	if ( ! $r ) {
+	if ( ! $r || pgse_is_researcher( $user_id ) ) {
 		return new WP_Error( 'pgse_not_found', 'Request not found.', array( 'status' => 404 ) );
 	}
 	if ( ! in_array( $status, PGSE_REQUEST_STATUSES, true ) || 'new' === $status ) {
