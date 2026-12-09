@@ -65,7 +65,7 @@ function pgr_public_researchers() {
 		if ( ! $e || 'researcher' !== $e['kind'] ) {
 			continue;
 		}
-		$out[ $slug ] = array( 'slug' => $slug, 'name' => $e['name'], 'role' => $e['headline'], 'url' => $e['url'], 'photo_url' => $e['photo'] ? $e['photo'] : pgr_avatar_url(), 'photo_alt' => $e['photo'] ? $e['name'] : PGR_AVATAR_ALT );
+		$out[ $slug ] = array( 'slug' => $slug, 'name' => $e['name'], 'role' => $e['headline'], 'url' => $e['url'], 'photo_url' => $e['photo'] ? $e['photo'] : pgr_avatar_url(), 'photo_alt' => $e['photo'] ? $e['name'] : PGR_AVATAR_ALT, 'photo_style' => $e['photo'] ? null : 'object-fit:contain;background:linear-gradient(150deg,#22a65a,#86e0a6)' );
 	}
 	uasort( $out, function ( $a, $b ) {
 		return strcasecmp( $a['name'], $b['name'] );
@@ -76,7 +76,7 @@ function pgr_public_researchers() {
 /** One card (the directory's card markup, reused). */
 function pgr_card_html( array $r ) {
 	return prospergenics_expert_card( array(
-		'type' => 'user', 'slug' => $r['slug'], 'name' => $r['name'], 'role' => $r['role'], 'quote' => '', 'img' => '', 'photo_url' => $r['photo_url'], 'photo_alt' => $r['photo_alt'],
+		'type' => 'user', 'slug' => $r['slug'], 'name' => $r['name'], 'role' => $r['role'], 'quote' => '', 'img' => '', 'photo_url' => $r['photo_url'], 'photo_alt' => $r['photo_alt'], 'photo_style' => $r['photo_style'],
 		'pos' => 'center', 'expertises' => array(), 'categories' => array(), 'bio' => '', 'links' => array(), 'trainings' => array(), 'url' => $r['url'],
 	) );
 }
