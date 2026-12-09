@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 
 /** The text of the credit, with {name}, that a new researcher gets unless the file has its own. */
 function pgr_default_story() {
-	return '{name} reported security issues in IAM System in December 2026 and helped us fix them. Credit: {name}.';
+	return '{name} reported security issues in IAM System in December 2026 and helped us fix them.';
 }
 
 function pgr_admin_url() {
@@ -214,6 +214,11 @@ function pgr_user_box( $user ) {
 	}
 	echo '</select></td></tr>';
 	echo '<tr><th>Contact</th><td><label><input type="checkbox" name="pgr_contact" value="1"' . checked( pgr_contact_enabled( $id ), true, false ) . ' /> Show a contact form. Messages are relayed from info@prospergenics.com to the known email; the team gets a copy.</label><br /><span class="description">Default OFF. When off, the page has no form, no contact heading and no availability claim.</span></td></tr>';
+	$prof  = pgse_get_profile( $id );
+	$lines = array_map( function ( $a ) { return $a['title'] . ( ! empty( $a['critical'] ) ? ' (critical)' : '' ); }, $prof['areas'] );
+	echo '<tr><th>Credited for</th><td><textarea name="pgr_areas" rows="4" class="large-text" style="max-width:36rem">' . esc_textarea( implode( "
+", $lines ) ) . '</textarea><br /><span class="description">One area per line, without technical details; add (critical) to flag one. Shown as the timeline, the count and the chips on the researchers page. Changes are published at once (staff).</span></td></tr>';
+	echo '<tr><th>Handle</th><td><input type="text" name="pgr_handle" value="' . esc_attr( $prof['handle'] ) . '" class="regular-text" maxlength="40" placeholder="@name" /> <span class="description">Optional, e.g. a GitHub handle.</span></td></tr>';
 	echo '<tr><th>Known email (private)</th><td><input type="email" name="pgr_email" value="' . esc_attr( $known ) . '" class="regular-text" autocomplete="off" /><br /><span class="description">Never shown on the site. Used only for the relay and the invitation.</span></td></tr>';
 	if ( 'account' === pgr_mode( $id ) ) {
 		echo '<tr><th>Invitation</th><td><label><input type="checkbox" name="pgr_invite" value="1" /> Send the account invitation now (link valid 7 days)</label>'
@@ -255,6 +260,10 @@ function pgr_user_box_save( $user_id ) {
 	} elseif ( is_email( $email ) ) {
 		update_user_meta( $user_id, PGR_META_EMAIL, $email );
 	}
+	if ( isset( $_POST['pgr_areas'] ) ) {
+		pgr_staff_set_credit( $user_id, pgr_parse_areas( preg_split( '/?
+/', (string) wp_unslash( $_POST['pgr_areas'] ) ) ), isset( $_POST['pgr_handle'] ) ? (string) wp_unslash( $_POST['pgr_handle'] ) : '' );
+	}
 	$old_mode = pgr_mode( $user_id );
 	update_user_meta( $user_id, PGR_META_MODE, $mode );
 	if ( 'listing' === $mode && 'listing' !== $old_mode ) {
@@ -275,6 +284,17 @@ function pgr_user_box_save( $user_id ) {
 	if ( ! empty( $_POST['pgr_invite'] ) && 'account' === $mode ) {
 		list( , $msg ) = pgr_invite( $user_id );
 		pgr_notice( $msg );
+	}
+}
+
+/** Staff set what a researcher is credited for. Goes live at once (it is staff's own statement), also into a waiting draft copy. */
+function pgr_staff_set_credit( $user_id, array $areas, $handle ) {
+	$changes = array( 'areas' => $areas, 'handle' => $handle );
+	pgse_save_profile( $user_id, $changes, true );
+	if ( '' !== pgse_changes_state( $user_id ) ) {
+		list( $clean ) = pgse_sanitize_profile( $changes );
+		$draft         = array_merge( pgse_get_working_profile( $user_id ), $clean );
+		update_user_meta( (int) $user_id, PGSE_META_DRAFT, wp_slash( wp_json_encode( $draft ) ) );
 	}
 }
 

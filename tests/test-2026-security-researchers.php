@@ -48,7 +48,6 @@ function wp_nonce_field( $a, $n, $r = true, $e = true ) { return '<input type="h
 function prospergenics_spam_protection_fields() { return '<input type="hidden" name="pg_form_time" value="1" />'; }
 function prospergenics_client_ip() { return '203.0.113.9'; }
 function get_template_directory_uri() { return 'https://x/theme'; }
-function prospergenics_expert_card( array $x ) { return '<a class="pcard" href="' . esc_url( $x['url'] ) . '"><img src="' . esc_url( $x['photo_url'] ) . '" alt="' . esc_attr( $x['photo_alt'] ?? $x['name'] ) . '" /><h2>' . esc_html( $x['name'] ) . '</h2><div class="pc-role">' . esc_html( $x['role'] ) . '</div></a>'; }
 $GLOBALS['meta'] = array(); $GLOBALS['transients'] = array(); $GLOBALS['options'] = array();
 $GLOBALS['users'] = array();
 function get_userdata( $id ) { return isset( $GLOBALS['users'][ $id ] ) ? new WP_User( $GLOBALS['users'][ $id ] ) : false; }
@@ -98,6 +97,7 @@ function pgse_request_new_count( $u ) { return 0; }
 function update_post_meta( $id, $k, $v ) { $GLOBALS['postmeta'][ $id ][ $k ] = $v; return true; }
 $GLOBALS['requests'] = array(); $GLOBALS['postmeta'] = array();
 
+require dirname( $theme ) . '/experts/render.php'; // the real card markup
 foreach ( array( 'schema', 'data', 'api', 'render', 'researchers', 'researcher-contact', 'researcher-pages', 'researcher-health' ) as $f ) { require $theme . $f . '.php'; }
 
 function mk_user( $id, $login, $name, $email = 'x@researchers.invalid' ) { $GLOBALS['users'][ $id ] = array( 'ID' => $id, 'user_login' => $login, 'display_name' => $name, 'user_email' => $email ); }
@@ -236,7 +236,7 @@ ok( false === strpos( $html, '<form' ) && false === strpos( $html, 'id="request"
 ok( false === stripos( $html, 'accepting' ) && false === stripos( $html, 'not taking new requests' ), 'contact OFF: no accepting claim' );
 ok( false === stripos( $html, 'verified' ) && false === strpos( $html, 'se-shield' ), 'researcher: never the Verified shield or word' );
 ok( false === stripos( $html, 'brokered' ) && false === stripos( $html, 'Security expert' ), 'no "brokered by ProsperGenics" and no "Security expert" label' );
-ok( false !== strpos( $html, '<h1>Test Researcher B</h1>' ) && false !== strpos( $html, 'Independent Security Researcher' ) && false !== strpos( $html, 'Security researcher' ), 'credit name, credit line and the label "Security researcher"' );
+ok( false !== strpos( $html, '<h1>Test Researcher B</h1>' ) && false !== strpos( $html, 'Independent Security Researcher' ) && false === strpos( $html, 'se-eyebrow' ), 'credit name and credit line; a credit line that says it replaces the label (no second "Security researcher")' );
 ok( false !== strpos( $html, 'All security researchers' ), 'back link goes to the researchers page' );
 $ld = json_encode( pgse_jsonld( $off ) );
 ok( false === strpos( $ld, 'memberOf' ) && false === strpos( $ld, 'hasCredential' ) && 0 === preg_match( '/[\w.+-]+@[\w-]+\.[\w.-]+/', $ld ), 'JSON-LD: no memberOf, no credentials, no email-like text' );
@@ -262,8 +262,39 @@ $cards = pgr_public_researchers();
 ok( isset( $cards['test-a'], $cards['test-b'] ) && ! isset( $cards['test-draft'] ) && ! isset( $cards['mara'] ), 'cards: approved researchers only (no draft, no expert)' );
 $idx = pgr_index_html( $cards );
 ok( false !== strpos( $idx, 'href="https://www.example.org/security-researchers/test-a/"' ) && false !== strpos( $idx, 'Test Researcher B' ), 'every card links to its profile' );
-ok( 0 === preg_match( '/[\w.+-]+@[\w-]+\.[\w.-]+/', $idx ) && false === strpos( $idx, 'real-a' ), 'no email on the researchers page' );
+ok( 0 === preg_match( '/[\w.+-]+@[\w-]+\.[\w.-]+/', str_replace( 'info@martiendejong.nl', '', $idx ) ) && false === strpos( $idx, 'real-a' ), 'no researcher email on the researchers page (only the public report address)' );
 ok( false !== strpos( pgr_index_html( array() ), 'No researchers are listed yet' ), 'empty state' );
+
+// ───────────── credit details: areas, handle, timeline, stats, chips (as in the approved mockups) ─────────────
+echo "credit details\n";
+mk_researcher( 30, 'abyan', 'Abyan', 'Security researcher', array( 'live' => true, 'contact' => true, 'email' => 'abyan-real@example.org' ) );
+pgse_save_profile( 30, array( 'areas' => array( array( 'title' => 'Authorization in the MCP tools', 'critical' => true ) ), 'handle' => '@abyanarr' ), true );
+mk_researcher( 31, 'kitty', 'Kitty', 'Independent Security Researcher', array( 'live' => true ) );
+pgse_save_profile( 31, array( 'areas' => pgr_parse_areas( 'Account merge confirmation; Two-factor enforcement at sign-in; Resource permission grants' ) ), true );
+mk_researcher( 32, 'momonom207', 'momonom207', 'Security researcher', array( 'live' => true ) );
+pgse_save_profile( 32, array( 'areas' => pgr_parse_areas( 'Credential exposure in the permission endpoints; MQTT broker default; SDK transport security; Deployment defaults; Fifth thing' ) ), true );
+$ab = pgse_profile_html( pgse_public( 'abyan' ) );
+ok( false !== strpos( $ab, '<b>Handle:</b> @abyanarr' ) && false !== strpos( $ab, '<b>Credited:</b> December 2026' ) && false !== strpos( $ab, '<b>Product:</b> IAM System' ), 'meta line: handle, credited month, product' );
+ok( false !== strpos( $ab, '<strong>1</strong><span>credited finding</span>' ) && false !== strpos( $ab, '<strong>December 2026</strong><span>when we were told</span>' ), 'stats strip: true count (singular) and the month' );
+ok( false !== strpos( $ab, 'Credited <span class="se-accent">for</span>' ) && false !== strpos( $ab, '<span class="se-yr">2026</span><h3>Authorization in the MCP tools<span class="se-sev se-crit">Critical</span><span class="se-self-tag se-ok">fixed</span>' ), 'timeline: year, title, Critical flag, fixed badge' );
+$ki = pgse_profile_html( pgse_public( 'kitty' ) );
+ok( false !== strpos( $ki, '<strong>3</strong><span>credited findings</span>' ) && 3 === substr_count( $ki, 'class="se-self-tag se-ok">fixed' ) && false === strpos( $ki, 'se-sev' ) && false === strpos( $ki, 'id="request"' ) && false === strpos( $ki, 'Get in touch' ), 'Kitty (contact off): 3 findings, no critical badge, no button, no form' );
+ok( false !== strpos( $ki, 'The <span class="se-accent">story</span>' ), 'the story heading is "The story" as in the mockup' );
+ok( false !== strpos( $ab, 'Get in touch' ) && false !== strpos( $ab, 'id="request"' ), 'contact on: button and form' );
+ok( false === stripos( $ab . $ki, 'verified' ) && false === stripos( $ab . $ki, 'brokered' ), 'no Verified, no brokered' );
+list( , $e1 ) = pgse_save_profile( 31, array( 'areas' => array( array( 'title' => 'Hacked' ) ), 'handle' => '@x' ) ); // not staff
+ok( 3 === count( pgse_get_profile( 31 )['areas'] ) && '' === pgse_get_profile( 31 )['handle'], 'the person (editor/REST/MCP) cannot change what they are credited for' );
+$cards3 = pgr_public_researchers();
+ok( 'Abyan (@abyanarr)' === $cards3['abyan']['name'] && true === $cards3['abyan']['contact'] && false === $cards3['kitty']['contact'], 'cards: name with handle, contact flag only where contact is on' );
+$idx3 = pgr_index_html( $cards3 );
+ok( count( array_filter( array_column( $cards3, 'contact' ) ) ) === substr_count( $idx3, 'Contact available' ) && 2 === substr_count( $idx3, 'Contact available' ), 'overview: the "Contact available" marker exactly on the cards with contact on' );
+$mm = $idx3; $mm = substr( $mm, strpos( $mm, 'security-researchers/momonom207/' ) ); $mm = substr( $mm, 0, strpos( $mm, '</a>' ) );
+ok( 4 === substr_count( $mm, '<span class="chip">' ), 'overview: up to 4 area chips (the fifth is cut)' );
+ok( false !== strpos( $idx3, count( $cards3 ) . '</b> credited researchers' ) && false !== strpos( $idx3, 'Found a security' ) && false !== strpos( $idx3, 'prefer to stay anonymous' ), 'overview: count line, anonymous thanks, report block' );
+list( $pa ) = pgr_import_parse( "slug,creditName,listing,creditLine,areas,handle\nabyan,Abyan,yes,Security researcher,\"Authorization in the MCP tools (critical); Device permissions\",@abyanarr\n" );
+$pl = pgr_import_plan( $pa, array(), array( 'slug_owner' => function () { return null; }, 'email_owner' => function () { return 0; } ) );
+ok( 'create' === $pl[0]['action'] && 2 === count( $pl[0]['data']['areas'] ) && true === $pl[0]['data']['areas'][0]['critical'] && 'Authorization in the MCP tools' === $pl[0]['data']['areas'][0]['title'] && '@abyanarr' === $pl[0]['data']['handle'], 'import: areas column (semicolons, (critical) flag) and handle' );
+ok( 1 === PGR_RATE_PER_VISITOR_DAY && 10 === PGR_RATE_PER_RESEARCHER_DAY && 30 === PGR_RATE_GLOBAL_HOUR, 'limits: 10 per researcher per day, 1 per visitor address per day, 30 per hour' );
 
 // ───────────── contact relay ─────────────
 echo "contact relay\n";

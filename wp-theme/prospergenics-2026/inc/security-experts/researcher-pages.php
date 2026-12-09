@@ -51,9 +51,9 @@ add_filter( 'posts_pre_query', function ( $posts, $query ) {
 }, 10, 2 );
 
 /**
- * The approved researchers, as cards: name, credit line, url. Pure data (no email, no meta beyond the public view model).
+ * The approved researchers, as cards: name (with handle), credit line, area chips, contact marker, url. No email, no meta beyond the public view model.
  *
- * @return array<int,array{slug:string,name:string,role:string,url:string,photo_url:string}>
+ * @return array<int,array<string,mixed>>
  */
 function pgr_public_researchers() {
 	$out = array();
@@ -65,7 +65,11 @@ function pgr_public_researchers() {
 		if ( ! $e || 'researcher' !== $e['kind'] ) {
 			continue;
 		}
-		$out[ $slug ] = array( 'slug' => $slug, 'name' => $e['name'], 'role' => $e['headline'], 'url' => $e['url'], 'photo_url' => $e['photo'] ? $e['photo'] : pgr_avatar_url(), 'photo_alt' => $e['photo'] ? $e['name'] : PGR_AVATAR_ALT, 'photo_style' => $e['photo'] ? null : 'object-fit:contain;background:linear-gradient(150deg,#22a65a,#86e0a6)' );
+		$out[ $slug ] = array(
+			'slug' => $slug, 'name' => $e['name'] . ( ! empty( $e['handle'] ) ? ' (' . $e['handle'] . ')' : '' ), 'role' => $e['headline'], 'url' => $e['url'],
+			'photo_url' => $e['photo'] ? $e['photo'] : pgr_avatar_url(), 'photo_alt' => $e['photo'] ? $e['name'] : PGR_AVATAR_ALT,
+			'chips' => array_column( $e['areas'], 'title' ), 'contact' => ! empty( $e['contact'] ),
+		);
 	}
 	uasort( $out, function ( $a, $b ) {
 		return strcasecmp( $a['name'], $b['name'] );
@@ -73,11 +77,12 @@ function pgr_public_researchers() {
 	return $out;
 }
 
-/** One card (the directory's card markup, reused). */
+/** One card (the directory's card markup, reused): up to 4 area chips, "Contact available" only where contact is on. */
 function pgr_card_html( array $r ) {
 	return prospergenics_expert_card( array(
-		'type' => 'user', 'slug' => $r['slug'], 'name' => $r['name'], 'role' => $r['role'], 'quote' => '', 'img' => '', 'photo_url' => $r['photo_url'], 'photo_alt' => $r['photo_alt'], 'photo_style' => $r['photo_style'],
-		'pos' => 'center', 'expertises' => array(), 'categories' => array(), 'bio' => '', 'links' => array(), 'trainings' => array(), 'url' => $r['url'],
+		'type' => 'user', 'slug' => $r['slug'], 'name' => $r['name'], 'role' => $r['role'], 'quote' => '', 'img' => '', 'photo_url' => $r['photo_url'], 'photo_alt' => $r['photo_alt'],
+		'pos' => 'center', 'expertises' => $r['chips'], 'max_chips' => 4, 'categories' => array(), 'bio' => '', 'links' => array(), 'trainings' => array(), 'url' => $r['url'],
+		'card_class' => 'pcard--researcher', 'badge' => ! empty( $r['contact'] ) ? 'Contact available' : '',
 	) );
 }
 
@@ -121,21 +126,25 @@ add_action( 'template_redirect', function () {
 	exit;
 } );
 
-/** The researchers page. Pure given the cards. */
+/** The researchers page, as in the approved mockup. Pure given the cards. */
 function pgr_index_html( array $cards ) {
-	$h = '<main id="main" class="pg-inner"><section class="l-hero l-hero--experts"><div class="wrap">'
+	$cd = pgr_credit_defaults();
+	$n  = count( $cards );
+	$h  = '<main id="main" class="pg-inner"><section class="l-hero l-hero--experts"><div class="wrap">'
 		. '<p class="eyebrow"><span class="dot"></span>Security researchers</p>'
 		. '<h1>Security <span class="accent">researchers</span></h1>'
-		. '<p class="lede">People who found security issues in our systems, told us responsibly and helped us fix them. They are credited here under the name they asked for.</p>'
+		. '<p class="lede">In ' . esc_html( $cd['when'] ) . ' researchers examined ' . esc_html( $cd['product'] ) . ' and reported security issues to us privately. We thank everyone who helped, and list here those who asked to be credited.</p>'
+		. ( $n ? '<p class="meta-line"><span><b>' . (int) $n . '</b> credited researcher' . ( 1 === $n ? '' : 's' ) . '</span><span><b>Product:</b> ' . esc_html( $cd['product'] ) . '</span><span><b>Reported:</b> ' . esc_html( $cd['when'] ) . '</span></p>' : '' )
 		. '</div></section><section class="l-list"><div class="wrap">';
 	if ( $cards ) {
 		$h .= '<div class="grid">';
 		foreach ( $cards as $r ) {
 			$h .= pgr_card_html( $r );
 		}
-		$h .= '</div>';
+		$h .= '</div><p class="thanks">And several others who prefer to stay anonymous: thank you.</p>';
 	} else {
 		$h .= '<p>No researchers are listed yet.</p>';
 	}
-	return $h . '<p style="margin-top:2.5rem;opacity:.75;max-width:46rem">Found something? Tell us through <a href="' . esc_url( home_url( '/.well-known/security.txt' ) ) . '">our security contact</a>. We thank everyone who reports in good faith; we list only people who agreed in writing.</p></div></section></main>';
+	return $h . '<div class="report"><div><h2>Found a security <span class="accent">issue?</span></h2><p>Report it privately and we will look at it. Please do not publish details before we have had the chance to fix it.</p></div>'
+		. '<a class="btn btn-primary" href="mailto:info@martiendejong.nl">Report it to info@martiendejong.nl</a></div></div></section></main>';
 }

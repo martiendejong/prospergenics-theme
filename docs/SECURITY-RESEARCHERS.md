@@ -51,13 +51,19 @@ Add these columns (all optional except `slug`):
 | `creditLine` | the line under the name, exactly as the person wrote it (Kitty: `Independent Security Researcher`). Default `Security researcher` |
 | `contact` | `yes` switches the form on (needs `email`). Default no. A recommendation `yes` does NOT switch it on |
 | `mode` | `listing` (default) or `account` (needs `email`) |
-| `story`, `bio`, `links` | credit text (default from the form, `{name}` = credit name), optional about text, optional links (JSON or space separated URLs) |
+| `areas` | what the person is credited for, **semicolon separated**, no technical detail; a trailing `(critical)` flags one. Drives the "Credited for" timeline, the count in the stats strip, and the chips on the overview cards (up to 4) |
+| `handle` | optional handle, e.g. `@abyanarr` (meta line on the page, shown after the name on the card) |
+| `story`, `bio`, `links` | credit text (default `{name} reported security issues in IAM System in December 2026 and helped us fix them.`), optional about text, optional links (JSON or space separated URLs) |
 
 Rules: anonymous people and anyone without an explicit `listing = yes` are skipped; the credit name is the `creditName` column
 (the mail header `name` is not a credit name); a profile that is already live is never overwritten. The result is a **draft**
 (`_pg_is_expert = draft`), nobody is mailed (the profiles track's "confirm your email" mail is held), the person's real address goes into
 the private meta `_pgr_known_email`, and a listing-only person gets a placeholder `pgr-<slug>@researchers.invalid` as WordPress address.
 Staff approve each profile on its user screen (existing "Approved" checkbox).
+
+## What the pages show (as in the approved mockups)
+
+Credit page `/security-researchers/{slug}/`: hero with the anonymous avatar; the credit line replaces the label "Security researcher" when it says it ("Independent Security Researcher"), otherwise the label is shown; meta line (Handle if any, Credited: December 2026, Product: IAM System); a stats strip with true counts (credited findings, "December 2026 when we were told"); "The story"; optional About/links; **Credited for** timeline (year, area, red Critical flag where set, green "fixed" badge, no technical details); the contact form with the "Get in touch" button only where contact is ON. Overview: hero with the count line, one card per person (name with handle, credit line, up to 4 area chips, "Contact available" marker only where contact is on), the thank-you line for the anonymous ones and the "Found a security issue?" block. Year, month and product come from `pgr_credit_defaults()` (filter `pgr_credit_defaults`). `areas` and `handle` are set by staff only (import or the user screen); the person cannot change them in the editor, REST or MCP.
 
 ## Contact relay (task jw-9440)
 
@@ -70,7 +76,7 @@ Staff approve each profile on its user screen (existing "Approved" checkbox).
   - spam-flagged messages are not relayed and not kept (a metadata row with the reasons only).
   - daily purge (wp-cron `pgr_relay_purge_cron`): payloads older than 30 days are wiped, rows older than 12 months are deleted.
   - abuse counters: one-way fingerprint of the visitor's email for one day and of the IP for one hour (transients); after a validation error the typed values are held 10 minutes to refill the form.
-- Extra limits: 10 messages per researcher per day, 3 per visitor address per day, 30 per hour in total.
+- Extra limits (decided 09-12): 10 messages per researcher per day, **1 per visitor address per day**, 30 per hour in total, plus the IP limit. (The form text states no numbers.)
 - If the mail server refuses the `info@` sender, the same mail goes out once more with the site's default sender and the log shows `from = default`.
 - **Test sink:** on a host that starts with `test.` (or localhost) ALL researcher mail (relay, invitation) is redirected to `info@martiendejong.nl` with the real address masked in the subject, so a real address imported on the test site can never receive mail. Override with `PGR_MAIL_SINK` / option `pgr_mail_sink` / filter `pgr_mail_sink` (`-` switches it off).
 
@@ -90,7 +96,7 @@ DNS is fine for the domain (SPF includes the zxcs relay, DKIM selector `x`, DMAR
 
 ### Form guard (interim, pluggable)
 
-Interim: honeypot, minimum fill time, IP rate limit (shared with the contact form) plus 10/day per researcher, 3/day per visitor address, 30/hour overall. Plug-in points for the shared guard: `apply_filters( 'pgr_contact_guard', ['needs_confirmation'=>false,'notice'=>''], $clean, $post, $researcher )` (when `needs_confirmation` is true the visitor sees the notice, e.g. "This message was categorized as spam", and must tick "send anyway") and `do_action( 'pgr_contact_form_guard', $researcher )` inside the form (hidden fields, challenge, optional captcha).
+Interim: honeypot, minimum fill time, IP rate limit (shared with the contact form) plus 10/day per researcher, 1/day per visitor address, 30/hour overall. Plug-in points for the shared guard: `apply_filters( 'pgr_contact_guard', ['needs_confirmation'=>false,'notice'=>''], $clean, $post, $researcher )` (when `needs_confirmation` is true the visitor sees the notice, e.g. "This message was categorized as spam", and must tick "send anyway") and `do_action( 'pgr_contact_form_guard', $researcher )` inside the form (hidden fields, challenge, optional captcha).
 
 ### Photo
 

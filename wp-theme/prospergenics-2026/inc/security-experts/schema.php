@@ -18,14 +18,19 @@ const PGSE_SEVERITIES = array( 'Critical', 'High', 'Medium', 'Low' );
 /** The limits per field: [max length] for strings, [max items] for lists. */
 function pgse_limits() {
 	return array(
-		'headline' => 90, 'location' => 80, 'quote' => 200, 'story' => 1500, 'available' => 120, 'pgp' => 80, 'bio' => 400,
+		'headline' => 90, 'location' => 80, 'quote' => 200, 'story' => 1500, 'available' => 120, 'pgp' => 80, 'bio' => 400, 'handle' => 40, 'areas' => 10,
 		'languages' => 6, 'links' => 4, 'stats' => 4, 'radar' => 8, 'focus' => 6, 'certs' => 10, 'disclosures' => 15, 'engagements' => 5,
 	);
 }
 
 /** The keys a writer may send. */
 function pgse_profile_keys() {
-	return array( 'headline', 'location', 'languages', 'quote', 'story', 'available', 'accepting', 'stats', 'radar', 'focus', 'certs', 'disclosures', 'engagements', 'pgp', 'bio', 'links' );
+	return array( 'headline', 'location', 'languages', 'quote', 'story', 'available', 'accepting', 'stats', 'radar', 'focus', 'certs', 'disclosures', 'engagements', 'pgp', 'bio', 'links', 'handle', 'areas' );
+}
+
+/** Researcher facts only staff set (what they are credited for): the editor, REST and MCP cannot write these. */
+function pgse_researcher_staff_keys() {
+	return array( 'areas', 'handle' );
 }
 
 /** Profile keys a security RESEARCHER (credit page, not a hired expert) can never set: no track record, no engagements, no "accepting". */
@@ -38,7 +43,7 @@ function pgse_empty_profile() {
 	return array(
 		'headline' => '', 'location' => '', 'languages' => array(), 'quote' => '', 'story' => '', 'available' => '',
 		'accepting' => true, 'stats' => array(), 'radar' => array(), 'focus' => array(), 'certs' => array(),
-		'disclosures' => array(), 'engagements' => array(), 'pgp' => '', 'bio' => '', 'links' => array(),
+		'disclosures' => array(), 'engagements' => array(), 'pgp' => '', 'bio' => '', 'links' => array(), 'handle' => '', 'areas' => array(),
 	);
 }
 
@@ -77,6 +82,21 @@ function pgse_sanitize_profile( array $in ) {
 	}
 	if ( array_key_exists( 'bio', $in ) ) {
 		$out['bio'] = pgse_str( $in['bio'], $lim['bio'] );
+	}
+	if ( array_key_exists( 'handle', $in ) ) {
+		$out['handle'] = pgse_line( $in['handle'], $lim['handle'] );
+	}
+	if ( array_key_exists( 'areas', $in ) ) {
+		// What the person is credited for: a title (no technical detail) and an optional "critical" flag.
+		$rows = array();
+		foreach ( array_slice( is_array( $in['areas'] ) ? $in['areas'] : array(), 0, $lim['areas'] ) as $row ) {
+			$row   = is_array( $row ) ? $row : array( 'title' => $row );
+			$title = pgse_line( isset( $row['title'] ) ? $row['title'] : '', 90 );
+			if ( '' !== $title ) {
+				$rows[] = array( 'title' => $title, 'critical' => ! empty( $row['critical'] ) && filter_var( $row['critical'], FILTER_VALIDATE_BOOLEAN ) );
+			}
+		}
+		$out['areas'] = $rows;
 	}
 	if ( array_key_exists( 'links', $in ) ) {
 		$rows = array();

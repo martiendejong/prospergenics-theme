@@ -95,3 +95,8 @@
   .se-keep { margin:0 0 20px; max-width:60ch; font-size:14px; color:var(--muted); }
   .se-keep summary { cursor:pointer; font-family:'Sora',sans-serif; font-weight:600; color:var(--green-700); }
   .se-keep ul { margin:8px 0 0 18px; }
+  .se-stats.se-stats-narrow ul { max-width:640px; }
+  .se-stats.se-stats-narrow strong { font-size:clamp(26px,3vw,36px); white-space:nowrap; }
+  .se-log li:last-child { padding-bottom:6px; }
+  .se-balance p { text-wrap:balance; }
+  @media (max-width:640px) { .se-stats.se-stats-narrow ul { grid-template-columns:1fr; } .se-stats.se-stats-narrow li { padding:16px 20px; } }

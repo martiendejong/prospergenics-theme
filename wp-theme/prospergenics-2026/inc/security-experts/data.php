@@ -79,17 +79,21 @@ function pgse_status( $user_id ) {
  * Save a (partial) profile for the owner. Marks the profile as security expert on the first save,
  * and keeps the existing approval status. Returns [ saved profile, errors ].
  */
-function pgse_save_profile( $user_id, array $partial ) {
+function pgse_save_profile( $user_id, array $partial, $staff = false ) {
 	$researcher = pgse_is_researcher( $user_id );
 	if ( $researcher ) {
-		// A credit page never carries a track record, engagements or an "accepting" claim, whoever writes (editor, REST, MCP).
-		$partial = array_diff_key( $partial, array_flip( pgse_researcher_blocked_keys() ) );
+		// A credit page never carries a track record, engagements or an "accepting" claim, whoever writes (editor, REST, MCP);
+		// what the person is credited for (areas, handle) is set by staff only ($staff = import and the staff screen).
+		$partial = array_diff_key( $partial, array_flip( array_merge( pgse_researcher_blocked_keys(), $staff ? array() : pgse_researcher_staff_keys() ) ) );
+		if ( $staff && array_key_exists( 'accepting', $partial ) ) {
+			unset( $partial['accepting'] );
+		}
 	}
 	list( $clean, $errors ) = pgse_sanitize_profile( $partial );
 	if ( $errors ) {
 		return array( pgse_get_working_profile( $user_id ), $errors );
 	}
-	if ( $researcher && 'live' === pgse_status( $user_id ) ) {
+	if ( $researcher && 'live' === pgse_status( $user_id ) && ! $staff ) {
 		// Staff review before publish: edits of a live researcher profile go to a draft copy; the public page keeps the approved text.
 		$merged = array_merge( pgse_get_working_profile( $user_id ), $clean );
 		update_user_meta( (int) $user_id, PGSE_META_DRAFT, wp_slash( wp_json_encode( $merged ) ) );

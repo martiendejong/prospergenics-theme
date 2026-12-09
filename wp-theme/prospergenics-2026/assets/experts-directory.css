@@ -23,3 +23,30 @@
 .pg-inner .pc-line { font-size:14.5px; line-height:1.55; color:#27402f; margin-bottom:12px; }
 .pg-inner .pc-body .chips { display:flex; flex-wrap:wrap; gap:7px; }
 .pg-inner .pc-body .chip { font-family:'Sora',sans-serif; font-weight:600; font-size:12px; color:var(--green-900); background:var(--green-100); border:1px solid rgba(34,166,90,.25); border-radius:999px; padding:5px 12px; }
+
+/* /security-researchers/ (inc/security-experts/researcher-pages.php): meta line, researcher cards, thanks and report block. Matches the approved mockup. */
+.pg-inner .l-hero .meta-line { margin-top:18px; font-family:'Sora',sans-serif; font-size:13.5px; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 22px; }
+.pg-inner .l-hero .meta-line b { color:var(--green-900); font-weight:700; }
+.pg-inner .pcard--researcher { display:flex; flex-direction:column; position:relative; }
+.pg-inner .pcard--researcher .pc-media { height:190px; background:linear-gradient(150deg,#22a65a,#86e0a6); }
+.pg-inner .pcard--researcher .pc-media img { object-fit:contain; }
+.pg-inner .pcard--researcher .pc-body { flex:1; min-width:0; }
+.pg-inner .pcard--researcher h2 { overflow-wrap:anywhere; line-height:1.2; }
+.pg-inner .pcard--researcher .pc-role { margin-bottom:12px; }
+.pg-inner .contact-badge { position:absolute; top:12px; right:12px; display:inline-flex; align-items:center; gap:6px; font-family:'Sora',sans-serif; font-weight:600; font-size:11.5px; color:var(--green-900); background:#fff; border:1px solid rgba(34,166,90,.35); border-radius:999px; padding:5px 11px 5px 9px; box-shadow:0 6px 16px -8px rgba(11,32,22,.5); }
+.pg-inner .contact-badge::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--green-500); box-shadow:0 0 0 3px rgba(52,199,89,.25); }
+.pg-inner .l-list .grid:has(.pcard--researcher) { padding-bottom:0; }
+@media (max-width:560px) {
+  .pg-inner .pcard--researcher { display:grid; grid-template-columns:96px minmax(0,1fr); grid-template-rows:auto 1fr; }
+  .pg-inner .pcard--researcher .pc-media { grid-row:1 / span 2; height:120px; align-self:start; border-bottom-right-radius:18px; }
+  .pg-inner .pcard--researcher .pc-media img { height:100%; object-fit:cover; object-position:center 20%; }
+  .pg-inner .pcard--researcher .pc-body { padding:16px 16px 14px 16px; }
+  .pg-inner .contact-badge { position:static; grid-column:2; grid-row:2; justify-self:start; align-self:end; margin:0 16px 16px; }
+}
+.pg-inner .thanks { margin-top:clamp(30px,4vw,44px); font-size:16.5px; color:var(--body,#27402f); }
+.pg-inner .report { margin-top:clamp(28px,4vw,44px); margin-bottom:clamp(48px,7vw,88px); background:#fff; border:1px solid var(--line); border-radius:26px; padding:clamp(24px,4vw,40px); box-shadow:0 24px 54px -34px rgba(11,32,22,.45); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px 32px; }
+.pg-inner .report h2 { font-weight:800; font-size:clamp(22px,2.8vw,32px); letter-spacing:-.02em; color:var(--ink); }
+.pg-inner .report h2 .accent { color:var(--green-600); }
+.pg-inner .report p { margin-top:8px; color:var(--muted); font-size:15.5px; max-width:52ch; }
+.pg-inner .report .btn { flex:none; max-width:100%; overflow-wrap:anywhere; display:inline-flex; align-items:center; gap:8px; font-family:'Sora',sans-serif; font-weight:700; font-size:15px; text-decoration:none; border-radius:999px; padding:13px 24px; background:var(--green-500); color:var(--ink); box-shadow:0 12px 30px -12px rgba(52,199,89,.7); }
+@media (max-width:560px) { .pg-inner .report .btn { width:100%; justify-content:center; } }

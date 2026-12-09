@@ -126,7 +126,11 @@ function pgse_profile_html( array $e, array $state = array() ) {
 			? '<img src="' . esc_url( pgr_avatar_url() ) . '" alt="' . esc_attr( PGR_AVATAR_ALT ) . '" width="300" height="330" style="width:100%;height:100%;object-fit:cover" />'
 			: esc_html( mb_strtoupper( mb_substr( $e['name'], 0, 1 ) ) ) );
 	$lang  = $e['languages'] ? '<span><b>Languages:</b> ' . esc_html( implode( ' · ', $e['languages'] ) ) . '</span>' : '';
-	$meta  = ( $e['location'] ? '<span><b>Based:</b> ' . esc_html( $e['location'] ) . '</span>' : '' ) . $lang
+	$areas = $res && ! empty( $e['areas'] ) ? $e['areas'] : array();
+	$cd    = $res ? pgr_credit_defaults() : array();
+	$meta  = ( $res && ! empty( $e['handle'] ) ? '<span><b>Handle:</b> ' . esc_html( $e['handle'] ) . '</span>' : '' )
+		. ( $areas ? '<span><b>Credited:</b> ' . esc_html( $cd['when'] ) . '</span><span><b>Product:</b> ' . esc_html( $cd['product'] ) . '</span>' : '' )
+		. ( $e['location'] ? '<span><b>Based:</b> ' . esc_html( $e['location'] ) . '</span>' : '' ) . $lang
 		. ( $e['available'] ? '<span><b>Status:</b> ' . esc_html( $e['available'] ) . '</span>' : '' );
 
 	$h  = '<div class="se-page"><section class="se-s-hero"><div class="se-wrap">'
@@ -134,7 +138,7 @@ function pgse_profile_html( array $e, array $state = array() ) {
 		. ( ! empty( $e['example'] ) ? '<span class="se-ribbon">Example profile · fictional data</span><br />' : '' )
 		. ( $res
 			// The label is the same words as the credit line sometimes ("Independent Security Researcher"): then it is shown once.
-			? ( 0 === strcasecmp( trim( $e['headline'] ), 'Security researcher' ) ? '' : '<p class="se-eyebrow"><span class="se-dot"></span>Security researcher</p>' )
+			? ( false !== stripos( $e['headline'], 'security researcher' ) ? '' : '<p class="se-eyebrow"><span class="se-dot"></span>Security researcher</p>' )
 			: '<p class="se-eyebrow"><span class="se-dot"></span>Security expert' . ( $ver ? ' · Verified' : '' ) . '</p>' )
 		. '<h1>' . $name . '</h1><p class="se-p-role">' . esc_html( $e['headline'] ) . '</p>'
 		. ( $e['quote'] ? '<blockquote class="se-p-quote">"' . esc_html( $e['quote'] ) . '"</blockquote>' : '' )
@@ -145,6 +149,12 @@ function pgse_profile_html( array $e, array $state = array() ) {
 				. ( $e['disclosures'] ? '<a class="se-btn se-btn-ghost" href="#disclosures">See track record</a>' : '' ) . '</div>' )
 		. '</div></div></section>';
 
+	if ( $areas && ! $e['stats'] ) {
+		// True counts only: how many findings the person is credited for, and when we were told.
+		$n  = count( $areas );
+		$h .= '<section class="se-stats se-stats-narrow"><div class="se-wrap"><ul><li><strong>' . (int) $n . '</strong><span>' . ( 1 === $n ? 'credited finding' : 'credited findings' ) . '</span></li>'
+			. '<li><strong>' . esc_html( $cd['when'] ) . '</strong><span>when we were told</span></li></ul></div></section>';
+	}
 	if ( $e['stats'] ) {
 		$h .= '<section class="se-stats"><div class="se-wrap"><ul>';
 		foreach ( $e['stats'] as $s ) {
@@ -155,7 +165,7 @@ function pgse_profile_html( array $e, array $state = array() ) {
 
 	$h .= '<section><div class="se-wrap">';
 	if ( $e['story'] ) {
-		$h .= '<div class="se-pv-block"><h2>' . ( $res ? '<span class="se-accent">Credit</span>' : 'The <span class="se-accent">story</span>' ) . '</h2><div class="se-prose"><p>' . nl2br( esc_html( $e['story'] ) ) . '</p></div></div>';
+		$h .= '<div class="se-pv-block"><h2>' . 'The <span class="se-accent">story</span>' . '</h2><div class="se-prose' . ( $res ? ' se-balance' : '' ) . '"><p>' . nl2br( esc_html( $e['story'] ) ) . '</p></div></div>';
 	}
 	if ( $res && ( ! empty( $e['bio'] ) || ! empty( $e['links'] ) ) ) {
 		// Only what the person gave us.
@@ -169,6 +179,15 @@ function pgse_profile_html( array $e, array $state = array() ) {
 			$h .= '</ul>';
 		}
 		$h .= '</div></div>';
+	}
+	if ( $areas ) {
+		$h .= '<div class="se-pv-block" id="credits"><h2>Credited <span class="se-accent">for</span></h2><ul class="se-log">';
+		foreach ( $areas as $a ) {
+			$h .= '<li><span class="se-yr">' . esc_html( $cd['year'] ) . '</span><h3>' . esc_html( $a['title'] )
+				. ( ! empty( $a['critical'] ) ? '<span class="se-sev se-crit">Critical</span>' : '' )
+				. '<span class="se-self-tag se-ok">fixed</span></h3></li>';
+		}
+		$h .= '</ul></div>';
 	}
 	if ( $e['focus'] || count( $e['radar'] ) >= 3 ) {
 		$h .= '<div class="se-pv-block"><h2>Where the expertise <span class="se-accent">is deepest</span></h2><div class="se-two"><ul class="se-focus se-cards">';

@@ -26,14 +26,18 @@ function prospergenics_expert_card( array $expert ) {
 	}
 
 	$chips = '';
-	foreach ( array_slice( $expert['expertises'], 0, 3 ) as $e ) {
+	foreach ( array_slice( $expert['expertises'], 0, isset( $expert['max_chips'] ) ? (int) $expert['max_chips'] : 3 ) as $e ) {
 		$chips .= '<span class="chip">' . esc_html( is_array( $e ) ? ( isset( $e['name'] ) ? $e['name'] : '' ) : (string) $e ) . '</span>';
 	}
 
 	$quote = ! empty( $expert['quote'] ) ? '<p class="pc-line">' . esc_html( $expert['quote'] ) . '</p>' : '';
 
-	return '<a class="pcard" href="' . $url . '">'
+	$cls   = isset( $expert['card_class'] ) ? ' ' . esc_attr( $expert['card_class'] ) : '';
+	$badge = ! empty( $expert['badge'] ) ? '<span class="contact-badge">' . esc_html( $expert['badge'] ) . '</span>' : '';
+
+	return '<a class="pcard' . $cls . '" href="' . $url . '">'
 		. $media
+		. $badge
 		. '<div class="pc-body">'
 		. '<h2>' . $name . '</h2>'
 		. '<div class="pc-role">' . $role . '</div>'

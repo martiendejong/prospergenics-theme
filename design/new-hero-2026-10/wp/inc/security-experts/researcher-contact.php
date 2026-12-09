@@ -21,7 +21,7 @@
 defined( 'ABSPATH' ) || exit;
 
 const PGR_RATE_PER_RESEARCHER_DAY = 10;
-const PGR_RATE_PER_VISITOR_DAY    = 3;
+const PGR_RATE_PER_VISITOR_DAY    = 1;
 const PGR_RATE_GLOBAL_HOUR        = 30;
 const PGR_META_INVITE_TOKEN       = '_pgr_invite_token';
 const PGR_INVITE_TTL              = 7 * DAY_IN_SECONDS;

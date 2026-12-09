@@ -60,6 +60,34 @@ function pgr_contact_active( $user_id ) {
 	return pgr_contact_enabled( $user_id ) && '' !== pgr_known_email( $user_id );
 }
 
+/** What the credit pages say about the reports (one program for now): year, month and product. Filterable. */
+function pgr_credit_defaults() {
+	return (array) apply_filters( 'pgr_credit_defaults', array( 'year' => '2026', 'when' => 'December 2026', 'product' => 'IAM System' ) );
+}
+
+/**
+ * "Authorization in the MCP tools (critical); Device permissions" -> [ {title, critical}, ... ]. Semicolon separated;
+ * a trailing "(critical)" or "[critical]" flags the item. A list (JSON) of strings or {title, critical} also works.
+ */
+function pgr_parse_areas( $v ) {
+	$out = array();
+	$items = is_array( $v ) ? $v : preg_split( '/\s*;\s*/u', (string) $v, -1, PREG_SPLIT_NO_EMPTY );
+	foreach ( $items as $it ) {
+		if ( is_array( $it ) ) {
+			$title = (string) ( $it['title'] ?? '' );
+			$crit  = ! empty( $it['critical'] );
+		} else {
+			$title = trim( (string) $it );
+			$crit  = (bool) preg_match( '/\s*[(\[]\s*critical\s*[)\]]\s*$/i', $title );
+			$title = trim( preg_replace( '/\s*[(\[]\s*critical\s*[)\]]\s*$/i', '', $title ) );
+		}
+		if ( '' !== $title ) {
+			$out[] = array( 'title' => $title, 'critical' => $crit );
+		}
+	}
+	return $out;
+}
+
 /** The default portrait of a researcher without a photo: an anonymous security-expert illustration in the site's palette. */
 function pgr_avatar_url() {
 	return get_template_directory_uri() . '/assets/researcher-avatar.svg';
@@ -257,7 +285,7 @@ function pgr_import_parse( $text ) {
 		'listing' => 'listing', 'anonymous' => 'anonymous', 'contact' => 'contact', 'contactenabled' => 'contact',
 		'mode' => 'mode', 'recommendation' => 'recommendation', 'call' => 'call', 'note' => 'note',
 		'sourcemessageid' => 'source', 'consentsource' => 'source', 'source' => 'source',
-		'bio' => 'bio', 'links' => 'links', 'story' => 'story',
+		'bio' => 'bio', 'links' => 'links', 'story' => 'story', 'areas' => 'areas', 'handle' => 'handle',
 	);
 	$raw = array();
 	if ( '{' === $text[0] || '[' === $text[0] ) {
@@ -300,7 +328,7 @@ function pgr_import_parse( $text ) {
 		foreach ( $r as $k => $v ) {
 			$key = $alias[ pgr_import_key( $k ) ] ?? null;
 			if ( null !== $key ) {
-				$row[ $key ] = ( 'links' === $key && is_array( $v ) ) ? $v : pgr_cell( $v );
+				$row[ $key ] = ( in_array( $key, array( 'links', 'areas' ), true ) && is_array( $v ) ) ? $v : pgr_cell( $v );
 			}
 		}
 		$rows[] = $row;
@@ -344,7 +372,7 @@ function pgr_parse_links( $v ) {
  * @return array<int,array<string,mixed>>
  */
 function pgr_import_plan( array $rows, array $opts, array $env ) {
-	$story_default = isset( $opts['default_story'] ) ? (string) $opts['default_story'] : '{name} reported security issues and helped us fix them. Credit: {name}.';
+	$story_default = isset( $opts['default_story'] ) ? (string) $opts['default_story'] : '{name} reported security issues and helped us fix them.';
 	$line_default  = isset( $opts['default_credit_line'] ) ? (string) $opts['default_credit_line'] : 'Security researcher';
 	$seen          = array();
 	$plan          = array();
@@ -425,6 +453,8 @@ function pgr_import_plan( array $rows, array $opts, array $env ) {
 			'story'          => $story,
 			'bio'            => pgse_str( $r['bio'] ?? '', 400 ),
 			'links'          => pgr_parse_links( $r['links'] ?? '' ),
+			'areas'          => pgr_parse_areas( $r['areas'] ?? '' ),
+			'handle'         => pgse_line( $r['handle'] ?? '', 40 ),
 			'mode'           => $mode,
 			'contact'        => $contact,
 			'email'          => $email,
@@ -514,7 +544,7 @@ function pgr_import_apply( array $plan, $source_label = 'import' ) {
 		update_user_meta( $uid, PGR_META_CONSENT, wp_slash( wp_json_encode( array(
 			'source' => $d['consent_source'], 'recommendation' => $d['recommendation'], 'call' => $d['call'], 'note' => $d['note'], 'imported' => gmdate( 'c' ), 'via' => $source_label,
 		) ) ) );
-		list( , $errors ) = pgse_save_profile( $uid, array( 'headline' => $d['credit_line'], 'story' => $d['story'], 'bio' => $d['bio'], 'links' => $d['links'] ) );
+		list( , $errors ) = pgse_save_profile( $uid, array( 'headline' => $d['credit_line'], 'story' => $d['story'], 'bio' => $d['bio'], 'links' => $d['links'], 'areas' => $d['areas'], 'handle' => $d['handle'] ), true );
 		if ( $errors ) {
 			$res['result'] = 'failed';
 			$res['uid']    = $uid;
