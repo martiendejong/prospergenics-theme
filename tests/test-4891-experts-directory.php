@@ -3,7 +3,7 @@
  * Standalone tests for the AI Experts Directory (task #4891).
  *
  *   - 8 expected categories are defined (ai-agents, software-dev, web-design, …)
- *   - seed experts from people.json: Timothy, Leslie, Sandra, Nico, Martien, Jengo
+ *   - seed experts from people.json: Leslie, Sandra, Martien, Jengo
  *   - category filter narrows the result set
  *   - expert_by_slug returns the right expert and null for unknown slugs
  *   - expert card HTML contains the expert's name and a link to /experts/{slug}/
@@ -89,10 +89,10 @@ ok( null === prospergenics_expert_category( 'nonexistent' ), 'category lookup re
 // ═══════════════════════════════════════════
 echo "Curated experts from people.json\n";
 $curated = prospergenics_expert_curated_all();
-ok( count( $curated ) >= 6, 'at least 6 curated experts' );
+ok( count( $curated ) >= 4, 'at least 4 curated experts' );
 // curated is keyed by slug; each entry has no 'slug' field — use array_keys()
 $expert_slugs = array_keys( $curated );
-foreach ( array( 'martien', 'timothy', 'lessy', 'simitia', 'nico', 'jengo' ) as $s ) {
+foreach ( array( 'martien', 'lessy', 'simitia', 'jengo' ) as $s ) {
 	ok( in_array( $s, $expert_slugs, true ), "seed expert slug '$s' in curated list" );
 }
 ok( in_array( 'diko', $expert_slugs, true ), 'diko (has expert_categories) also in curated list' );
@@ -100,13 +100,13 @@ ok( in_array( 'diko', $expert_slugs, true ), 'diko (has expert_categories) also 
 // ═══════════════════════════════════════════
 echo "experts_all() and category filter\n";
 $all = prospergenics_experts_all();
-ok( count( $all ) >= 6, 'experts_all() returns all curated experts' );
+ok( count( $all ) >= 4, 'experts_all() returns all curated experts' );
 $ai_agents = prospergenics_experts_all( 'ai-agents' );
 ok( count( $ai_agents ) >= 2, 'ai-agents category has at least 2 experts' );
 // martien has ai-agents
 $ai_slugs = array_column( $ai_agents, 'slug' );
 ok( in_array( 'martien', $ai_slugs, true ), 'martien appears in ai-agents filter' );
-ok( in_array( 'timothy', $ai_slugs, true ) || in_array( 'nico', $ai_slugs, true ), 'timothy or nico in ai-agents (both have ai-agents tag)' );
+ok( in_array( 'diko', $ai_slugs, true ), 'diko in ai-agents (has the ai-agents category)' );
 
 // ═══════════════════════════════════════════
 echo "expert_by_slug()\n";

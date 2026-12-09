@@ -467,48 +467,6 @@ PROFILES = [
         "education": [("", "", FALLBACK)],
     },
     {
-        "slug": "timothy", "name": "Timothy Rop", "role": "AI Trainer, Community member",
-        "tags": ["expert", "member"], "slider": False,
-        "img": None, "initial": "T",
-        "quote": "I help people understand AI and put it to work in their daily business.",
-        "story": "Timothy brings AI to people who think it is not for them. Through hands-on training sessions he shows that AI tools are accessible, practical and immediately useful - no technical background required.",
-        "contributions": [
-            ("AI training sessions", "Runs hands-on training workshops helping community members use AI tools in their work."),
-            ("Community onboarding", "Guides new members into the platform and connects them with the right resources."),
-        ],
-        "expertises": [
-            {"name": "AI tools for non-developers"},
-            {"name": "Training & teaching"},
-            {"name": "Community building"},
-        ],
-        "expert_categories": ["training", "ai-agents"],
-        "work": [
-            ("AI Trainer", "ProsperGenics", "Delivers AI literacy training for businesses and community members."),
-        ],
-        "education": [("", "", FALLBACK)],
-    },
-    {
-        "slug": "nico", "name": "Nico van der Berg", "role": "Data Scientist, Community member",
-        "tags": ["expert", "member"], "slider": False,
-        "img": None, "initial": "N",
-        "quote": "Data tells stories most people miss. I help you read them.",
-        "story": "Nico works at the intersection of data and decision-making. He builds analytics pipelines, trains models and translates the results into decisions businesses can actually act on.",
-        "contributions": [
-            ("Data analytics pipelines", "Builds data collection and analysis systems for community projects."),
-            ("Model training", "Applies machine learning to real business problems within the community."),
-        ],
-        "expertises": [
-            {"name": "Data science & analytics"},
-            {"name": "Machine learning"},
-            {"name": "Business intelligence"},
-        ],
-        "expert_categories": ["ai-agents", "software-dev"],
-        "work": [
-            ("Data Scientist", "ProsperGenics", "Data analytics and machine learning for community projects."),
-        ],
-        "education": [("", "", FALLBACK)],
-    },
-    {
         "slug": "jengo", "name": "Jengo", "role": "AI Agent, ProsperGenics",
         "tags": ["expert"], "slider": False,
         "img": None, "initial": "J",
