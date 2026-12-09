@@ -478,9 +478,7 @@ function pgr_import_env() {
 				$u   = get_user_by( 'login', $slug );
 				$uid = $u ? (int) $u->ID : 0;
 			}
-			if ( ! $uid && function_exists( 'prospergenics_expert_curated_all' ) && isset( prospergenics_expert_curated_all()[ $slug ] ) ) {
-				return array( 'uid' => -1, 'researcher' => false, 'status' => 'live' ); // a curated team expert
-			}
+			// A curated team expert with the same slug (people.json) is no conflict: researchers live under /security-researchers/, never under /experts/.
 			return $uid ? array( 'uid' => $uid, 'researcher' => pgse_is_researcher( $uid ), 'status' => pgse_status( $uid ) ) : null;
 		},
 		'email_owner' => function ( $email ) {
