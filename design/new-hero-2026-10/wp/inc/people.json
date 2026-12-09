@@ -212,6 +212,63 @@
         "marketing"
       ]
     },
+    "boy": {
+      "name": "Boy Bakker",
+      "role": "AI Software Specialist, CodeArmy",
+      "img": "",
+      "pos": "center",
+      "initial": "B",
+      "quote": "",
+      "expertises": [
+        "AI agents",
+        "Custom software",
+        "Automation",
+        "Integrations"
+      ],
+      "members": true
+    },
+    "toperian": {
+      "name": "Purity Toperian",
+      "role": "Social media & content, Community member",
+      "img": "toperian-300x300.webp",
+      "pos": "center 25%",
+      "initial": "P",
+      "quote": "",
+      "expertises": [
+        "Social media",
+        "Video editing",
+        "Content creation"
+      ],
+      "members": true
+    },
+    "sonia": {
+      "name": "Sonia Sirintai",
+      "role": "Social media & web management, Community member",
+      "img": "sonia-300x300.webp",
+      "pos": "center 25%",
+      "initial": "S",
+      "quote": "",
+      "expertises": [
+        "Social media",
+        "Video content",
+        "Website management",
+        "React"
+      ],
+      "members": true
+    },
+    "benny": {
+      "name": "Benny",
+      "role": "Web developer, Community member",
+      "img": "",
+      "pos": "center",
+      "initial": "B",
+      "quote": "",
+      "expertises": [
+        "Web development",
+        "Web applications"
+      ],
+      "members": true
+    },
     "natumi": {
       "name": "Natumi",
       "role": "Livestock keeper, Community member",

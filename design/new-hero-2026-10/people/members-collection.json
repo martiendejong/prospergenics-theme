@@ -245,6 +245,87 @@
       }
     },
     {
+      "slug": "boy",
+      "title": "Boy Bakker",
+      "company": "ProsperGenics",
+      "primary_skills": "AI agents",
+      "description_seo": "<p>Boy Bakker is an AI software specialist at &lt;a href=\"../../companies/codearmy/\"&gt;CodeArmy&lt;/a&gt;, a software and AI company in Steenwijk. CodeArmy builds custom systems, AI agents, websites and integrations for businesses across the Netherlands.</p>",
+      "fields": {
+        "role": "AI Software Specialist, CodeArmy",
+        "quote": "",
+        "photo": "",
+        "photo_pos": "center",
+        "initial": "B",
+        "topics": [
+          "AI agents",
+          "Custom software",
+          "Automation",
+          "Integrations"
+        ],
+        "profile_url": "/people/boy/"
+      }
+    },
+    {
+      "slug": "toperian",
+      "title": "Purity Toperian",
+      "company": "ProsperGenics",
+      "primary_skills": "Social media",
+      "description_seo": "<p>Purity Toperian grows the ProsperGenics social media presence while learning technical skills such as video editing and content creation. She combines promotion with her own skill development to strengthen the community's digital reach. She joined the team in 2025 to build online visibility.</p>",
+      "fields": {
+        "role": "Social media & content, Community member",
+        "quote": "",
+        "photo": "toperian-300x300.webp",
+        "photo_pos": "center 25%",
+        "initial": "P",
+        "topics": [
+          "Social media",
+          "Video editing",
+          "Content creation"
+        ],
+        "profile_url": "/people/toperian/"
+      }
+    },
+    {
+      "slug": "sonia",
+      "title": "Sonia Sirintai",
+      "company": "ProsperGenics",
+      "primary_skills": "Social media",
+      "description_seo": "<p>Sonia Sirintai creates the video content and social media posts that bring ProsperGenics to life online. While mastering website management and development with Cursor and React, she keeps the community connected and visible across digital platforms. She joined in 2025 to lead digital content creation.</p>",
+      "fields": {
+        "role": "Social media & web management, Community member",
+        "quote": "",
+        "photo": "sonia-300x300.webp",
+        "photo_pos": "center 25%",
+        "initial": "S",
+        "topics": [
+          "Social media",
+          "Video content",
+          "Website management",
+          "React"
+        ],
+        "profile_url": "/people/sonia/"
+      }
+    },
+    {
+      "slug": "benny",
+      "title": "Benny",
+      "company": "ProsperGenics",
+      "primary_skills": "Web development",
+      "description_seo": "<p>Benny is a web developer from Narok. He builds websites and web applications and brings technical expertise to the ProsperGenics community, combining coding skills with local market knowledge to create digital solutions that serve community needs.</p>",
+      "fields": {
+        "role": "Web developer, Community member",
+        "quote": "",
+        "photo": "",
+        "photo_pos": "center",
+        "initial": "B",
+        "topics": [
+          "Web development",
+          "Web applications"
+        ],
+        "profile_url": "/people/benny/"
+      }
+    },
+    {
       "slug": "natumi",
       "title": "Natumi",
       "company": "ProsperGenics",
