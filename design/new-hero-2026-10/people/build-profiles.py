@@ -432,6 +432,26 @@ PROFILES = [
         "education": [("", "", FALLBACK)],
     },
     {
+        "slug": "timothy-opiyo", "name": "Timothy Opiyo", "role": "Social media & online promotion, Community member",
+        "tags": ["member"],
+        "img": "timothy-300x300.webp", "pos": "center 30%",
+        "quote": "",
+        "story": "Timothy Opiyo supports ProsperGenics online: he helps get the community's work seen on social media and looks after the community's Discord server as an administrator. He joined in 2026.",
+        "contributions": [
+            ("Social media support", "Helps share the community's work and stories on social media."),
+            ("Community server", "Administers the ProsperGenics Discord server, where members meet and talk."),
+        ],
+        "expertises": [
+            {"name": "Social media"},
+            {"name": "Online promotion"},
+            {"name": "Community management"},
+        ],
+        "work": [
+            ("Online promotion", "ProsperGenics", "Social media support and Discord administration, since 2026."),
+        ],
+        "education": [("", "", FALLBACK)],
+    },
+    {
         "slug": "benny", "name": "Benny", "role": "Web developer, Community member",
         "tags": ["member"],
         "img": None, "initial": "B",

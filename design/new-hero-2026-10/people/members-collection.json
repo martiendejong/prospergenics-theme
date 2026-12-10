@@ -307,6 +307,26 @@
       }
     },
     {
+      "slug": "timothy-opiyo",
+      "title": "Timothy Opiyo",
+      "company": "ProsperGenics",
+      "primary_skills": "Social media",
+      "description_seo": "<p>Timothy Opiyo supports ProsperGenics online: he helps get the community's work seen on social media and looks after the community's Discord server as an administrator. He joined in 2026.</p>",
+      "fields": {
+        "role": "Social media & online promotion, Community member",
+        "quote": "",
+        "photo": "timothy-300x300.webp",
+        "photo_pos": "center 30%",
+        "initial": "T",
+        "topics": [
+          "Social media",
+          "Online promotion",
+          "Community management"
+        ],
+        "profile_url": "/people/timothy-opiyo/"
+      }
+    },
+    {
       "slug": "benny",
       "title": "Benny",
       "company": "ProsperGenics",
