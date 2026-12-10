@@ -101,13 +101,14 @@ our-team                     /people/
 members                      /people/
 
 # Nico van der Berg and Timothy Rop were placeholder profiles (task #4891) and are removed (Martien, 9 Dec 2026);
-# every old URL of theirs goes to the lists.
-people/timothy               /people/
+# Nico's old URLs go to the lists. Timothy now has a real profile, Timothy Opiyo, and his old URLs go there (10 Dec 2026).
+people/timothy               /people/timothy-opiyo/
 people/nico                  /people/
-members/timothy              /people/
-author/timothy               /people/
+members/timothy              /people/timothy-opiyo/
+members/timothy-opiyo       /people/timothy-opiyo/
+author/timothy               /people/timothy-opiyo/
 members/nico                 /people/
-experts/timothy              /experts/
+experts/timothy              /people/timothy-opiyo/
 experts/nico                 /experts/
 
 # Sonia, Purity Toperian and Benny (old-site team members) and Boy Bakker (CodeArmy) now have /people/ pages;
