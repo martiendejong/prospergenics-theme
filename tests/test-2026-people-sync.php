@@ -127,7 +127,7 @@ echo "No single-letter tiles for people without a photo (#6538)\n";
 $no_photo = array_values( array_filter( $profiles, function ( $m ) { return empty( $m['img'] ); } ) );
 ok( count( $no_photo ) >= 3, count( $no_photo ) . ' people without a photo (' . implode( ', ', array_column( $no_photo, 'slug' ) ) . ')' );
 $static = array( 'index.html' => $index, 'front-page.php' => $front );
-foreach ( array( 'community', 'people' ) as $list ) {
+foreach ( array( 'community' ) as $list ) {
 	$static[ "$list/index.html" ] = file_get_contents( $design . "/$list/index.html" );
 }
 foreach ( $profiles as $m ) {
@@ -185,7 +185,7 @@ foreach ( $want as $slug => $nr ) {
 	$pages[ $slug ] = (string) @file_get_contents( $design . '/people/' . $slug . '/index.html' );
 	ok( isset( $by[ $slug ] ) && $nr === array( $by[ $slug ]['name'], $by[ $slug ]['role'] ) && false !== strpos( $pages[ $slug ], '<h1 style="margin-top:20px">' . $nr[0] . '</h1>' ) && false !== strpos( $pages[ $slug ], '<p class="p-role">' . $nr[1] . '</p>' ) && false !== strpos( $pages[ $slug ], '"name": "' . $nr[0] . '"' ), "/people/$slug/: $nr[0], $nr[1] (page, JSON-LD), slug unchanged" );
 }
-$static = $index . file_get_contents( $design . '/people/index.html' ) . file_get_contents( $design . '/community/index.html' ) . file_get_contents( $design . '/people/members-collection.json' ) . file_get_contents( $design . '/wp/inc/people.json' ) . implode( '', $pages );
+$static = $index . file_get_contents( $design . '/community/index.html' ) . file_get_contents( $design . '/people/members-collection.json' ) . file_get_contents( $design . '/wp/inc/people.json' ) . implode( '', $pages );
 ok( false === strpos( $static, 'Lesiamon Mpoe' ) && false === strpos( $static, 'Diko Mohamed' ) && ! preg_match( '/Co-Founder(?! of Afrigentic)/i', $static ) && ! preg_match( '/>Frank</', $static ), 'no old name and no "Co-Founder" title (only Diko\'s Afrigentic) left on the slider, /experts/, /community/, the /people/ pages, people.json or the members collection' );
 $story = function ( $html ) { return preg_match( '#<div class="prose"><p>(.*?)</p></div>#s', $html, $m ) ? $m[1] : ''; };
 ok( ! preg_match( '/\b(he|him|his)\b/i', $story( $pages['diko'] ) ) && false !== strpos( $story( $pages['diko'] ), 'Afrigentic' ) && 'she/her' === $pj['people']['diko']['pronouns'], 'Diko: she/her throughout, co-founder of Afrigentic' );
@@ -198,29 +198,19 @@ ok( 'Lessy' === $pj['people']['lessy']['aka'] && 'he/him' === $pj['people']['les
 ok( false !== strpos( $pages['simitia'], 'Maa-Link Ride' ) && false !== strpos( $pages['simitia'], 'team in Kenya' ) && false !== strpos( $pages['simitia'], 'personal assistant to Martien de Jong' ) && false !== strpos( $pages['simitia'], 'the sick and the elderly' ), 'Simitia: team lead in Kenya, fundraisers, assistant to Martien, Maa-Link Ride' );
 ok( ! preg_match( '/Narok|Nanare|nyama|shoe|school supplies/i', $pages['simitia'] ), 'Simitia: nothing else from her old page' );
 
-echo "/people/ itself: the People list (it was a redirect to /members/)\n";
-$pi = file_get_contents( $design . '/people/index.html' );
-ok( false !== strpos( $pi, '<title>People · ProsperGenics</title>' ), 'people/index.html is the People page' );
-ok( false !== strpos( $pi, '<link rel="canonical" href="https://test.prospergenics.com/people/" />' ), 'canonical to /people/' );
-ok( false === strpos( $pi, 'http-equiv="refresh"' ) && false === strpos( $pi, 'location.replace' ), 'no redirect left in the page' );
-$on_list = array_values( array_filter( $profiles, function ( $m ) { return ! empty( $m['members'] ); } ) );
-ok( count( $on_list ) === substr_count( $pi, 'class="pcard"' ), 'one card per person on the list (' . count( $on_list ) . ')' );
-$cards_ok = true;
-foreach ( $on_list as $m ) {
-	$cards_ok = $cards_ok && false !== strpos( $pi, '<a class="pcard" href="../people/' . $m['slug'] . '/">' );
-}
-ok( $cards_ok, 'every card links to /people/<slug>/, in the PROFILES order list' );
-ok( false !== strpos( $pi, 'id="pf-keyword"' ) && false !== strpos( $pi, "get('keyword')" ), 'the search box filters the cards and takes ?keyword= (the old /members/ search)' );
-ok( false !== strpos( $pi, '<a href="../experts/">Browse our experts' ), 'links on to the experts' );
+echo "/people/ itself: a WordPress page, everyone with a profile\n";
+$stub = (string) @file_get_contents( $design . '/people/index.php' );
+ok( false !== strpos( $stub, "define( 'WP_USE_THEMES', true );" ) && false !== strpos( $stub, "require __DIR__ . '/../wp-blog-header.php';" ), 'people/index.php hands /people/ to WordPress' );
+ok( ! is_file( $design . '/people/index.html' ), 'no static people/index.html (it would win over index.php)' );
+ok( ! is_file( $design . '/experts/index.html' ) && ! is_file( $design . '/experts/.htaccess' ), 'no static /experts/ either (a WordPress page: every expert, incl. security experts)' );
+ok( is_file( $design . '/wp/pg-people.php' ) && is_file( $design . '/wp/inc/people-directory.php' ), 'the page and its module are in the theme sources' );
 ok( is_file( $design . '/community/index.html' ), '/community/ exists' );
-ok( ! is_file( $design . '/experts/index.html' ) && ! is_file( $design . '/experts/.htaccess' ), 'no static /experts/ (it is a WordPress page: every expert, incl. security experts)' );
 $deploy = file_get_contents( $design . '/deploy-wp-theme-vimexx.py' );
-ok( false !== strpos( $deploy, '/people/index.html' ) && false !== strpos( $deploy, 'remove_static_experts' ), 'the deploy uploads people/index.html and removes the old static experts/ folder' );
-// Apache serves the people/ folder before WordPress, so the security headers come from people/.htaccess
+ok( false !== strpos( $deploy, '"index.php"' ) && false !== strpos( $deploy, 'people/index.html' ) && false !== strpos( $deploy, 'remove_static_experts' ), 'the deploy uploads people/index.php and removes the old static people/index.html and experts/ folder' );
 $hta = (string) @file_get_contents( $design . '/people/.htaccess' );
 ok( false !== strpos( $hta, 'Header always set X-Content-Type-Options "nosniff"' ), 'people/.htaccess sets the security headers' );
 ok( false === strpos( $hta, 'Redirect' ) && false === strpos( $hta, 'RewriteEngine' ), 'no redirect and no RewriteEngine in people/.htaccess (a RewriteEngine would switch off WordPress\' rules for /people/<old slug>/)' );
-ok( false !== strpos( file_get_contents( $design . '/people/build-profiles.py' ), 'def write_people_list' ), 'build-profiles.py generates the list' );
+ok( false !== strpos( file_get_contents( $design . '/people/build-profiles.py' ), 'def write_people_list' ), 'build-profiles.py generates the stub' );
 
 echo "/in/ accounts linked to /people/ (CON-11)\n";
 // WordPress stubs, then the real functions extracted from the theme sources

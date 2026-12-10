@@ -58,3 +58,17 @@
 .pg-inner .ep-cta .ep-cta-actions { display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px; margin-top:18px; }
 .pg-inner .ep-cta .btn { display:inline-flex; align-items:center; font-family:'Sora',sans-serif; font-weight:700; font-size:15px; text-decoration:none; border-radius:999px; padding:13px 24px; background:var(--green-500); color:var(--ink); box-shadow:0 12px 30px -12px rgba(52,199,89,.7); }
 .pg-inner .ep-cta .ep-cta-link { color:var(--green-700); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+
+/* /people/ (inc/people-directory.php, pg-people.php): wider than the experts list (three columns), search box, kind chips, kind label on the cards. */
+.pg-inner.pg-people .l-hero--experts .wrap, .pg-inner.pg-people .l-list .wrap { max-width:1200px; }
+.pg-inner.pg-people .l-list .grid { grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
+.pg-inner .l-all { margin-top:14px; font-size:15.5px; }
+.pg-inner .l-all a { color:var(--green-700); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.pg-inner .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.pg-inner .l-search { margin-top:22px; max-width:520px; }
+.pg-inner .l-search input { width:100%; padding:14px 18px; font:inherit; border:1px solid var(--line); border-radius:999px; background:#fff; }
+.pg-inner .l-search input:focus-visible { outline:2px solid var(--green-700); outline-offset:2px; }
+.pg-inner .l-none { margin-top:18px; color:var(--muted); }
+.pg-inner .pf-kinds { padding-left:0; padding-right:0; max-width:none; margin-left:0; margin-right:0; }
+.pg-inner .pf-kinds button.ecat { cursor:pointer; font:inherit; font-family:'Sora',sans-serif; font-weight:600; font-size:13.5px; }
+.pg-inner .pc-kind { font-family:'Sora',sans-serif; font-weight:700; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }

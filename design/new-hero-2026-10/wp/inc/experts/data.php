@@ -96,6 +96,7 @@ function prospergenics_experts_all( $category = '' ) {
 		$sec = function_exists( 'pgse_has_profile' ) && pgse_has_profile( $user->ID ) ? pgse_get_profile( $user->ID ) : null;
 		$out[ $slug ] = array(
 			'type'       => 'user',
+			'user_id'    => (int) $user->ID,
 			'slug'       => $slug,
 			'name'       => $user->display_name,
 			'role'       => (string) get_user_meta( $user->ID, '_pg_expert_title', true ),

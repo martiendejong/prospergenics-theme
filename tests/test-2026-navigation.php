@@ -182,7 +182,6 @@ $static = array(
 	'page-about.php'      => $about,
 	'people/martien'      => file_get_contents( $design . '/people/martien/index.html' ),
 	'people/lessy'        => file_get_contents( $design . '/people/lessy/index.html' ),
-	'people/index.html'   => file_get_contents( $design . '/people/index.html' ),
 	'community/index.html'=> file_get_contents( $design . '/community/index.html' ),
 );
 $header_re = '#<a class="skip-link" href="\#main">Skip to content</a>\s*<header class="site-header[^"]*">.*?</header>#s';
@@ -208,7 +207,7 @@ foreach ( $static as $label => $html ) {
 	ok( false !== strpos( $html, '<main id="main"' ), "$label: <main id=\"main\"> is the skip link target" );
 	ok( false !== strpos( $h, '<div class="nav-account" data-static>' ), "$label marks its account links as static, for the member swap" );
 }
-foreach ( array( 'people/lessy', 'people/index.html', 'community/index.html' ) as $label ) {
+foreach ( array( 'people/lessy', 'community/index.html' ) as $label ) {
 	ok( (bool) preg_match( '#<nav class="nav-links" aria-label="Main">(?:(?!</nav>).)*aria-current="page">People</a>#s', $static[ $label ] ), "$label marks People as the current section (NAV-15)" );
 }
 ok( (bool) preg_match( '#<nav class="nav-links" aria-label="Main">(?:(?!</nav>).)*aria-current="page">About</a>#s', $static['about/index.html'] ), 'about/index.html marks About as the current section' );
