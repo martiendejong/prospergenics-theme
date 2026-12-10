@@ -260,6 +260,20 @@
       ],
       "members": true
     },
+    "timothy-opiyo": {
+      "name": "Timothy Opiyo",
+      "role": "Social media & online promotion, Community member",
+      "img": "timothy-300x300.webp",
+      "pos": "center 30%",
+      "initial": "T",
+      "quote": "",
+      "expertises": [
+        "Social media",
+        "Online promotion",
+        "Community management"
+      ],
+      "members": true
+    },
     "benny": {
       "name": "Benny",
       "role": "Web developer, Community member",

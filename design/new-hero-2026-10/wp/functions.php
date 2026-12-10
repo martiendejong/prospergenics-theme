@@ -79,6 +79,7 @@ require get_template_directory() . '/inc/services.php';          // #7219 /servi
 require get_template_directory() . '/inc/listings-pages.php';    // #6538 jengo-listings cards: the branded pattern, no letter tiles
 require get_template_directory() . '/inc/platform-courses.php';
 require get_template_directory() . '/inc/platform-roles.php';     // #6341 member / company / instructor / admin
+require get_template_directory() . '/inc/company-admins.php';   // jw-9487 partner organisations with administrator accounts
 require get_template_directory() . '/inc/platform-projects.php'; // #6388 portfolios: /projects/, contributions
 // The staff area at /manage/ (card #6457): overview, members, contact messages, articles for review.
 require get_template_directory() . '/inc/platform-manage.php';

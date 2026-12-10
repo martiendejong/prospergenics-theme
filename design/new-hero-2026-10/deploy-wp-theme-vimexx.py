@@ -552,14 +552,6 @@ def deploy_static(ftp, dry):
     for name in (".htaccess", "index.php"):
         with open(os.path.join(PEOPLE, name), encoding="utf-8") as f:
             pages.append((f"{REMOTE_ROOT}/people/{name}", f.read()))
-    # partner company pages (static, like the profiles): companies/<slug>/index.html
-    COMPANIES = os.path.join(HERE, "companies")
-    if os.path.isdir(COMPANIES):
-        for slug in sorted(os.listdir(COMPANIES)):
-            page = os.path.join(COMPANIES, slug, "index.html")
-            if os.path.isfile(page):
-                with open(page, encoding="utf-8") as f:
-                    pages.append((f"{REMOTE_ROOT}/companies/{slug}/index.html", f.read().replace("../../assets/", THEME_ASSETS)))
     for folder in LISTS:
         with open(os.path.join(HERE, folder, "index.html"), encoding="utf-8") as f:
             html = f.read().replace("../assets/", THEME_ASSETS)
