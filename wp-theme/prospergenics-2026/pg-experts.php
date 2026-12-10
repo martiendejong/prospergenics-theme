@@ -62,9 +62,12 @@ get_template_part( 'header' );
   <?php if ( ! is_user_logged_in() ) : ?>
   <section class="ep-cta">
     <div class="wrap">
-      <h2>Are you an AI professional?</h2>
+      <h2>Are you an expert?</h2>
       <p>Join ProsperGenics and add yourself to the directory. Your profile shows your skills, experience and projects to potential clients and collaborators.</p>
-      <a class="btn btn-primary" href="<?php echo esc_url( home_url( '/join/' ) ); ?>">Join and apply</a>
+      <p class="ep-cta-actions">
+        <a class="btn btn-primary" href="<?php echo esc_url( home_url( '/join/' ) ); ?>">Join and apply</a>
+        <a class="ep-cta-link" href="<?php echo esc_url( home_url( '/profile/security/' ) ); ?>">Security expert? Build your profile &rarr;</a>
+      </p>
     </div>
   </section>
   <?php endif; ?>
