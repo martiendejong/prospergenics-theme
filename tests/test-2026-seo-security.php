@@ -136,7 +136,7 @@ foreach ( array( 'people', 'community' ) as $folder ) {
 	ok( 1 === substr_count( $hta, '<IfModule mod_headers.c>' ) && (bool) preg_match( '#<IfModule mod_headers\.c>\n(Header always set [^\n]+\n){7}</IfModule>#', $hta ), "$folder/.htaccess: inside <IfModule mod_headers.c>, so a server without the module still serves the page" );
 }
 $people_hta = file_get_contents( "$design/people/.htaccess" );
-ok( 1 === substr_count( $people_hta, '<If "%{REQUEST_URI} =~ m#^/people(/|/index\.html)?$#">' . "\n" . 'Redirect 301 "https://%{HTTP_HOST}/members/"' ) && strpos( $people_hta, 'Redirect 301' ) > strpos( $people_hta, '</IfModule>' ), 'people/.htaccess keeps the /people/ 301 to /members/ (#7226), to https:// on the same host (#7757)' );
+ok( false === strpos( $people_hta, 'Redirect' ) && false === strpos( $people_hta, 'RewriteEngine' ), 'people/.htaccess has the security headers only: /people/ is the People list, no redirect (and no RewriteEngine)' );
 $py = shell_exec( 'python3 -c ' . escapeshellarg( 'import sys; sys.path.insert(0, ' . var_export( $design, true ) . '); import static_headers, json; print(json.dumps([static_headers.headers(True), static_headers.headers(False), static_headers.htaccess("team")]))' ) );
 $py = json_decode( (string) $py, true );
 ok( is_array( $py ) && $py[0] === $h && $py[1] === prospergenics_2026_security_headers( false ), 'static_headers.py builds the same header set as prospergenics_2026_security_headers() (with and without HTTPS)' );
