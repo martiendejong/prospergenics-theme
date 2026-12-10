@@ -40,6 +40,7 @@ get_template_part( 'header' );
       <p class="eyebrow"><span class="dot"></span>Our experts</p>
       <h1>Experts who <span class="accent">build value.</span></h1>
       <p class="lede">Browse every expert in and around our community by category: AI agents, software, web design, training, business, art, and security experts with verified track records.</p>
+      <p class="l-all">Looking for who helped keep us safe? <a href="<?php echo esc_url( home_url( '/security-researchers/' ) ); ?>">Meet our security researchers &rarr;</a></p>
     </div>
   </section>
 

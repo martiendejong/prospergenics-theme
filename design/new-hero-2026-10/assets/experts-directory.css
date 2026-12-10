@@ -8,6 +8,8 @@
 .pg-inner .l-hero--experts .eyebrow .dot { width:7px; height:7px; border-radius:50%; background:var(--green-500); box-shadow:0 0 0 4px rgba(52,199,89,.22); }
 .pg-inner .l-hero--experts h1 { font-family:'Gabarito',sans-serif; font-weight:800; font-size:clamp(38px,6vw,72px); line-height:1; letter-spacing:-.03em; margin-top:22px; max-width:20ch; }
 .pg-inner .l-hero--experts .lede { margin-top:22px; max-width:56ch; font-size:clamp(16.5px,1.8vw,19.5px); line-height:1.6; color:#27402f; }
+.pg-inner .l-hero--experts .l-all { margin-top:14px; font-size:15.5px; position:relative; z-index:1; }
+.pg-inner .l-hero--experts .l-all a { color:var(--green-700); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .pg-inner .experts-cats { display:flex; flex-wrap:wrap; gap:10px; margin:22px auto 0; }
 .pg-inner .ecat { font-family:'Sora',sans-serif; font-weight:600; font-size:13.5px; text-decoration:none; color:var(--green-900); background:#fff; border:1px solid var(--line); border-radius:999px; padding:8px 16px; }
 .pg-inner .ecat:hover { border-color:var(--green-500); }
