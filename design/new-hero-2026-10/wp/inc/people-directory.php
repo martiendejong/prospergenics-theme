@@ -52,6 +52,15 @@ add_filter( 'posts_pre_query', function ( $posts, $query ) {
 	return $posts;
 }, 10, 2 );
 
+// The cards and hero are styled by the experts directory's stylesheet (the same cards).
+add_action( 'wp_head', function () {
+	if ( 'list' === (string) get_query_var( 'pg_people_page' ) ) {
+		$f = get_template_directory() . '/assets/experts-directory.css';
+		echo '<link rel="stylesheet" href="' . esc_url( get_template_directory_uri() . '/assets/experts-directory.css?ver=' . ( file_exists( $f ) ? filemtime( $f ) : '1' ) ) . '" />' . "
+";
+	}
+} );
+
 add_action( 'template_redirect', function () {
 	if ( 'list' !== (string) get_query_var( 'pg_people_page' ) ) {
 		return;
