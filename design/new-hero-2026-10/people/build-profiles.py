@@ -823,9 +823,9 @@ PEOPLE_SEARCH = """        <form class="l-search" role="search" onsubmit="return
         <script>
           (function () {
             var box = document.getElementById('pf-keyword'), none = document.getElementById('pf-none');
-            var cards = [].slice.call(document.querySelectorAll('.l-list .pcard'));
             function apply() {
               var words = box.value.toLowerCase().split(/\\s+/).filter(Boolean), shown = 0;
+              var cards = [].slice.call(document.querySelectorAll('.l-list .pcard'));  // read when used: the cards come after this script
               cards.forEach(function (c) {
                 var hay = c.textContent.toLowerCase(), ok = words.every(function (w) { return hay.indexOf(w) > -1; });
                 c.style.display = ok ? '' : 'none';
@@ -835,7 +835,8 @@ PEOPLE_SEARCH = """        <form class="l-search" role="search" onsubmit="return
             }
             try { var k = new URLSearchParams(location.search).get('keyword'); if (k) box.value = k; } catch (e) {}
             box.addEventListener('input', apply);
-            apply();
+            box.addEventListener('search', apply);
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
           })();
         </script>"""
 
