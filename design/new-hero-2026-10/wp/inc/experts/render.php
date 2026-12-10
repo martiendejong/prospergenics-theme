@@ -35,10 +35,14 @@ function prospergenics_expert_card( array $expert ) {
 	$cls   = isset( $expert['card_class'] ) ? ' ' . esc_attr( $expert['card_class'] ) : '';
 	$badge = ! empty( $expert['badge'] ) ? '<span class="contact-badge">' . esc_html( $expert['badge'] ) . '</span>' : '';
 
-	return '<a class="pcard' . $cls . '" href="' . $url . '">'
+	$kind_label = ! empty( $expert['kind_label'] ) ? '<div class="pc-kind">' . esc_html( $expert['kind_label'] ) . '</div>' : '';
+	$data_kinds = ! empty( $expert['kinds'] ) ? ' data-kinds="' . esc_attr( implode( ' ', (array) $expert['kinds'] ) ) . '"' : '';
+
+	return '<a class="pcard' . $cls . '" href="' . $url . '"' . $data_kinds . '>'
 		. $media
 		. $badge
 		. '<div class="pc-body">'
+		. $kind_label
 		. '<h2>' . $name . '</h2>'
 		. '<div class="pc-role">' . $role . '</div>'
 		. $quote

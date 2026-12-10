@@ -21,7 +21,7 @@ Uploads:
   wp-theme/prospergenics-2026/  -> public_html/wp-content/themes/prospergenics-2026/
   people/<slug>/index.html      -> public_html/people/<slug>/index.html
   people/.htaccess              -> public_html/people/.htaccess (the security headers WordPress sends, card #6449)
-  people/index.html             -> public_html/people/index.html (the People list, generated from PROFILES)
+  people/index.php              -> public_html/people/index.php (hands /people/ to WordPress: the People list, everyone with a profile)
   experts/                      -> REMOVED from public_html: /experts/ is a WordPress page (all experts, incl. security)
   community/index.html, .htaccess -> public_html/community/ (the same)
   (generated) team/.htaccess    -> public_html/team/.htaccess (the same, static_headers.py)
@@ -546,12 +546,12 @@ def deploy_static(ftp, dry):
         pages.append((f"{REMOTE_ROOT}/people/{slug}/index.html", html))
         # the profiles briefly lived under /team/<slug>/ (18-10): leave a redirect
         pages.append((f"{REMOTE_ROOT}/team/{slug}/index.html", REDIRECT.format(slug=slug)))
-    # /people/ itself: the People list (index.html) and its security headers (.htaccess), both from
-    # build-profiles.py; Apache serves the real people/ folder before WordPress
-    for name in (".htaccess", "index.html"):
+    # /people/ itself is a WordPress page (everyone with a profile, inc/people-directory.php). Apache serves
+    # the real people/ folder before WordPress, so index.php hands /people/ over to it; .htaccess has the
+    # security headers. Both come from build-profiles.py.
+    for name in (".htaccess", "index.php"):
         with open(os.path.join(PEOPLE, name), encoding="utf-8") as f:
-            text = f.read()
-        pages.append((f"{REMOTE_ROOT}/people/{name}", text.replace("../assets/", THEME_ASSETS) if name == "index.html" else text))
+            pages.append((f"{REMOTE_ROOT}/people/{name}", f.read()))
     # partner company pages (static, like the profiles): companies/<slug>/index.html
     COMPANIES = os.path.join(HERE, "companies")
     if os.path.isdir(COMPANIES):
@@ -577,6 +577,12 @@ def deploy_static(ftp, dry):
         up.put(html.encode("utf-8"), remote)
     print(f"static pages: {len(pages)} files uploaded")
     remove_static_experts(ftp)
+    # /people/ was a static list (index.html); an index.html would win over the index.php above
+    try:
+        ftp.delete(f"{REMOTE_ROOT}/people/index.html")
+        print(f"  removed {REMOTE_ROOT}/people/index.html")
+    except ftplib.error_perm:
+        pass  # already gone
     return len(pages)
 
 

@@ -84,3 +84,4 @@ require get_template_directory() . '/inc/platform-projects.php'; // #6388 portfo
 require get_template_directory() . '/inc/platform-manage.php';
 // AI Experts Directory (#4891): /experts/, /experts/category/{slug}/, /experts/{slug}/, /profile/expert/
 require get_template_directory() . '/inc/experts.php';
+require get_template_directory() . '/inc/people-directory.php'; // /people/: everyone with a profile (team, experts, researchers, public member profiles)

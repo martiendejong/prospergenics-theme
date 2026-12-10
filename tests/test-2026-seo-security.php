@@ -193,7 +193,7 @@ ok( $org['short'] === $fp['description'], 'homepage meta description and og:desc
 ok( $org['long'] === $schema['@graph'][0]['description'], 'Organization JSON-LD uses the long text' );
 ok( false !== strpos( prospergenics_2026_site_footer(), '<p>' . esc_html( $org['short'] ) . '</p>' ), 'WordPress footer uses the short text' );
 $design = $root . '/design/new-hero-2026-10';
-$static = array( 'index.html', 'about/index.html', 'people/index.html', 'community/index.html', 'people/lessy/index.html' );
+$static = array( 'index.html', 'about/index.html', 'community/index.html', 'people/lessy/index.html' );
 foreach ( $static as $f ) {
 	ok( false !== strpos( file_get_contents( $design . '/' . $f ), '<p>' . htmlspecialchars( $org['short'], ENT_QUOTES ) . '</p>' ), "static footer of $f uses the short text" );
 }

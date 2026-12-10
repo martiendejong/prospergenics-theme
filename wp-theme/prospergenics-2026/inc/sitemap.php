@@ -156,7 +156,9 @@ function prospergenics_2026_redirected_page_ids() {
  * @return array<int,array{loc:string,lastmod:string}>
  */
 function prospergenics_2026_expert_urls( $home ) {
-    $urls = array( array( 'loc' => $home . 'experts/', 'lastmod' => gmdate( 'Y-m-d\TH:i:s\Z', filemtime( __FILE__ ) ) ) );
+    $mod  = gmdate( 'Y-m-d\TH:i:s\Z', filemtime( __FILE__ ) );
+    // /people/ is a WordPress page too (everyone with a profile, inc/people-directory.php)
+    $urls = array( array( 'loc' => $home . 'people/', 'lastmod' => $mod ), array( 'loc' => $home . 'experts/', 'lastmod' => $mod ) );
     if ( ! function_exists( 'prospergenics_experts_all' ) ) {
         return $urls;
     }
