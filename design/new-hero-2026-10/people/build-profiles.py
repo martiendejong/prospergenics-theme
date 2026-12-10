@@ -371,6 +371,7 @@ PROFILES = [
     {
         "slug": "boy", "name": "Boy Bakker", "role": "AI Software Specialist, CodeArmy",
         "tags": ["expert"],
+        "expert_categories": ["ai-agents", "software-dev"],
         "img": None, "initial": "B",
         "quote": "",
         "story": "Boy Bakker is an AI software specialist at <a href=\"../../companies/codearmy/\">CodeArmy</a>, a software and AI company in Steenwijk. CodeArmy builds custom systems, AI agents, websites and integrations for businesses across the Netherlands.",
@@ -699,6 +700,7 @@ LIST_PAGE = """<!DOCTYPE html>
         <h1>{heading}</h1>
         <p class="lede">{lede}</p>
         <p class="l-all">{all_link}</p>
+{search}
       </div>
     </section>
     <section class="l-list">
@@ -804,8 +806,43 @@ def list_card(m):
           </a>"""
 
 
-def build_list(folder, tag, title, eyebrow, heading, lede, meta_desc, all_text):
-    people = [m for m in PROFILES if tag in m["tags"]]
+# The search box of the /people/ list: filters the cards on the page (name, role, quote, expertises),
+# and takes the ?keyword= of the old /members/ search (the theme redirects /members/?keyword=x here).
+PEOPLE_SEARCH = """        <form class="l-search" role="search" onsubmit="return false">
+          <label class="sr-only" for="pf-keyword">Search people</label>
+          <input id="pf-keyword" type="search" name="keyword" placeholder="Search by name, role or expertise" autocomplete="off" />
+        </form>
+        <p class="l-none" id="pf-none" hidden>No people found. Try another word.</p>
+        <style>
+          .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+          .l-search { margin-top:22px; max-width:520px; }
+          .l-search input { width:100%; padding:14px 18px; font:inherit; border:1px solid var(--line); border-radius:999px; background:#fff; }
+          .l-search input:focus-visible { outline:2px solid var(--green-700); outline-offset:2px; }
+          .l-none { margin-top:18px; color:var(--body); }
+        </style>
+        <script>
+          (function () {
+            var box = document.getElementById('pf-keyword'), none = document.getElementById('pf-none');
+            function apply() {
+              var words = box.value.toLowerCase().split(/\\s+/).filter(Boolean), shown = 0;
+              var cards = [].slice.call(document.querySelectorAll('.l-list .pcard'));  // read when used: the cards come after this script
+              cards.forEach(function (c) {
+                var hay = c.textContent.toLowerCase(), ok = words.every(function (w) { return hay.indexOf(w) > -1; });
+                c.style.display = ok ? '' : 'none';
+                if (ok) shown++;
+              });
+              none.hidden = shown > 0;
+            }
+            try { var k = new URLSearchParams(location.search).get('keyword'); if (k) box.value = k; } catch (e) {}
+            box.addEventListener('input', apply);
+            box.addEventListener('search', apply);
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+          })();
+        </script>"""
+
+
+def build_list(folder, tag, title, eyebrow, heading, lede, meta_desc, all_text, pick=None, search="", all_link=None):
+    people = [m for m in PROFILES if (pick(m) if pick else tag in m["tags"])]
     jsonld = {
         "@context": "https://schema.org",
         "@type": "ItemList",
@@ -822,7 +859,8 @@ def build_list(folder, tag, title, eyebrow, heading, lede, meta_desc, all_text):
         head_meta=head_meta(f"{SITE}/{folder}/", f"{title} · ProsperGenics", meta_desc, f"{SITE}/wp-content/themes/prospergenics-2026/assets/og-image.jpg"),
         style=STYLE, title=title, meta_desc=meta_desc, eyebrow=eyebrow,
         heading=heading, lede=lede,
-        all_link=f'{all_text} <a href="..{PEOPLE_LIST}">All members &rarr;</a>',
+        all_link=all_link if all_link is not None else f'{all_text} <a href="..{PEOPLE_LIST}">All people &rarr;</a>',
+        search=search,
         jsonld=json.dumps(jsonld, indent=2),
         cards="\n".join(list_card(m) for m in people),
     )
@@ -961,10 +999,9 @@ def build_companies():
 INDEX = os.path.normpath(os.path.join(HERE, "..", "index.html"))
 PEOPLE_JSON = os.path.normpath(os.path.join(HERE, "..", "wp", "inc", "people.json"))
 SLIDER_START, SLIDER_END = "<!-- people:slider -->", "<!-- /people:slider -->"
-# Where /people/ (no slug) sends visitors, and where /experts/ and /community/ link back to: the
-# /members/ list, whose cards the theme builds from people.json (inc/members-directory.php, cards
-# #6516, #6517), so every list and card comes from PROFILES.
-PEOPLE_LIST = "/members/"
+# The People list: /people/ is the page itself (it was /members/ until Dec 2026; the theme redirects /members/
+# there), and /community/ links back to it. Every list and card comes from PROFILES.
+PEOPLE_LIST = "/people/"
 
 
 def _text(t):
@@ -1128,50 +1165,16 @@ def write_people_json():
         f.write("\n")
 
 
-PEOPLE_INDEX = """<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8" />
-<meta name="robots" content="noindex" />
-<meta http-equiv="refresh" content="0; url={target}" />
-<link rel="canonical" href="{canonical}" />
-<title>ProsperGenics people</title>
-<script>location.replace({target_js});</script>
-</head>
-<body><p>The people of ProsperGenics are on <a href="{target}">{target}</a>.</p></body></html>
-"""
-
-
-# /people/ is a real folder on the server, so Apache answers it before WordPress ever sees the
-# request, and served index.html (a meta refresh, answered 200). This makes it a real 301 (card
-# #7226); index.html stays as the fallback for a server that ignores .htaccess. Only the bare path
-# (and /people/index.html) matches: the profiles under /people/<slug>/ are served as before.
-#
-# The target is an absolute https:// URL on the host that was asked (card #7757): behind Cloudflare
-# Apache sees plain http, so a relative target came back as http://<host>/members/ and cost an
-# extra HSTS hop. mod_alias with an expression (Apache 2.4.19+; the server's 403 page shows a newer
-# 2.4) rather than mod_rewrite: a RewriteRule in this folder never sees /people without the slash
-# (mod_dir answers that first, with an http:// redirect of its own), and RewriteEngine here would
-# switch off WordPress' rules for /people/<old slug>/ (person-redirects.txt).
-PEOPLE_HTACCESS = """# /people/ itself: a real 301 to the members list (card #7226), to https:// on the same host
-# (card #7757). Generated by design/new-hero-2026-10/people/build-profiles.py and uploaded by
-# deploy-wp-theme-vimexx.py; the profiles under /people/<slug>/ are not affected. index.html (a
-# meta refresh) is the fallback.
-<IfModule mod_alias.c>
-<If "%{{REQUEST_URI}} =~ m#^/people(/|/index\\.html)?$#">
-Redirect 301 "https://%{{HTTP_HOST}}{target}"
-</If>
-</IfModule>
-"""
-
-
-def write_people_index():
-    """/people/ itself (the folder had no index, so the server answered 403): send it to the list,
-    with a 301 from .htaccess and a meta refresh in index.html as the fallback."""
-    html = PEOPLE_INDEX.format(target=PEOPLE_LIST, canonical=SITE + PEOPLE_LIST, target_js=json.dumps(PEOPLE_LIST))
-    with open(os.path.join(HERE, "index.html"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(html.replace("\r\n", "\n"))
-    # the security headers for every page under /people/ (card #6449), then the 301
-    with open(os.path.join(HERE, ".htaccess"), "w", encoding="utf-8", newline="\n") as f:
-        f.write(static_headers.htaccess("people", PEOPLE_HTACCESS.format(target=PEOPLE_LIST)))
+def write_people_list():
+    """/people/ itself: the list of everyone on it (on_members), with a search box. The folder is
+    real on the server (Apache answers it before WordPress), so this is index.html + .htaccess."""
+    return build_list(
+        "people", None, "People", "People of ProsperGenics",
+        'The people who <span class="accent">create value.</span>',
+        "Founders, experts, members and partners of the ProsperGenics community, in the Netherlands, Kenya and beyond. Open a profile to read their story and what they contribute.",
+        "The people of the ProsperGenics community: founders, experts and members, with their stories and expertise.",
+        "", pick=on_members, search=PEOPLE_SEARCH,
+        all_link='Looking for a specialist? <a href="../experts/">Browse our experts &rarr;</a>')
 
 
 def dump():
@@ -1184,23 +1187,17 @@ def build():
     check_photos()
     build_profiles()
     build_companies()
-    n_exp = build_list(
-        "experts", "expert", "ProsperGenics experts", "Our experts",
-        'Experts who <span class="accent">build value.</span>',
-        "From AI agent platforms to provenance research: the experts in and around the ProsperGenics community, each with their own story and the value they contribute.",
-        "The experts in and around the ProsperGenics community: AI, software, design, marketing, art and more.",
-        "Our experts are some of our members.")
     n_com = build_list(
         "community", "member", "ProsperGenics community", "Community stories",
         'Stories of <span class="accent">value creation.</span>',
         "ProsperGenics is a community of people creating value: some write software, some run a store, some grow a herd. These are their stories and contributions.",
         "Stories and value contributions of the ProsperGenics community members.",
-        "Founders, supporting members and experts are on the members list too.")
+        "Founders, supporting members and experts are on the people list too.")
     n_slider = write_slider()
     write_people_json()
     n_mem = write_members_collection()
-    write_people_index()
-    print(f"built {len(PROFILES)} profiles, {n_mem} on /members/, {n_exp} experts, {n_com} community members, {n_slider} slider cards")
+    n_people = write_people_list()
+    print(f"built {len(PROFILES)} profiles, {n_people} on /people/, {sum('expert' in m['tags'] for m in PROFILES)} experts (listed by WordPress at /experts/), {n_com} community members, {n_slider} slider cards")
 
 
 if __name__ == "__main__":
