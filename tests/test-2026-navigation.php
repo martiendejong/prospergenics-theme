@@ -98,7 +98,7 @@ function shape( $html ) {
 function block( $html, $re ) { return preg_match( $re, $html, $m ) ? $m[0] : ''; }
 
 $nav      = json_decode( file_get_contents( $theme . '/inc/site-chrome/nav.json' ), true );
-$expected = array( 'Courses', 'Members', 'Tools', 'Services', 'Partners', 'About' );
+$expected = array( 'Courses', 'People', 'Experts', 'Tools', 'Services', 'Partners', 'About' );
 
 echo "one menu (nav.json)\n";
 ok( is_array( $nav ), 'nav.json parses' );
@@ -118,7 +118,7 @@ ok( (bool) preg_match( '#<button class="nav-toggle" type="button" aria-expanded=
 ok( false !== strpos( $visitor, 'id="mobile-menu" hidden>' ), 'the panel it controls starts hidden' );
 ok( false !== strpos( $visitor, 'href="' . TEST_HOME . '/courses/" aria-current="page">Courses' ), 'the current section is marked (aria-current)' );
 ok( 2 === substr_count( $visitor, 'aria-current="page"' ), 'exactly one link marked in the bar and one in the mobile panel' );
-foreach ( array( '/courses/' => 'Courses', '/members/' => 'Members', '/tools/jengo/' => 'Tools', '/about/' => 'About', '/people/lessy/' => 'Members', '/in/amina-wanjiru/' => 'Members', '/experts/' => 'Members', '/services' => 'Services', '/' => '', '/articles/x/' => '' ) as $p => $label ) {
+foreach ( array( '/courses/' => 'Courses', '/people/' => 'People', '/members/' => 'People', '/tools/jengo/' => 'Tools', '/about/' => 'About', '/people/lessy/' => 'People', '/in/amina-wanjiru/' => 'People', '/experts/' => 'Experts', '/services' => 'Services', '/' => '', '/articles/x/' => '' ) as $p => $label ) {
 	ok( $label === prospergenics_2026_current_nav_label( $p ), "current section of $p is " . ( $label ? $label : 'none' ) . ' (NAV-15)' );
 }
 ok( false !== strpos( $visitor, 'class="nav-account-link" href="' . TEST_HOME . '/wp-login.php?redirect_to=' . rawurlencode( TEST_HOME . '/courses/' ) . '">Log in</a>' ), 'Log in returns to the page you were on' );
@@ -182,7 +182,7 @@ $static = array(
 	'page-about.php'      => $about,
 	'people/martien'      => file_get_contents( $design . '/people/martien/index.html' ),
 	'people/lessy'        => file_get_contents( $design . '/people/lessy/index.html' ),
-	'experts/index.html'  => file_get_contents( $design . '/experts/index.html' ),
+	'people/index.html'   => file_get_contents( $design . '/people/index.html' ),
 	'community/index.html'=> file_get_contents( $design . '/community/index.html' ),
 );
 $header_re = '#<a class="skip-link" href="\#main">Skip to content</a>\s*<header class="site-header[^"]*">.*?</header>#s';
@@ -208,8 +208,8 @@ foreach ( $static as $label => $html ) {
 	ok( false !== strpos( $html, '<main id="main"' ), "$label: <main id=\"main\"> is the skip link target" );
 	ok( false !== strpos( $h, '<div class="nav-account" data-static>' ), "$label marks its account links as static, for the member swap" );
 }
-foreach ( array( 'people/lessy', 'experts/index.html', 'community/index.html' ) as $label ) {
-	ok( (bool) preg_match( '#<nav class="nav-links" aria-label="Main">(?:(?!</nav>).)*aria-current="page">Members</a>#s', $static[ $label ] ), "$label marks Members as the current section (NAV-15)" );
+foreach ( array( 'people/lessy', 'people/index.html', 'community/index.html' ) as $label ) {
+	ok( (bool) preg_match( '#<nav class="nav-links" aria-label="Main">(?:(?!</nav>).)*aria-current="page">People</a>#s', $static[ $label ] ), "$label marks People as the current section (NAV-15)" );
 }
 ok( (bool) preg_match( '#<nav class="nav-links" aria-label="Main">(?:(?!</nav>).)*aria-current="page">About</a>#s', $static['about/index.html'] ), 'about/index.html marks About as the current section' );
 ok( false === strpos( block( $static['index.html'], $header_re ), 'aria-current' ), 'the homepage marks no section' );
@@ -361,11 +361,11 @@ $twice = str_replace( '<div class="dc-title">Lessy</div>', '<div class="dc-title
 ok( false === strpos( block( prospergenics_2026_listings_takeover( $twice, '/members/', $chrome ), '#<a class="dir-card" href="[^"]*/members/lessy/">.*?</a>#s' ), 'pg-badge' ), 'a card of an unexpected shape (two names) gets no badge' );
 ok( $dir_page === prospergenics_2026_listings_add_member_badges( $dir_page, array() ) && $dir_page === prospergenics_2026_listings_add_member_badges( $dir_page, array( 'nobody' => $badge ) ), 'nothing that matches: the page is returned unchanged' );
 unset( $GLOBALS['__filters'] );
-ok( 'Members' === prospergenics_2026_current_nav_label( '/find/' ), '/find/ is in the Members section' );
-ok( in_array( 'Find people', array_column( $nav['footer'][1]['links'], 'label' ), true ) && 6 === count( $nav['main'] ), 'the footer\'s Community column links Find people; the main menu keeps its six items (#6542)' );
+ok( 'People' === prospergenics_2026_current_nav_label( '/find/' ), '/find/ is in the People section' );
+ok( in_array( 'Find people', array_column( $nav['footer'][1]['links'], 'label' ), true ) && 7 === count( $nav['main'] ), 'the footer\'s Community column links Find people; the main menu keeps its seven items (#6542)' );
 $community = array_column( $nav['footer'][1]['links'], 'path', 'label' );
 ok( isset( $community['Member badges'], $community['Find people'] ) && '/badges/' === $community['Member badges'] && '/find/' === $community['Find people'], 'the Community column links Member badges (/badges/) next to Find people (/find/)' );
-ok( array( 'Courses', 'Members', 'Tools', 'Services', 'Partners', 'About' ) === array_column( $nav['main'], 'label' ), 'adding footer links leaves the six main menu items unchanged' );
+ok( array( 'Courses', 'People', 'Experts', 'Tools', 'Services', 'Partners', 'About' ) === array_column( $nav['main'], 'label' ), 'adding footer links leaves the seven main menu items unchanged' );
 ok( false !== strpos( $php_footer, 'href="' . TEST_HOME . '/badges/">Member badges</a>' ) && false !== strpos( $php_footer, 'href="' . TEST_HOME . '/find/">Find people</a>' ), 'the PHP footer links /badges/ and /find/' );
 $GLOBALS['__queued'] = array( 'style:jengo-listings:done' );
 ok( prospergenics_2026_is_listings_page(), 'detects a jengo-listings page by its stylesheet' );

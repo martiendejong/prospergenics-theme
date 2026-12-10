@@ -79,7 +79,7 @@ jobs:
           if-no-files-found: ignore
 
       # Static pages, the platform routes (/courses/, /articles/, /profile/, the REST API), the old
-      # /members/ redirect, the value test on the homepage and the shared header on every page.
+      # /members/ redirect to /people/, the value test on the homepage and the shared header on every page.
       - name: Smoke-check the test site
         id: smoke
         if: steps.creds.outputs.ready == 'true'

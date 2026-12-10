@@ -225,7 +225,11 @@
         "Automation",
         "Integrations"
       ],
-      "members": true
+      "members": true,
+      "expert_categories": [
+        "ai-agents",
+        "software-dev"
+      ]
     },
     "toperian": {
       "name": "Purity Toperian",

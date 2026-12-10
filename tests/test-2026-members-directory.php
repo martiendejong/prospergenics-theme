@@ -179,11 +179,11 @@ $src = file_get_contents( $theme . '/inc/members-directory.php' );
 ok( false !== strpos( $src, "'GET' !== \$method || ! prospergenics_2026_is_members_list_request()" ), 'the whole-page buffer is only opened for GET /members/' );
 ok( false !== strpos( file_get_contents( $theme . '/functions.php' ), "/inc/members-directory.php'" ), 'functions.php loads the module' );
 
-echo "/experts/, /community/ and /people/ point at /members/\n";
-foreach ( array( 'experts', 'community' ) as $list ) {
-	ok( false !== strpos( file_get_contents( $design . "/$list/index.html" ), '<a href="../members/">All members &rarr;</a>' ), "/$list/ links back to /members/" );
+echo "/community/ and the homepage point at /people/\n";
+foreach ( array( 'community' ) as $list ) {
+	ok( false !== strpos( file_get_contents( $design . "/$list/index.html" ), '<a href="../people/">All people &rarr;</a>' ), "/$list/ links back to /people/" );
 }
-ok( false !== strpos( file_get_contents( $design . '/index.html' ), '<a href="/members/">All members &rarr;</a>' ), 'the homepage "Meet the alchemists" links /members/' );
+ok( false !== strpos( file_get_contents( $design . '/index.html' ), '<a href="/people/">All people &rarr;</a>' ), 'the homepage "Meet the alchemists" links /people/' );
 
 echo "members-collection.json for the listings service (#6516, #6523)\n";
 $coll = json_decode( file_get_contents( $design . '/people/members-collection.json' ), true );
