@@ -29,10 +29,10 @@ require $theme . '/inc/sitemap.php';
 
 // A fake site root with a few static pages, one stray folder and one empty profile folder.
 $root = sys_get_temp_dir() . '/pg-sitemap-test-' . getmypid();
-foreach ( array( 'people/lessy', 'people/martien', 'people/Bad Slug', 'people/empty', 'experts', 'community' ) as $dir ) {
+foreach ( array( 'people/lessy', 'people/martien', 'people/Bad Slug', 'people/empty', 'community' ) as $dir ) {
 	@mkdir( "$root/$dir", 0777, true );
 }
-foreach ( array( 'people/lessy', 'people/martien', 'people/Bad Slug', 'experts', 'community', 'people' ) as $dir ) {
+foreach ( array( 'people/lessy', 'people/martien', 'people/Bad Slug', 'community', 'people' ) as $dir ) {
 	file_put_contents( "$root/$dir/index.html", '<html></html>' );
 }
 touch( "$root/people/lessy/index.html", 1793000000 );
@@ -43,10 +43,10 @@ $locs = array_column( $urls, 'loc' );
 sort( $locs );
 ok( array(
 	'https://prospergenics.com/community/',
-	'https://prospergenics.com/experts/',
+	'https://prospergenics.com/people/',
 	'https://prospergenics.com/people/lessy/',
 	'https://prospergenics.com/people/martien/',
-) === $locs, 'lists the 4 real pages: profiles with an index.html and a safe slug, plus both lists (not the /people/ redirect)' );
+) === $locs, 'lists the 4 real pages: profiles with an index.html and a safe slug, plus both lists (/experts/ is a WordPress page, listed by the caller)' );
 $lessy = array_values( array_filter( $urls, function ( $u ) { return false !== strpos( $u['loc'], 'lessy' ); } ) )[0];
 ok( '2026-10-26T07:33:20Z' === $lessy['lastmod'], 'lastmod is the file time in W3C format' );
 ok( array() === prospergenics_2026_static_page_urls( $root . '/nowhere', 'https://prospergenics.com/' ), 'missing folders give an empty list, not an error' );

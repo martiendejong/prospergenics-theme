@@ -18,7 +18,7 @@ get_header();
     <a href="<?= esc_url(home_url('/')) ?>">Homepage</a>
     <a href="<?= esc_url(home_url('/about/')) ?>">About ProsperGenics</a>
     <a href="<?= esc_url(home_url('/courses/')) ?>">Courses</a>
-    <a href="<?= esc_url(home_url('/members/')) ?>">Members</a>
+    <a href="<?= esc_url(home_url('/people/')) ?>">People</a>
     <a href="<?= esc_url(home_url('/blog/')) ?>">Blog</a>
   </div>
 </div>

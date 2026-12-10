@@ -51,3 +51,10 @@
 .pg-inner .report p { margin-top:8px; color:var(--muted); font-size:15.5px; max-width:52ch; }
 .pg-inner .report .btn { flex:none; max-width:100%; overflow-wrap:anywhere; display:inline-flex; align-items:center; gap:8px; font-family:'Sora',sans-serif; font-weight:700; font-size:15px; text-decoration:none; border-radius:999px; padding:13px 24px; background:var(--green-500); color:var(--ink); box-shadow:0 12px 30px -12px rgba(52,199,89,.7); }
 @media (max-width:560px) { .pg-inner .report .btn { width:100%; justify-content:center; } }
+.pg-inner .ep-cta { padding:clamp(36px,5vw,64px) 0 clamp(48px,6vw,80px); }
+.pg-inner .ep-cta .wrap { max-width:1080px; margin:0 auto; padding:0 clamp(22px,5vw,72px); }
+.pg-inner .ep-cta h2 { font-weight:800; font-size:clamp(22px,2.8vw,32px); letter-spacing:-.02em; color:var(--ink); }
+.pg-inner .ep-cta p { margin-top:8px; color:var(--muted); font-size:15.5px; max-width:56ch; line-height:1.6; }
+.pg-inner .ep-cta .ep-cta-actions { display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px; margin-top:18px; }
+.pg-inner .ep-cta .btn { display:inline-flex; align-items:center; font-family:'Sora',sans-serif; font-weight:700; font-size:15px; text-decoration:none; border-radius:999px; padding:13px 24px; background:var(--green-500); color:var(--ink); box-shadow:0 12px 30px -12px rgba(52,199,89,.7); }
+.pg-inner .ep-cta .ep-cta-link { color:var(--green-700); font-weight:600; text-decoration:underline; text-underline-offset:3px; }

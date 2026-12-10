@@ -45,7 +45,7 @@ NAV = [(item["label"], item["path"]) for item in SITE["main"]]
 
 # Pages that live in this design folder: linked relative to it, so they also work when the
 # static pages are opened locally. Every other path is a WordPress route.
-_LOCAL = ("about/", "experts/", "community/")
+_LOCAL = ("about/", "people/", "community/")
 
 CSS = "\n" + _read("site-chrome.css")
 

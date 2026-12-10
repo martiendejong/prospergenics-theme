@@ -20,10 +20,9 @@ TLS session reuse verplicht). FTP root = DA home, so paths start at domains/.
 Uploads:
   wp-theme/prospergenics-2026/  -> public_html/wp-content/themes/prospergenics-2026/
   people/<slug>/index.html      -> public_html/people/<slug>/index.html
-  people/.htaccess              -> public_html/people/.htaccess (the security headers WordPress sends,
-                                   card #6449, and a 301 from /people/ to the members list)
-  people/index.html             -> public_html/people/index.html (the same as a meta refresh, the fallback)
-  experts/index.html, .htaccess -> public_html/experts/ (.htaccess: the security headers)
+  people/.htaccess              -> public_html/people/.htaccess (the security headers WordPress sends, card #6449)
+  people/index.html             -> public_html/people/index.html (the People list, generated from PROFILES)
+  experts/                      -> REMOVED from public_html: /experts/ is a WordPress page (all experts, incl. security)
   community/index.html, .htaccess -> public_html/community/ (the same)
   (generated) team/.htaccess    -> public_html/team/.htaccess (the same, static_headers.py)
   (last) version.json           -> public_html/version.json: the deployed commit, read by the board (#7145)
@@ -78,7 +77,7 @@ HERE   = os.path.dirname(os.path.abspath(__file__))
 REPO   = os.path.normpath(os.path.join(HERE, "..", ".."))
 THEME  = os.path.join(REPO, "wp-theme", "prospergenics-2026")
 PEOPLE = os.path.join(HERE, "people")
-LISTS  = ("experts", "community")
+LISTS  = ("community",)
 VAULT  = "C:/jengo/projects/jengo-system-private/tools/vault-api.py"
 
 VAULT_PROJECT = 6
@@ -518,6 +517,23 @@ def switch_theme(ftp, up, ordered, data, live_exists):
         print(f"  removed old remote backup {DEPLOY_DIR}/{name}")
 
 
+def remove_static_experts(ftp):
+    """/experts/ used to be a static folder (index.html + .htaccess). It is a WordPress page now, and a
+    real folder would be answered by Apache first (403 without an index), so the old files go.
+    Only those two files and then the empty folder; anything else in it is left alone."""
+    for name in ("index.html", ".htaccess"):
+        try:
+            ftp.delete(f"{REMOTE_ROOT}/experts/{name}")
+            print(f"  removed {REMOTE_ROOT}/experts/{name}")
+        except ftplib.error_perm:
+            pass  # already gone
+    try:
+        ftp.rmd(f"{REMOTE_ROOT}/experts")
+        print(f"  removed the empty folder {REMOTE_ROOT}/experts")
+    except ftplib.error_perm:
+        pass  # not there, or not empty
+
+
 def deploy_static(ftp, dry):
     """Personal profile pages and the list pages (static, outside the theme)."""
     pages = []
@@ -530,12 +546,12 @@ def deploy_static(ftp, dry):
         pages.append((f"{REMOTE_ROOT}/people/{slug}/index.html", html))
         # the profiles briefly lived under /team/<slug>/ (18-10): leave a redirect
         pages.append((f"{REMOTE_ROOT}/team/{slug}/index.html", REDIRECT.format(slug=slug)))
-    # /people/ itself: a 301 to the members list from .htaccess (Apache serves the real people/
-    # folder before WordPress, card #7226), and index.html, a meta refresh, as the fallback; both
-    # from build-profiles.py, so it is no 403
+    # /people/ itself: the People list (index.html) and its security headers (.htaccess), both from
+    # build-profiles.py; Apache serves the real people/ folder before WordPress
     for name in (".htaccess", "index.html"):
         with open(os.path.join(PEOPLE, name), encoding="utf-8") as f:
-            pages.append((f"{REMOTE_ROOT}/people/{name}", f.read()))
+            text = f.read()
+        pages.append((f"{REMOTE_ROOT}/people/{name}", text.replace("../assets/", THEME_ASSETS) if name == "index.html" else text))
     for folder in LISTS:
         with open(os.path.join(HERE, folder, "index.html"), encoding="utf-8") as f:
             html = f.read().replace("../assets/", THEME_ASSETS)
@@ -546,12 +562,13 @@ def deploy_static(ftp, dry):
     # and for the /team/<slug>/ redirect stubs
     pages.append((f"{REMOTE_ROOT}/team/.htaccess", static_headers.htaccess("team")))
     if dry:
-        print(f"static pages: would upload {len(pages)} files (people/, team/, experts/, community/)")
+        print(f"static pages: would upload {len(pages)} files (people/, team/, community/); would remove the old static experts/ folder")
         return 0
     up = Uploader(ftp)
     for remote, html in pages:
         up.put(html.encode("utf-8"), remote)
     print(f"static pages: {len(pages)} files uploaded")
+    remove_static_experts(ftp)
     return len(pages)
 
 
