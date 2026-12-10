@@ -124,7 +124,7 @@ try:
     root = deploy.REMOTE_ROOT + "/people/"
     hta = rec.stored.get(root + ".htaccess", b"").decode()
     ok("Redirect" not in hta and "RewriteEngine" not in hta and "Header always set" in hta, "the static deploy uploads people/.htaccess with the security headers and no redirect (/people/ is the People list now)")
-    ok(root + "index.html" in rec.stored and b'id="pf-keyword"' in rec.stored[root + "index.html"] and b'http-equiv="refresh"' not in rec.stored[root + "index.html"], "and people/index.html, the People list itself")
+    ok(root + "index.php" in rec.stored and b"wp-blog-header.php" in rec.stored[root + "index.php"] and root + "index.html" not in rec.stored, "and people/index.php, which hands /people/ to WordPress (no static people/index.html)")
     ok(all(root + s + "/index.html" in rec.stored for s in ("martien", "lessy")) and not any(k.startswith(root + ".htaccess/") for k in rec.stored), "the profiles under /people/<slug>/ are uploaded as before")
     # card #6449: Apache serves these folders as files, so each gets the security headers
     # WordPress sends, from its .htaccess (static_headers.py, from wp/inc/security-headers.json)

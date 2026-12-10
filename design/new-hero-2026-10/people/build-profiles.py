@@ -558,6 +558,10 @@ STYLE = """  :root {
   .chip { font-family:'Sora',sans-serif; font-weight:600; font-size:13.5px; color:var(--green-900); background:var(--green-100); border:1px solid rgba(34,166,90,.25); border-radius:999px; padding:8px 16px; }
   .chip small { display:block; font-weight:500; font-size:11px; color:var(--green-700); margin-top:2px; }"""
 
+# The team contact form script (jw-9501), inlined into every profile page (a .format() value: its braces are literal).
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "team-contact.js"), encoding="utf-8") as _f:
+    CONTACT_JS = _f.read().replace("</script", "<\\/script").rstrip("\n")
+
 PROFILE_PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -602,6 +606,26 @@ PROFILE_PAGE = """<!DOCTYPE html>
   .bg-grid .card {{ padding:14px 18px; }}
   .back {{ display:inline-flex; align-items:center; gap:8px; margin-top:clamp(40px,5vw,56px); font-family:'Sora',sans-serif; font-weight:600; font-size:15px; color:var(--green-700); text-decoration:none; }}
   .back:hover {{ color:var(--green-600); }}
+  .pgt {{ max-width:900px; }}
+  .pgt-hint {{ max-width:62ch; font-size:15.5px; line-height:1.6; color:var(--body); }}
+  .pgt-keep {{ margin:10px 0 16px; font-size:14.5px; color:var(--body); }}
+  .pgt-keep summary {{ cursor:pointer; font-weight:600; color:var(--green-700); }}
+  .pgt-keep ul {{ margin:8px 0 0 20px; line-height:1.55; }}
+  .pgt-form {{ position:relative; display:grid; grid-template-columns:1fr 1fr; gap:14px 18px; background:#fff; border:1px solid var(--line); border-radius:22px; padding:clamp(18px,3vw,30px); box-shadow:0 18px 44px -30px rgba(11,32,22,.4); }}
+  .pgt-form[hidden] {{ display:none; }}
+  .pgt-f label {{ display:block; font-family:'Sora',sans-serif; font-weight:600; font-size:13.5px; color:var(--green-900); margin-bottom:6px; }}
+  .pgt-f input[type=text], .pgt-f input[type=email], .pgt-f textarea {{ width:100%; font:inherit; font-size:15.5px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:11px 14px; }}
+  .pgt-f textarea {{ min-height:150px; resize:vertical; }}
+  .pgt-full {{ grid-column:1 / -1; }}
+  .pgt-consent label, .pgt-confirm label {{ font-family:'Inter',sans-serif; font-weight:500; font-size:14px; }}
+  .pgt-btn {{ font-family:'Sora',sans-serif; font-weight:700; font-size:15px; color:#fff; background:var(--green-700); border:0; border-radius:999px; padding:13px 26px; cursor:pointer; }}
+  .pgt-btn:hover {{ background:var(--green-600); }}
+  .pgt-btn:disabled {{ opacity:.6; cursor:wait; }}
+  .pgt-status {{ margin:12px 0; }}
+  .pgt-status p {{ padding:12px 16px; border-radius:12px; font-size:15px; line-height:1.55; }}
+  .pgt-ok p {{ background:var(--green-100); color:var(--green-900); }}
+  .pgt-err p {{ background:#fdecea; color:#7a1d12; }}
+  @media (max-width:640px) {{ .pgt-form {{ grid-template-columns:1fr; }} }}
 {chrome_css}
 </style>
 </head>
@@ -657,6 +681,7 @@ PROFILE_PAGE = """<!DOCTYPE html>
             </div>
           </div>
         </div>
+        <div class="pv-block pgt" id="pgt-contact" data-slug="{slug}" hidden></div>
         <a class="back" href="../../#voices">&larr; Back to the team</a>
       </div>
     </section>
@@ -665,6 +690,9 @@ PROFILE_PAGE = """<!DOCTYPE html>
   {site_footer}
 
   {chrome_js}
+  <script>
+{contact_js}
+  </script>
 </body>
 </html>
 """
@@ -791,7 +819,7 @@ def build_profiles():
             site_header=site_chrome.header("../../", current=site_chrome.current_label("/people/")), site_footer=site_chrome.footer("../../"),
             chrome_css=site_chrome.CSS, chrome_js=site_chrome.JS,
             head_meta=head_meta(url, f"{m['name']} · ProsperGenics", f"{m['name']}, {m['role']}. Story, value contributions and expertise at ProsperGenics.", image),
-            style=STYLE,
+            style=STYLE, slug=m["slug"], contact_js=CONTACT_JS,
             name=m["name"], role=m["role"], quote=m["quote"], story=m["story"],
             quote_html=(f'<blockquote class="p-quote">"{m["quote"]}"</blockquote>' if m["quote"] else ""),
             eyebrow=eyebrow, portrait=portrait, initial_class=initial_class,
@@ -824,41 +852,6 @@ def list_card(m):
               </div>
             </div>
           </a>"""
-
-
-# The search box of the /people/ list: filters the cards on the page (name, role, quote, expertises),
-# and takes the ?keyword= of the old /members/ search (the theme redirects /members/?keyword=x here).
-PEOPLE_SEARCH = """        <form class="l-search" role="search" onsubmit="return false">
-          <label class="sr-only" for="pf-keyword">Search people</label>
-          <input id="pf-keyword" type="search" name="keyword" placeholder="Search by name, role or expertise" autocomplete="off" />
-        </form>
-        <p class="l-none" id="pf-none" hidden>No people found. Try another word.</p>
-        <style>
-          .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-          .l-search { margin-top:22px; max-width:520px; }
-          .l-search input { width:100%; padding:14px 18px; font:inherit; border:1px solid var(--line); border-radius:999px; background:#fff; }
-          .l-search input:focus-visible { outline:2px solid var(--green-700); outline-offset:2px; }
-          .l-none { margin-top:18px; color:var(--body); }
-        </style>
-        <script>
-          (function () {
-            var box = document.getElementById('pf-keyword'), none = document.getElementById('pf-none');
-            function apply() {
-              var words = box.value.toLowerCase().split(/\\s+/).filter(Boolean), shown = 0;
-              var cards = [].slice.call(document.querySelectorAll('.l-list .pcard'));  // read when used: the cards come after this script
-              cards.forEach(function (c) {
-                var hay = c.textContent.toLowerCase(), ok = words.every(function (w) { return hay.indexOf(w) > -1; });
-                c.style.display = ok ? '' : 'none';
-                if (ok) shown++;
-              });
-              none.hidden = shown > 0;
-            }
-            try { var k = new URLSearchParams(location.search).get('keyword'); if (k) box.value = k; } catch (e) {}
-            box.addEventListener('input', apply);
-            box.addEventListener('search', apply);
-            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
-          })();
-        </script>"""
 
 
 def build_list(folder, tag, title, eyebrow, heading, lede, meta_desc, all_text, pick=None, search="", all_link=None):
@@ -1103,16 +1096,27 @@ def write_people_json():
         f.write("\n")
 
 
+PEOPLE_INDEX_PHP = """<?php
+// /people/ is a WordPress page (theme: inc/people-directory.php, pg-people.php): everyone with a profile.
+// This folder holds the static team profiles (/people/<slug>/), so Apache answers /people/ itself;
+// this file hands the request to WordPress. Generated by design/new-hero-2026-10/people/build-profiles.py.
+$_SERVER['PHP_SELF'] = $_SERVER['SCRIPT_NAME'] = '/index.php';
+define( 'WP_USE_THEMES', true );
+require __DIR__ . '/../wp-blog-header.php';
+"""
+
+
 def write_people_list():
-    """/people/ itself: the list of everyone on it (on_members), with a search box. The folder is
-    real on the server (Apache answers it before WordPress), so this is index.html + .htaccess."""
-    return build_list(
-        "people", None, "People", "People of ProsperGenics",
-        'The people who <span class="accent">create value.</span>',
-        "Founders, experts, members and partners of the ProsperGenics community, in the Netherlands, Kenya and beyond. Open a profile to read their story and what they contribute.",
-        "The people of the ProsperGenics community: founders, experts and members, with their stories and expertise.",
-        "", pick=on_members, search=PEOPLE_SEARCH,
-        all_link='Looking for a specialist? <a href="../experts/">Browse our experts &rarr;</a>')
+    """/people/ itself is dynamic: index.php (hands the request to WordPress) and the .htaccess with the
+    security headers. A static index.html would win over index.php, so it is removed."""
+    with open(os.path.join(HERE, "index.php"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(PEOPLE_INDEX_PHP)
+    with open(os.path.join(HERE, ".htaccess"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(static_headers.htaccess("people"))
+    old = os.path.join(HERE, "index.html")
+    if os.path.exists(old):
+        os.remove(old)
+    return len(PROFILES)
 
 
 def dump():
