@@ -25,7 +25,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const PROSPERGENICS_ROLES_VERSION   = '1';
+const PROSPERGENICS_ROLES_VERSION   = '2';
 const PROSPERGENICS_ROLES_META      = '_pg_platform_role';
 const PROSPERGENICS_ROLES_ASSIGNABLE = array( 'member', 'company', 'instructor' );
 
@@ -61,7 +61,7 @@ function prospergenics_roles_company_primitive_caps() {
 /** What a company may do: its own profiles, nobody else's. */
 function prospergenics_roles_company_caps() {
 	return array(
-		'edit_pg_company_profiles', 'publish_pg_company_profiles', 'edit_published_pg_company_profiles',
+		'edit_pg_company_profiles', 'edit_published_pg_company_profiles', // no publish_: staff publish a new profile (jw-9487)
 		'delete_pg_company_profiles', 'delete_published_pg_company_profiles',
 	);
 }
@@ -173,6 +173,7 @@ function prospergenics_roles_company_profile_link( $user_id ) {
 		'order'          => 'DESC',
 		'no_found_rows'  => true,
 	) );
+	$ids = apply_filters( 'prospergenics_company_profile_ids', array_map( 'intval', (array) $ids ), $user_id ); // + the ones it administers (inc/company-admins.php)
 	return prospergenics_roles_company_link_for( array_map( 'intval', (array) $ids ) );
 }
 

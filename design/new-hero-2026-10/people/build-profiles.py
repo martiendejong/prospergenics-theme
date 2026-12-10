@@ -873,125 +873,43 @@ def build_list(folder, tag, title, eyebrow, heading, lede, meta_desc, all_text, 
     return len(people)
 
 
-# ---- companies: /companies/<slug>/ (a partner company page, linked from its people) ----
+# ---- companies: partner organisations (jw-9487) ----
+# Seed data only. Each organisation is a pg_company_profile post in WordPress (inc/company-admins.php,
+# /companies/<slug>/) with one or more administrator accounts; this list is written to
+# wp/inc/companies.json and the theme creates the post once from it. Edit a live organisation in
+# wp-admin, not here.
 COMPANIES = [
     {
-        "slug": "codearmy", "name": "CodeArmy", "initial": "C",
+        "slug": "codearmy", "name": "CodeArmy",
         "tagline": "Software and AI for your business. Built in Steenwijk.",
         "story": "CodeArmy is a software and AI company in Steenwijk, the Netherlands. It builds custom systems for planning and work orders, connections with the programs a business already uses, AI agents and websites, for companies across the Netherlands.",
         "offerings": [
-            ("AI & automation", "AI assistants and agents that take work off a team's hands, for example on a website or in WhatsApp."),
-            ("Custom software & portals", "Own systems for planning, work orders and customer portals."),
-            ("Websites & webshops", "Websites and webshops, including booking and ordering, for sectors such as hospitality, catering, rental and transport."),
-            ("Integrations & support", "Connections with existing programs, plus ongoing development and support."),
+            {"title": "AI & automation", "desc": "AI assistants and agents that take work off a team's hands, for example on a website or in WhatsApp."},
+            {"title": "Custom software & portals", "desc": "Own systems for planning, work orders and customer portals."},
+            {"title": "Websites & webshops", "desc": "Websites and webshops, including booking and ordering, for sectors such as hospitality, catering, rental and transport."},
+            {"title": "Integrations & support", "desc": "Connections with existing programs, plus ongoing development and support."},
         ],
         "expertises": ["AI agents", "Custom software", "Websites & webshops", "Integrations", "Automation"],
-        "facts": [("Based in", "Steenwijk, the Netherlands"), ("Website", "<a href=\"https://codearmy.nl\" rel=\"noopener\">codearmy.nl</a>")],
+        "location": "Steenwijk, the Netherlands",
+        "website": "https://codearmy.nl",
         "people": ["boy"],
     },
 ]
 
-COMPANY_PAGE = (PROFILE_PAGE.split("<body>")[0]
-    .replace('<meta name="description" content="{name}, {role}. Story, value contributions and expertise at ProsperGenics." />',
-             '<meta name="description" content="{description}" />')
-    .replace("<title>{name} \u00b7 ProsperGenics</title>", "<title>{name} \u00b7 ProsperGenics partner</title>")
-    + """<body>
-
-  {site_header}
-
-  <main>
-    <section class="p-hero">
-      <div class="wrap">
-        <div class="p-portrait p-initial">{initial}</div>
-        <div>
-          <p class="eyebrow"><span class="dot"></span>Partner company</p>
-          <h1 style="margin-top:20px">{name}</h1>
-          <p class="p-role">{tagline}</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="pv">
-      <div class="wrap">
-        <div class="pv-block">
-          <h2>About <span class="accent">{name}</span></h2>
-          <div class="prose"><p>{story}</p></div>
-        </div>
-        <div class="pv-block">
-          <h2>What they <span class="accent">build</span></h2>
-          <ul class="cards">
-{offerings}
-          </ul>
-        </div>
-        <div class="pv-block">
-          <h2>Expertise</h2>
-          <div class="chips">
-{expertises}
-          </div>
-        </div>
-        <div class="pv-block">
-          <h2>Good to <span class="accent">know</span></h2>
-          <ul class="cards">
-{facts}
-          </ul>
-        </div>
-        <div class="pv-block">
-          <h2>People at <span class="accent">{name}</span></h2>
-          <ul class="cards">
-{people}
-          </ul>
-        </div>
-        <a class="back" href="../../experts/">&larr; Back to the experts</a>
-      </div>
-    </section>
-  </main>
-
-  {site_footer}
-
-  {chrome_js}
-</body>
-</html>
-""")
+COMPANIES_JSON = os.path.normpath(os.path.join(HERE, "..", "wp", "inc", "companies.json"))
 
 
-def company_jsonld(c, url):
-    return {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": c["name"],
-        "url": url,
-        "description": c["story"],
-        "address": {"@type": "PostalAddress", "addressLocality": "Steenwijk", "addressCountry": "NL"},
-        "sameAs": ["https://codearmy.nl"] if c["slug"] == "codearmy" else [],
-        "knowsAbout": c["expertises"],
-    }
-
-
-def build_companies():
-    by_slug = {m["slug"]: m for m in PROFILES}
+def write_companies():
+    """wp/inc/companies.json: the seed organisations for the theme (the pages are WordPress posts)."""
+    slugs = {m["slug"] for m in PROFILES}
     for c in COMPANIES:
-        url = f"{SITE}/companies/{c['slug']}/"
-        desc = f"{c['name']}: {c['tagline']} A partner company of ProsperGenics."
-        people = "\n".join(
-            card_item(f"<a href=\"../../people/{s}/\">{by_slug[s]['name']}</a>", "", by_slug[s]["role"])
-            for s in c["people"])
-        html = COMPANY_PAGE.format(
-            site_header=site_chrome.header("../../"), site_footer=site_chrome.footer("../../"),
-            chrome_css=site_chrome.CSS, chrome_js=site_chrome.JS,
-            head_meta=head_meta(url, f"{c['name']} \u00b7 ProsperGenics partner", desc, f"{SITE}/wp-content/themes/prospergenics-2026/assets/og-image.jpg"),
-            style=STYLE, name=c["name"], description=desc, initial=c["initial"], tagline=c["tagline"], story=c["story"],
-            jsonld=json.dumps(company_jsonld(c, url), indent=2),
-            offerings="\n".join(card_item(t, "", d) for t, d in c["offerings"]),
-            expertises="\n".join(f"            <span class=\"chip\">{e}</span>" for e in c["expertises"]),
-            facts="\n".join(card_item(t, "", d) for t, d in c["facts"]),
-            people=people,
-            role="", quote="",
-        )
-        out = os.path.normpath(os.path.join(HERE, "..", "companies", c["slug"]))
-        os.makedirs(out, exist_ok=True)
-        with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
-            f.write(html)
-
+        for s in c["people"]:
+            if s not in slugs:
+                sys.exit(f"company {c['slug']}: unknown person {s}")
+    data = {"_comment": "Generated by people/build-profiles.py from COMPANIES; seed data, see inc/company-admins.php", "companies": COMPANIES}
+    with open(COMPANIES_JSON, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return len(COMPANIES)
 
 # ───────────── homepage slider, /people/ redirect, people.json (audit CON-10, CON-15, CON-11) ─────────────
 
@@ -1185,7 +1103,7 @@ def dump():
 def build():
     check_photos()
     build_profiles()
-    build_companies()
+    write_companies()
     n_com = build_list(
         "community", "member", "ProsperGenics community", "Community stories",
         'Stories of <span class="accent">value creation.</span>',
