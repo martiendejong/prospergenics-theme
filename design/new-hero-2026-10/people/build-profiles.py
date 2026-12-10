@@ -1174,7 +1174,8 @@ def write_people_list():
         "Founders, experts, members and partners of the ProsperGenics community, in the Netherlands, Kenya and beyond. Open a profile to read their story and what they contribute.",
         "The people of the ProsperGenics community: founders, experts and members, with their stories and expertise.",
         "", pick=on_members, search=PEOPLE_SEARCH,
-        all_link='Looking for a specialist? <a href="../experts/">Browse our experts &rarr;</a>')
+        all_link='Looking for a specialist? <a href="../experts/">Browse our experts &rarr;</a><br />'
+                 'Looking for who helped keep us safe? <a href="../security-researchers/">Meet our security researchers &rarr;</a>')
 
 
 def dump():
