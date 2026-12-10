@@ -2,7 +2,7 @@
 /**
  * Sitemap entries WordPress doesn't know about by itself:
  *
- *   - the static pages that live outside WordPress: /people/<slug>/, /experts/ and /community/
+ *   - the static pages that live outside WordPress: /people/, /people/<slug>/, /experts/ (a WordPress page) and /community/
  *     (uploaded by deploy-wp-theme-vimexx.py). /people/<slug>/ is the person URL for now.
  *   - the listing pages of the platform tracks, /articles/ and /courses/ (core lists posts, not
  *     post type archives); the WordPress page with the slug "courses", which the archive shadows,
@@ -20,14 +20,14 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The static pages that exist on disk, newest first.
  *
- * @param string $root ABSPATH-style directory holding people/, experts/, community/.
+ * @param string $root ABSPATH-style directory holding people/, community/ (the lists and the profiles).
  * @param string $home Site URL with trailing slash.
  * @return array<int,array{loc:string,lastmod:string}>
  */
 function prospergenics_2026_static_page_urls( $root, $home ) {
     $root  = rtrim( $root, '/' ) . '/';
     $pages = array();
-    foreach ( array( 'experts', 'community' ) as $list ) {
+    foreach ( array( 'people', 'community' ) as $list ) {
         if ( is_file( $root . $list . '/index.html' ) ) {
             $pages[ $list . '/' ] = filemtime( $root . $list . '/index.html' );
         }
@@ -148,8 +148,36 @@ function prospergenics_2026_redirected_page_ids() {
     ) ) );
 }
 
+/**
+ * The experts directory (a WordPress page, inc/experts/): /experts/ itself and the profile of each
+ * registered expert (curated team experts have their /people/<slug>/ page listed instead). Demo
+ * profiles (noindex) are left out.
+ *
+ * @return array<int,array{loc:string,lastmod:string}>
+ */
+function prospergenics_2026_expert_urls( $home ) {
+    $urls = array( array( 'loc' => $home . 'experts/', 'lastmod' => gmdate( 'Y-m-d\TH:i:s\Z', filemtime( __FILE__ ) ) ) );
+    if ( ! function_exists( 'prospergenics_experts_all' ) ) {
+        return $urls;
+    }
+    foreach ( prospergenics_experts_all() as $slug => $expert ) {
+        if ( 'user' !== $expert['type'] ) {
+            continue;
+        }
+        if ( function_exists( 'pgse_public' ) ) {
+            $pub = pgse_public( $slug );
+            if ( is_array( $pub ) && ! empty( $pub['example'] ) ) {
+                continue;
+            }
+        }
+        $urls[] = array( 'loc' => $home . 'experts/' . $slug . '/', 'lastmod' => gmdate( 'Y-m-d\TH:i:s\Z' ) );
+    }
+    return $urls;
+}
+
 function prospergenics_2026_current_static_urls() {
-    return prospergenics_2026_static_page_urls( ABSPATH, home_url( '/' ) );
+    $home = home_url( '/' );
+    return array_merge( prospergenics_2026_static_page_urls( ABSPATH, $home ), prospergenics_2026_expert_urls( $home ) );
 }
 
 // /people-sitemap.xml (for SEO plugins that replace the core sitemap; otherwise one list only)
