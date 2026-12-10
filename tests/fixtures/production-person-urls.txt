@@ -30,7 +30,7 @@
 /sandra/                     /people/simitia/
 
 # author-sitemap.xml
-/author/timothy/             /members/
+/author/timothy/             /people/
 /author/diko/                /people/diko/
 /author/frank/               /people/frank/
 /author/lessy/               /people/lessy/
