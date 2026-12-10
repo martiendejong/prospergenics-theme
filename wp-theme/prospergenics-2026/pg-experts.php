@@ -1,6 +1,6 @@
 <?php
 /**
- * AI Experts Directory: main listing page at /experts/.
+ * Experts directory: main listing page at /experts/.
  * Served by experts/routes.php when pg_experts_page=directory.
  */
 defined( 'ABSPATH' ) || exit;
@@ -9,7 +9,27 @@ $experts = prospergenics_experts_all();
 $cats    = prospergenics_expert_categories();
 
 add_filter( 'pre_get_document_title', function () {
-	return 'AI Experts Directory - ProsperGenics';
+	return 'Experts - ProsperGenics';
+} );
+
+$itemlist = array(
+	'@context'        => 'https://schema.org',
+	'@type'           => 'ItemList',
+	'name'            => 'ProsperGenics experts',
+	'itemListElement' => array(),
+);
+$pos = 0;
+foreach ( $experts as $expert ) {
+	$itemlist['itemListElement'][] = array(
+		'@type'    => 'ListItem',
+		'position' => ++$pos,
+		'url'      => $expert['url'],
+		'name'     => $expert['name'],
+	);
+}
+add_action( 'wp_head', function () use ( $itemlist ) {
+	echo '<script type="application/ld+json">' . wp_json_encode( $itemlist, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>
+";
 } );
 
 get_template_part( 'header' );
@@ -18,8 +38,8 @@ get_template_part( 'header' );
   <section class="l-hero l-hero--experts">
     <div class="wrap">
       <p class="eyebrow"><span class="dot"></span>Our experts</p>
-      <h1>AI Experts who <span class="accent">build value.</span></h1>
-      <p class="lede">Browse professionals in our community by expertise category — from AI agents to web design, training and business development.</p>
+      <h1>Experts who <span class="accent">build value.</span></h1>
+      <p class="lede">Browse every expert in and around our community by category: AI agents, software, web design, training, business, art, and security experts with verified track records.</p>
     </div>
   </section>
 

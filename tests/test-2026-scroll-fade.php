@@ -39,7 +39,7 @@ $pages = array(
 	'front page'      => $theme . '/front-page.php',
 	'About (theme)'   => $theme . '/page-about.php',
 	'About (static)'  => $design . '/about/index.html',
-	'experts'         => $design . '/experts/index.html',
+	'people (list)'   => $design . '/people/index.html',
 	'community'       => $design . '/community/index.html',
 	'people/lessy'    => $design . '/people/lessy/index.html',
 );
@@ -60,7 +60,7 @@ ok( false !== strpos( $source, 'document.activeElement' ) && false !== strpos( $
 echo "Courses empty state (UX-5, NAV-4)\n";
 $archive = file_get_contents( $design . '/wp/archive-pg_course.php' );
 ok( false !== strpos( $archive, "home_url('/contact/?subject=' . rawurlencode('Courses and certification'))" ), 'with no courses, it links to the contact form for courses' );
-ok( false !== strpos( $archive, "home_url('/members/')" ), 'and to the members' );
+ok( false !== strpos( $archive, "home_url('/people/')" ), 'and to the people' );
 ok( false === strpos( $archive, '#value-test' ), 'and not back to the value test' );
 $css = file_get_contents( $design . '/assets/platform/courses.css' );
 ok( false !== strpos( $css, '.pgc-empty a:not(.pgc-btn){' ) && false === strpos( $css, '.pgc-empty a{' ), 'empty-state link colour no longer turns button text green' );

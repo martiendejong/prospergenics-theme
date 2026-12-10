@@ -98,10 +98,11 @@ expect_page /articles/
 expect_page /people/lessy/
 expect_page /people/martien/
 expect_page /experts/
-# The members list is built from PROFILES (cards #6516, #6517): Farid's card links /people/, the
-# plugin's placeholder quote is gone
-expect_page /members/ '/people/farid/' '/people/lessy/'
-if grep -qF 'Every task I pick up teaches me something' "$BODY"; then fail "/members/ still shows the placeholder quote"; fi
+expect_page /experts/category/security/
+# The People list (/people/, it was /members/ until Dec 2026) is generated from PROFILES by
+# people/build-profiles.py: Farid's card links /people/farid/, the plugin's placeholder quote is gone
+expect_page /people/ '/people/farid/' '/people/lessy/'
+if grep -qF 'Every task I pick up teaches me something' "$BODY"; then fail "/people/ still shows the placeholder quote"; fi
 # A public member profile, /in/<slug>/ (inc/profiles/routes.php, card #7232): the platform's own
 # profile pages, rendered by WordPress for a logged-out visitor
 if [ "$MEMBER_PROFILE" != "none" ]; then expect_page "$MEMBER_PROFILE" 'class="pgp-root'; fi
@@ -116,9 +117,8 @@ expect_asset "$THEME_ASSETS/fonts/inter-latin-400-normal.woff2" ""   # the host 
 expect_redirect /profile/ 302 'wp-login\.php'
 # Old member URLs go to the curated profile
 expect_redirect /members/lessy/ 301 '/people/lessy/$'
-# /people/ itself: one 301 to the members list over https (people/.htaccess, cards #7226, #7757;
-# Apache behind Cloudflare sees http, so a relative target came back as http://)
-expect_redirect /people/ 301 '^https://[^/]+/members/$'
+# The old members list: one 301 to /people/ (inc/person-redirects.txt, always on)
+expect_redirect /members/ 301 '/people/$'
 
 # Platform REST API answers with JSON
 fetch /wp-json/prospergenics/v1/courses

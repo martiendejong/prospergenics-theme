@@ -7,7 +7,7 @@
  *   - security headers (CSP with worker-src blob:, strict Report-Only policy, HSTS on HTTPS
  *     only, Referrer-Policy, Permissions-Policy that keeps the chat microphone), from
  *     inc/security-headers.json; X-Powered-By dropped on init too (wp-login.php, REST, security.txt),
- *   - the static people/, experts/, community/ (and team/) folders: their .htaccess sets the same
+ *   - the static people/, community/ (and team/) folders: their .htaccess sets the same
  *     headers with the same values (static_headers.py, card #6449), people/ keeps its 301,
  *   - security.txt (RFC 9116 required fields, expiry one year out),
  *   - noindex for every host except prospergenics.com / www,
@@ -125,7 +125,7 @@ function htaccess_headers( $text ) {
 	foreach ( $m as $l ) { $out[ $l[1] ] = array( stripslashes( $l[2] ), isset( $l[3] ) ? $l[3] : '' ); }
 	return $out;
 }
-foreach ( array( 'people', 'experts', 'community' ) as $folder ) {
+foreach ( array( 'people', 'community' ) as $folder ) {
 	$hta = file_get_contents( "$design/$folder/.htaccess" );
 	$got = htaccess_headers( $hta );
 	$same = array_keys( $got ) === array_keys( $h );
@@ -193,7 +193,7 @@ ok( $org['short'] === $fp['description'], 'homepage meta description and og:desc
 ok( $org['long'] === $schema['@graph'][0]['description'], 'Organization JSON-LD uses the long text' );
 ok( false !== strpos( prospergenics_2026_site_footer(), '<p>' . esc_html( $org['short'] ) . '</p>' ), 'WordPress footer uses the short text' );
 $design = $root . '/design/new-hero-2026-10';
-$static = array( 'index.html', 'about/index.html', 'experts/index.html', 'community/index.html', 'people/lessy/index.html' );
+$static = array( 'index.html', 'about/index.html', 'people/index.html', 'community/index.html', 'people/lessy/index.html' );
 foreach ( $static as $f ) {
 	ok( false !== strpos( file_get_contents( $design . '/' . $f ), '<p>' . htmlspecialchars( $org['short'], ENT_QUOTES ) . '</p>' ), "static footer of $f uses the short text" );
 }
