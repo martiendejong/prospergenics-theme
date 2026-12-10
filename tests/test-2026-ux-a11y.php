@@ -140,7 +140,7 @@ echo "UX-16 homepage H1\n";
 ok( false !== strpos( $home, '<h1 class="reveal d1">You create <span class="accent">value</span></h1>' ), 'H1 text content is "You create value"' );
 
 echo "UX-10 showcase and member stream\n";
-ok( 5 === preg_match_all( '#<a class="sc-tab( active)?" href="/(courses|members|tools|services|partners)/" data-i="\d">#', $home ), 'the five showcase tabs are links' );
+ok( 5 === preg_match_all( '#<a class="sc-tab( active)?" href="/(courses|people|tools|services|partners)/" data-i="\d">#', $home ), 'the five showcase tabs are links' );
 ok( false === strpos( $home, '<button class="sc-tab' ), 'no button tabs left' );
 ok( false === strpos( $home, 'id="scToggle"' ) && false === strpos( $home, 'Pause slideshow' ), 'no visible slideshow pause button (Martien, card #6554); it pauses on hover, focus and interaction instead' );
 ok( false !== strpos( $home, "stopped = scReduce.matches" ), 'autoplay starts stopped under prefers-reduced-motion' );

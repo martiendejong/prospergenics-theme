@@ -91,6 +91,7 @@ class RecFTP:
     def storbinary(self, cmd, fp, blocksize=0): self.stored[cmd[5:]] = fp.read()
     def rename(self, a, b): self.stored[b] = self.stored.pop(a); self.renamed.append(b)
     def delete(self, p): self.stored.pop(p, None)
+    def rmd(self, p): pass
 
 os.environ.update({"GITHUB_SHA": "a" * 40, "GITHUB_REF_NAME": "design/new-hero-2026-10", "GITHUB_RUN_ID": "42", "GITHUB_REPOSITORY": "o/r"})
 info = deploy.version_info(deploy.datetime.datetime(2026, 11, 5, 18, 0, tzinfo=deploy.datetime.timezone.utc))
@@ -122,24 +123,24 @@ try:
     deploy.deploy_static(rec, False)
     root = deploy.REMOTE_ROOT + "/people/"
     hta = rec.stored.get(root + ".htaccess", b"").decode()
-    ok('<If "%{REQUEST_URI} =~ m#^/people(/|/index\\.html)?$#">\nRedirect 301 "https://%{HTTP_HOST}/members/"\n</If>' in hta, "the static deploy uploads people/.htaccess with the 301 to https://<host>/members/ (#7226, #7757)")
-    ok(root + "index.html" in rec.stored and b'http-equiv="refresh"' in rec.stored[root + "index.html"], "and people/index.html, the meta refresh fallback")
+    ok("Redirect" not in hta and "RewriteEngine" not in hta and "Header always set" in hta, "the static deploy uploads people/.htaccess with the security headers and no redirect (/people/ is the People list now)")
+    ok(root + "index.html" in rec.stored and b'id="pf-keyword"' in rec.stored[root + "index.html"] and b'http-equiv="refresh"' not in rec.stored[root + "index.html"], "and people/index.html, the People list itself")
     ok(all(root + s + "/index.html" in rec.stored for s in ("martien", "lessy")) and not any(k.startswith(root + ".htaccess/") for k in rec.stored), "the profiles under /people/<slug>/ are uploaded as before")
     # card #6449: Apache serves these folders as files, so each gets the security headers
     # WordPress sends, from its .htaccess (static_headers.py, from wp/inc/security-headers.json)
     import static_headers
     want = [f'Header always set {n} "{v}"' for n, v in static_headers.headers(True).items()]
-    for folder in ("people", "experts", "community", "team"):
+    for folder in ("people", "community", "team"):
         hta = rec.stored.get(f"{deploy.REMOTE_ROOT}/{folder}/.htaccess", b"").decode()
         ok(all(line in hta for line in want) and "<IfModule mod_headers.c>" in hta and 'Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == \'on\'"' in hta,
            f"the static deploy uploads {folder}/.htaccess with every security header ({len(want)})")
     ok("X-Frame-Options" in static_headers.headers(True) and "Content-Security-Policy" in static_headers.headers(True)
        and "Strict-Transport-Security" not in static_headers.headers(False), "the header set: X-Frame-Options, CSP, ...; HSTS only over HTTPS")
-    for folder in ("experts", "community"):
+    for folder in ("community",):
         local = open(os.path.join(deploy.HERE, folder, ".htaccess"), encoding="utf-8").read()
         ok(rec.stored[f"{deploy.REMOTE_ROOT}/{folder}/.htaccess"].decode() == local, f"{folder}/.htaccess goes up as committed")
-    ok("Redirect" not in rec.stored[deploy.REMOTE_ROOT + "/team/.htaccess"].decode() and "Redirect" not in rec.stored[deploy.REMOTE_ROOT + "/experts/.htaccess"].decode(), "only people/ has a redirect")
-    ok(not any(k.endswith(".htaccess") and k.split("/")[-2] not in ("people", "experts", "community", "team") for k in rec.stored), "no .htaccess anywhere else (the site root's stays WordPress')")
+    ok("Redirect" not in rec.stored[deploy.REMOTE_ROOT + "/team/.htaccess"].decode() and not any(k.startswith(deploy.REMOTE_ROOT + "/experts/") for k in rec.stored), "no redirect anywhere, and no static experts/ is uploaded (it is a WordPress page)")
+    ok(not any(k.endswith(".htaccess") and k.split("/")[-2] not in ("people", "community", "team") for k in rec.stored), "no .htaccess anywhere else (the site root's stays WordPress')")
 except Exception as e:  # noqa: BLE001
     ok(False, f"deploy_static raised {e!r}")
 

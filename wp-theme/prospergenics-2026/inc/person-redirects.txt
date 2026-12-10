@@ -93,21 +93,21 @@ members/farid-harrak         /people/farid/
 
 # The old team page (page 181) lists outdated names, roles and photos ("Finehas Mpoe", "Diko
 # Mohamend"): the members list is the one people list now (cards #6520, #6517)
-our-team                     /members/
+our-team                     /people/
 
-# /people/ itself: the members list (card #7226). On the server Apache answers it first, from
-# people/.htaccess (build-profiles.py); this rule covers a /people/ request that reaches WordPress.
-# Only the bare path: the profiles under /people/<slug>/ are not touched.
-people                       /members/
+# The members list is the People list now (Martien, Dec 2026): /people/ is the page itself (static, from
+# people/build-profiles.py) and the old /members/ list and its sub-paths go there. A /members/<slug>/ with
+# its own rule above goes to that person first.
+members                      /people/
 
 # Nico van der Berg and Timothy Rop were placeholder profiles (task #4891) and are removed (Martien, 9 Dec 2026);
 # Nico's old URLs go to the lists. Timothy now has a real profile, Timothy Opiyo, and his old URLs go there (10 Dec 2026).
 people/timothy               /people/timothy-opiyo/
-people/nico                  /members/
+people/nico                  /people/
 members/timothy              /people/timothy-opiyo/
 members/timothy-opiyo       /people/timothy-opiyo/
 author/timothy               /people/timothy-opiyo/
-members/nico                 /members/
+members/nico                 /people/
 experts/timothy              /people/timothy-opiyo/
 experts/nico                 /experts/
 

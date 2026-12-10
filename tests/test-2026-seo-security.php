@@ -7,7 +7,7 @@
  *   - security headers (CSP with worker-src blob:, strict Report-Only policy, HSTS on HTTPS
  *     only, Referrer-Policy, Permissions-Policy that keeps the chat microphone), from
  *     inc/security-headers.json; X-Powered-By dropped on init too (wp-login.php, REST, security.txt),
- *   - the static people/, experts/, community/ (and team/) folders: their .htaccess sets the same
+ *   - the static people/, community/ (and team/) folders: their .htaccess sets the same
  *     headers with the same values (static_headers.py, card #6449), people/ keeps its 301,
  *   - security.txt (RFC 9116 required fields, expiry one year out),
  *   - noindex for every host except prospergenics.com / www,
@@ -125,7 +125,7 @@ function htaccess_headers( $text ) {
 	foreach ( $m as $l ) { $out[ $l[1] ] = array( stripslashes( $l[2] ), isset( $l[3] ) ? $l[3] : '' ); }
 	return $out;
 }
-foreach ( array( 'people', 'experts', 'community' ) as $folder ) {
+foreach ( array( 'people', 'community' ) as $folder ) {
 	$hta = file_get_contents( "$design/$folder/.htaccess" );
 	$got = htaccess_headers( $hta );
 	$same = array_keys( $got ) === array_keys( $h );
@@ -136,7 +136,7 @@ foreach ( array( 'people', 'experts', 'community' ) as $folder ) {
 	ok( 1 === substr_count( $hta, '<IfModule mod_headers.c>' ) && (bool) preg_match( '#<IfModule mod_headers\.c>\n(Header always set [^\n]+\n){7}</IfModule>#', $hta ), "$folder/.htaccess: inside <IfModule mod_headers.c>, so a server without the module still serves the page" );
 }
 $people_hta = file_get_contents( "$design/people/.htaccess" );
-ok( 1 === substr_count( $people_hta, '<If "%{REQUEST_URI} =~ m#^/people(/|/index\.html)?$#">' . "\n" . 'Redirect 301 "https://%{HTTP_HOST}/members/"' ) && strpos( $people_hta, 'Redirect 301' ) > strpos( $people_hta, '</IfModule>' ), 'people/.htaccess keeps the /people/ 301 to /members/ (#7226), to https:// on the same host (#7757)' );
+ok( false === strpos( $people_hta, 'Redirect' ) && false === strpos( $people_hta, 'RewriteEngine' ), 'people/.htaccess has the security headers only: /people/ is the People list, no redirect (and no RewriteEngine)' );
 $py = shell_exec( 'python3 -c ' . escapeshellarg( 'import sys; sys.path.insert(0, ' . var_export( $design, true ) . '); import static_headers, json; print(json.dumps([static_headers.headers(True), static_headers.headers(False), static_headers.htaccess("team")]))' ) );
 $py = json_decode( (string) $py, true );
 ok( is_array( $py ) && $py[0] === $h && $py[1] === prospergenics_2026_security_headers( false ), 'static_headers.py builds the same header set as prospergenics_2026_security_headers() (with and without HTTPS)' );
@@ -193,7 +193,7 @@ ok( $org['short'] === $fp['description'], 'homepage meta description and og:desc
 ok( $org['long'] === $schema['@graph'][0]['description'], 'Organization JSON-LD uses the long text' );
 ok( false !== strpos( prospergenics_2026_site_footer(), '<p>' . esc_html( $org['short'] ) . '</p>' ), 'WordPress footer uses the short text' );
 $design = $root . '/design/new-hero-2026-10';
-$static = array( 'index.html', 'about/index.html', 'experts/index.html', 'community/index.html', 'people/lessy/index.html' );
+$static = array( 'index.html', 'about/index.html', 'people/index.html', 'community/index.html', 'people/lessy/index.html' );
 foreach ( $static as $f ) {
 	ok( false !== strpos( file_get_contents( $design . '/' . $f ), '<p>' . htmlspecialchars( $org['short'], ENT_QUOTES ) . '</p>' ), "static footer of $f uses the short text" );
 }
