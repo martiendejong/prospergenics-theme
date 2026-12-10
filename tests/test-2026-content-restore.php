@@ -140,7 +140,7 @@ function pgc_render_archive( $theme, $filters, $posts, $listings ) {
 $one_listing = array( array( 'slug' => 'html', 'title' => 'HTML', 'provider' => 'ProsperGenics', 'summary' => 'Learn HTML.', 'skills' => array() ) );
 $none = pgc_render_archive( $theme, array(), 0, array() );
 ok( false === strpos( $none, 'class="pgc-filters"' ) && false === strpos( $none, 'class="pgc-count"' ) && false === strpos( $none, 'Show courses' ), 'no courses, nothing filtered: no Category / Level / Sort form and no "0 courses"' );
-ok( false !== strpos( $none, 'The first courses open soon.' ) && false !== strpos( $none, 'Tell us what you want to learn</a>' ) && false !== strpos( $none, 'Meet our members</a>' ), 'the next steps stay: the courses contact form and the members' );
+ok( false !== strpos( $none, 'The first courses open soon.' ) && false !== strpos( $none, 'Tell us what you want to learn</a>' ) && false !== strpos( $none, 'Meet our people</a>' ), 'the next steps stay: the courses contact form and the people' );
 $listed = pgc_render_archive( $theme, array(), 0, $one_listing );
 ok( false !== strpos( $listed, 'class="pgc-filters"' ) && false !== strpos( $listed, '1 course</p>' ) && false === strpos( $listed, 'The first courses open soon.' ), 'one listings course: the form and "1 course" are back' );
 $own = pgc_render_archive( $theme, array(), 2, array() );

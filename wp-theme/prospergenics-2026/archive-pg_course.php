@@ -96,7 +96,7 @@ $pgc_none = ! $pgc_active && ! have_posts() && ! $pgc_listings;
         <p>The first courses open soon. Tell us what you want to learn and we'll let you know when it starts, or meet the members who already teach and build together.</p>
         <p class="pgc-actions">
           <a class="pgc-btn" href="<?php echo esc_url(home_url('/contact/?subject=' . rawurlencode('Courses and certification'))); ?>">Tell us what you want to learn</a>
-          <a class="pgc-btn pgc-btn--ghost" href="<?php echo esc_url(home_url('/members/')); ?>">Meet our members</a>
+          <a class="pgc-btn pgc-btn--ghost" href="<?php echo esc_url(home_url('/people/')); ?>">Meet our people</a>
         </p>
       </div>
     <?php endif; ?>

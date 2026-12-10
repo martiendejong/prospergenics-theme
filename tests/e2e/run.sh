@@ -71,7 +71,7 @@ rm -f "$WORK/debug.log"
 # The built theme (wp-theme/ is generated from design/ and kept in sync by the "test" job),
 # the static pages the deploy uploads next to WordPress, and the php -S router.
 cp -r "$REPO/wp-theme/prospergenics-2026" "$SITE/wp-content/themes/"
-for d in experts community people; do cp -r "$REPO/design/new-hero-2026-10/$d" "$SITE/"; done
+for d in community people; do cp -r "$REPO/design/new-hero-2026-10/$d" "$SITE/"; done
 cp "$REPO/tests/e2e/router.php" "$SITE/router.php"
 mkdir -p "$SITE/wp-content/mu-plugins"
 cp "$REPO/tests/e2e/mu-plugin.php" "$SITE/wp-content/mu-plugins/pg-e2e.php"

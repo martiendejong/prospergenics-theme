@@ -125,9 +125,9 @@ $person_cases = array(
 	'/lessy-2/'                 => '/people/lessy/',  // imported page from the old site
 	'/lessy/'                   => '/people/lessy/',  // media attachment slug
 	'/Members/Sofy'             => '/people/sophy/',
-	'/our-team/'                => '/members/',
-	'/people/'                  => '/members/',       // the bare /people/ path, when it reaches WordPress (card #7226)
-	'/people'                   => '/members/',
+	'/our-team/'                => '/people/',
+	'/members/'                 => '/people/',        // the old members list is the People list now (Dec 2026)
+	'/members'                  => '/people/',
 	// the legal names (19 Nov) as listing slugs; the old name slugs keep working
 	'/members/finehas-lesiamon/' => '/people/lessy/',
 	'/members/lesiamon-mpoe/'   => '/people/lessy/',
@@ -139,7 +139,7 @@ foreach ( $person_cases as $from => $to ) {
 	$r = person_route( $from );
 	ok( $r && 'https://prospergenics.com' . $to === $r[0] && 301 === $r[1], "$from -> 301 $to" );
 }
-ok( null === person_route( '/members/' ), 'the members list itself is not redirected' );
+ok( null === person_route( '/people/' ) && null === person_route( '/people' ), 'the People list itself is not redirected (it is a real page)' );
 
 echo "Person URLs WordPress sent to a photo (card #7756)\n";
 // On test WordPress read /team_member/lessy/ as the attachment "lessy" and /martien/feed/ was
@@ -218,7 +218,7 @@ $legacy_cases = array(
 	'/knowledge-base/'     => '/articles/',
 	'/kennisbank/'         => '/articles/',
 	'/join-our-community/' => '/contact/',
-	'/our-team/'           => '/members/',
+	'/our-team/'           => '/people/',
 	'/frank-2/'            => '/people/frank/',
 	'/lessy-2/'            => '/people/lessy/',
 	'/diko-2/'             => '/people/diko/',
@@ -231,7 +231,7 @@ foreach ( $legacy_cases as $from => $to ) {
 	ok( $r && 'https://prospergenics.com' . $to === $r[0] && 301 === $r[1], "$from -> 301 $to (also while the page is published)" );
 	ok( null === person_route( $to ), "$to is not redirected again (one hop)" );
 }
-foreach ( array( '/', '/about/', '/courses/', '/articles/', '/members/', '/join/', '/register/', '/contact/', '/cookie-policy/', '/privacy-policy/', '/privacy-policy-2/', '/claude-code-cursor-coaching/', '/entrepreneurship-support/' ) as $live ) {
+foreach ( array( '/', '/about/', '/courses/', '/articles/', '/people/', '/join/', '/register/', '/contact/', '/cookie-policy/', '/privacy-policy/', '/privacy-policy-2/', '/claude-code-cursor-coaching/', '/entrepreneurship-support/' ) as $live ) {
 	ok( null === person_route( $live ), "live page $live is not redirected" );
 }
 ok( false !== strpos( $module, 'prospergenics_2026_legacy_page_rules() );' ), 'the init redirect reads legacy-pages.txt too' );
@@ -255,7 +255,7 @@ foreach ( preg_split( '/\R/', file_get_contents( $root . '/tests/fixtures/produc
 	$r = person_route( $old );
 	ok( $r && 'https://prospergenics.com' . $want === $r[0] && 301 === $r[1], "$old -> 301 $want" );
 	// One hop: the target itself is never redirected again, and it is a page that exists.
-	ok( null === person_route( $want ) && ( '/members/' === $want || is_file( $root . '/design/new-hero-2026-10' . $want . 'index.html' ) ), "$want is a final page" );
+	ok( null === person_route( $want ) && ( '/people/' === $want || is_file( $root . '/design/new-hero-2026-10' . $want . 'index.html' ) ), "$want is a final page" );
 	ok( false === strpos( (string) ( $r ? $r[0] : '' ), '/wp-content/' ), "$old does not end at an uploaded file" );
 }
 ok( 26 === $indexed, "all 26 indexed person URLs checked ($indexed)" );
