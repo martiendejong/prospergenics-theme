@@ -76,7 +76,7 @@ foreach ( array( 'single-pg_company_profile.php', 'inc/company-admins.php', 'inc
 }
 ok( ! is_dir( $design . '/companies' ), 'CodeArmy is no longer a static companies/ page (it would shadow the WordPress page)' );
 $deploy = file_get_contents( $design . '/deploy-wp-theme-vimexx.py' );
-ok( false === strpos( $deploy, 'companies' ), 'the deploy script no longer uploads static company pages' );
+ok( false === strpos( $deploy, 'deploy_companies' ) && false !== strpos( $deploy, 'def remove_static_companies' ), 'the deploy script no longer uploads static company pages and removes the old static one' );
 
 $seed = json_decode( file_get_contents( $design . '/wp/inc/companies.json' ), true );
 ok( is_array( $seed ) && ! empty( $seed['companies'] ), 'companies.json is valid and has organisations' );
