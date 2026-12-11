@@ -37,6 +37,16 @@ get_header();
   <div class="post-hero">
     <div class="post-hero-inner">
       <div class="ph-eyebrow"><span class="dot"></span>Partner company</div>
+      <?php
+      // Logo: assets/logo-<slug>.svg|png|webp in the theme, when the organisation has one.
+      foreach (array('svg', 'png', 'webp') as $pgc_ext) {
+          $pgc_logo_rel = '/assets/logo-' . sanitize_file_name($pgc_post->post_name) . '.' . $pgc_ext;
+          if (file_exists(get_template_directory() . $pgc_logo_rel)) {
+              echo '<img class="pgc-logo" src="' . esc_url(get_template_directory_uri() . $pgc_logo_rel) . '" alt="' . esc_attr(get_the_title($pgc_post) . ' logo') . '" width="64" height="64">';
+              break;
+          }
+      }
+      ?>
       <h1><?php echo esc_html(get_the_title($pgc_post)); ?></h1>
       <?php if ('' !== $pgc_f['tagline']) : ?><p class="ph-excerpt"><?php echo esc_html($pgc_f['tagline']); ?></p><?php endif; ?>
     </div>
@@ -99,6 +109,7 @@ get_header();
   </div>
 </div>
 <style>
+  .pgc-logo { display: block; width: 64px; height: 64px; border-radius: 14px; margin: 0 0 16px; background: #fff; }
   .pgc-cards { list-style: none; display: grid; gap: 14px; padding: 0; margin: 0; }
   .pgc-card { background: #fff; border: 1px solid var(--line, #dfe8e2); border-radius: 18px; padding: 18px 22px; max-width: 720px; }
   .pgc-card h3 { font-weight: 700; font-size: 17px; margin: 0; }

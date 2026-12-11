@@ -372,7 +372,7 @@ PROFILES = [
         "slug": "boy", "name": "Boy Bakker", "role": "AI Software Specialist, CodeArmy",
         "tags": ["expert"],
         "expert_categories": ["ai-agents", "software-dev"],
-        "img": None, "initial": "B",
+        "img": "boy-300x300.webp", "pos": "center 30%",
         "quote": "",
         "story": "Boy Bakker is an AI software specialist at <a href=\"../../companies/codearmy/\">CodeArmy</a>, a software and AI company in Steenwijk. CodeArmy builds custom systems, AI agents, websites and integrations for businesses across the Netherlands.",
         "contributions": [
