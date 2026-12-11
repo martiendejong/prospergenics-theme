@@ -534,6 +534,24 @@ def remove_static_experts(ftp):
         pass  # not there, or not empty
 
 
+def remove_static_companies(ftp):
+    """/companies/codearmy/ was first uploaded as a static page. It is a WordPress post now
+    (pg_company_profile, jw-9487) and Apache answers a real folder first, so the old files go.
+    Only those two files and then the empty folders; anything else in them is left alone."""
+    for name in ("index.html", ".htaccess"):
+        try:
+            ftp.delete(f"{REMOTE_ROOT}/companies/codearmy/{name}")
+            print(f"  removed {REMOTE_ROOT}/companies/codearmy/{name}")
+        except ftplib.error_perm:
+            pass  # already gone
+    for folder in ("companies/codearmy", "companies"):
+        try:
+            ftp.rmd(f"{REMOTE_ROOT}/{folder}")
+            print(f"  removed the empty folder {REMOTE_ROOT}/{folder}")
+        except ftplib.error_perm:
+            pass  # not there, or not empty
+
+
 def deploy_static(ftp, dry):
     """Personal profile pages and the list pages (static, outside the theme)."""
     pages = []
@@ -569,6 +587,7 @@ def deploy_static(ftp, dry):
         up.put(html.encode("utf-8"), remote)
     print(f"static pages: {len(pages)} files uploaded")
     remove_static_experts(ftp)
+    remove_static_companies(ftp)
     # /people/ was a static list (index.html); an index.html would win over the index.php above
     try:
         ftp.delete(f"{REMOTE_ROOT}/people/index.html")
