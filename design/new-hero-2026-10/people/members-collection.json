@@ -253,8 +253,8 @@
       "fields": {
         "role": "AI Software Specialist, CodeArmy",
         "quote": "",
-        "photo": "",
-        "photo_pos": "center",
+        "photo": "boy-300x300.webp",
+        "photo_pos": "center 30%",
         "initial": "B",
         "topics": [
           "AI agents",
