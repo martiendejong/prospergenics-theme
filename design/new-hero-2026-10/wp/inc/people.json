@@ -215,8 +215,8 @@
     "boy": {
       "name": "Boy Bakker",
       "role": "AI Software Specialist, CodeArmy",
-      "img": "",
-      "pos": "center",
+      "img": "boy-300x300.webp",
+      "pos": "center 30%",
       "initial": "B",
       "quote": "",
       "expertises": [
