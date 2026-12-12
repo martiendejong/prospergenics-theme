@@ -38,9 +38,34 @@ function pgc_clean_ids( $values ) {
 	return $out;
 }
 
+/** The kinds of organisation on /companies/ (slug => [heading, one organisation]). Staff choose it; partner is the default. */
+function pgc_kinds() {
+	return array(
+		'partner' => array( 'Partners', 'Partner' ),
+		'member'  => array( 'Member companies', 'Member company' ),
+		'other'   => array( 'Other organisations', 'Organisation' ),
+	);
+}
+
+/** The logo of a company: assets/logo-<slug>.svg|png|webp in the theme, else its featured image, else ''. */
+function pgc_logo_url( $post ) {
+	$post = get_post( $post );
+	if ( ! $post ) {
+		return '';
+	}
+	foreach ( array( 'svg', 'png', 'webp' ) as $ext ) {
+		$rel = '/assets/logo-' . sanitize_file_name( $post->post_name ) . '.' . $ext;
+		if ( file_exists( get_template_directory() . $rel ) ) {
+			return get_template_directory_uri() . $rel;
+		}
+	}
+	$thumb = get_the_post_thumbnail_url( $post, 'medium' );
+	return $thumb ? $thumb : '';
+}
+
 /** The empty organisation details. */
 function pgc_default_fields() {
-	return array( 'tagline' => '', 'location' => '', 'website' => '', 'expertises' => array(), 'offerings' => array(), 'people' => array() );
+	return array( 'kind' => 'partner', 'tagline' => '', 'location' => '', 'website' => '', 'expertises' => array(), 'offerings' => array(), 'people' => array() );
 }
 
 /** "Title | description" lines to offerings. Pure. */
@@ -98,6 +123,8 @@ function pgc_sanitize_fields( array $raw, array $previous, $may_set_people ) {
 	$f['expertises'] = pgc_parse_lines( isset( $raw['expertises'] ) ? $raw['expertises'] : '' );
 	$f['offerings']  = pgc_parse_offerings( isset( $raw['offerings'] ) ? $raw['offerings'] : '' );
 	if ( $may_set_people ) {
+		$kind = isset( $raw['kind'] ) ? (string) $raw['kind'] : '';
+		$f['kind'] = isset( pgc_kinds()[ $kind ] ) ? $kind : ( isset( pgc_kinds()[ $f['kind'] ] ) ? $f['kind'] : 'partner' );
 		$f['people'] = array();
 		foreach ( preg_split( '/[\s,]+/', (string) ( isset( $raw['people'] ) ? $raw['people'] : '' ) ) as $slug ) {
 			$slug = strtolower( preg_replace( '/[^a-z0-9-]/i', '', $slug ) );
@@ -209,6 +236,11 @@ function pgc_box_fields( $post ) {
 	echo '<p><label>Expertise, one per line (max 10)<br><textarea name="pgc[expertises]" rows="4" class="widefat">' . esc_textarea( implode( "\n", $f['expertises'] ) ) . '</textarea></label></p>';
 	echo '<p><label>What they build, one per line as <code>Title | short description</code> (max 8)<br><textarea name="pgc[offerings]" rows="6" class="widefat">' . esc_textarea( pgc_offerings_to_text( $f['offerings'] ) ) . '</textarea></label></p>';
 	if ( pgc_is_staff() ) {
+		echo '<p><label>Kind of organisation (staff only; sorts it on /companies/)<br><select name="pgc[kind]">';
+		foreach ( pgc_kinds() as $k => $labels ) {
+			echo '<option value="' . esc_attr( $k ) . '"' . selected( $f['kind'], $k, false ) . '>' . esc_html( $labels[1] ) . '</option>';
+		}
+		echo '</select></label></p>';
 		echo '<p><label>People (slugs of /people/ profiles, comma separated; staff only)<br><input type="text" name="pgc[people]" value="' . esc_attr( implode( ', ', $f['people'] ) ) . '" class="widefat"></label></p>';
 	}
 	echo '<p class="description">The text above the boxes is the "About" story. A new profile is reviewed by ProsperGenics before it is public.</p>';

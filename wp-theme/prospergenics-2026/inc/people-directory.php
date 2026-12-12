@@ -74,13 +74,35 @@ add_action( 'template_redirect', function () {
 }, 9 );
 
 /**
+ * How relevant a card is to a visitor of /people/ (pure): the people who lead or founded ProsperGenics,
+ * then those with a photo (a profile that is finished), then the team, then experts. Ties go A to Z.
+ */
+function prospergenics_people_relevance( array $card ) {
+	$score = 0;
+	if ( preg_match( '/\b(founder|founding|co-founder|director|leadership)\b/i', isset( $card['role'] ) ? (string) $card['role'] : '' ) ) {
+		$score += 100;
+	}
+	if ( ! empty( $card['img'] ) ) {
+		$score += 20;
+	}
+	$kinds = isset( $card['kinds'] ) ? (array) $card['kinds'] : array();
+	if ( in_array( 'team', $kinds, true ) ) {
+		$score += 10;
+	}
+	if ( in_array( 'expert', $kinds, true ) ) {
+		$score += 5;
+	}
+	return $score;
+}
+
+/**
  * Merge the sources into the list (pure).
  *
  * @param array[] $curated The team profiles, in the order they are shown: each with slug, name, role,
  *                         quote, img, pos, expertises, url and optional kinds / user_id.
  * @param array[] $others  Everybody else, in priority order (experts, researchers, members): each with
  *                         user_id, name, role, url, kinds and the same card keys.
- * @return array[] the curated first, then the others A to Z; one entry per person
+ * @return array[] everybody once, the most relevant first (prospergenics_people_relevance()), ties A to Z
  */
 function prospergenics_people_merge( array $curated, array $others ) {
 	$out      = array();
@@ -105,10 +127,12 @@ function prospergenics_people_merge( array $curated, array $others ) {
 		$seen_url[ $o['url'] ] = true;
 		$rest[]                = $o;
 	}
-	usort( $rest, function ( $a, $b ) {
-		return strcasecmp( (string) $a['name'], (string) $b['name'] );
+	$all = array_merge( $out, $rest );
+	usort( $all, function ( $a, $b ) {
+		$d = prospergenics_people_relevance( $b ) - prospergenics_people_relevance( $a );
+		return 0 !== $d ? $d : strcasecmp( (string) $a['name'], (string) $b['name'] );
 	} );
-	return array_merge( $out, $rest );
+	return $all;
 }
 
 /** The team profiles of people.json as cards (all of them: a profile is a profile, the old "members" flag no longer hides one). */
