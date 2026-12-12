@@ -36,24 +36,18 @@ get_header();
 <div class="pgp-root pgc-root">
   <div class="post-hero">
     <div class="post-hero-inner">
-      <div class="ph-eyebrow"><span class="dot"></span>Partner company</div>
-      <?php
-      // Logo: assets/logo-<slug>.svg|png|webp in the theme, when the organisation has one.
-      foreach (array('svg', 'png', 'webp') as $pgc_ext) {
-          $pgc_logo_rel = '/assets/logo-' . sanitize_file_name($pgc_post->post_name) . '.' . $pgc_ext;
-          if (file_exists(get_template_directory() . $pgc_logo_rel)) {
-              echo '<img class="pgc-logo" src="' . esc_url(get_template_directory_uri() . $pgc_logo_rel) . '" alt="' . esc_attr(get_the_title($pgc_post) . ' logo') . '" width="64" height="64">';
-              break;
-          }
-      }
-      ?>
+      <?php $pgc_kinds = pgc_kinds(); $pgc_kind = isset($pgc_kinds[$pgc_f['kind']]) ? $pgc_f['kind'] : 'partner'; ?>
+      <div class="ph-eyebrow"><span class="dot"></span><?php echo esc_html($pgc_kinds[$pgc_kind][1]); ?></div>
+      <?php $pgc_logo = pgc_logo_url($pgc_post); if ('' !== $pgc_logo) : ?>
+        <img class="pgc-logo" src="<?php echo esc_url($pgc_logo); ?>" alt="<?php echo esc_attr(get_the_title($pgc_post) . ' logo'); ?>" width="72" height="72">
+      <?php endif; ?>
       <h1><?php echo esc_html(get_the_title($pgc_post)); ?></h1>
       <?php if ('' !== $pgc_f['tagline']) : ?><p class="ph-excerpt"><?php echo esc_html($pgc_f['tagline']); ?></p><?php endif; ?>
     </div>
   </div>
 
   <div class="pgj-wrap">
-    <p class="post-back"><a href="<?php echo esc_url(home_url('/experts/')); ?>">Back to the experts</a></p>
+    <p class="post-back"><a href="<?php echo esc_url(home_url('/companies/')); ?>">All companies</a></p>
 
     <?php if ('' !== trim($pgc_post->post_content)) : ?>
       <section class="pgp-section" aria-labelledby="pgc-about-h">
@@ -109,7 +103,7 @@ get_header();
   </div>
 </div>
 <style>
-  .pgc-logo { display: block; width: 64px; height: 64px; border-radius: 14px; margin: 0 0 16px; background: #fff; }
+  .pgc-logo { display: block; width: 72px; height: 72px; object-fit: contain; border-radius: 16px; margin: 0 0 18px; background: #fff; padding: 8px; box-shadow: 0 1px 6px rgba(0,0,0,.12); }
   .pgc-cards { list-style: none; display: grid; gap: 14px; padding: 0; margin: 0; }
   .pgc-card { background: #fff; border: 1px solid var(--line, #dfe8e2); border-radius: 18px; padding: 18px 22px; max-width: 720px; }
   .pgc-card h3 { font-weight: 700; font-size: 17px; margin: 0; }
