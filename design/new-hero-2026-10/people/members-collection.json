@@ -215,8 +215,8 @@
       "fields": {
         "role": "Active community member",
         "quote": "I'm learning digital skills step by step and putting them to work in daily life.",
-        "photo": "",
-        "photo_pos": "center",
+        "photo": "mayiani-300x300.webp",
+        "photo_pos": "center 40%",
         "initial": "M",
         "topics": [
           "Digital basics"

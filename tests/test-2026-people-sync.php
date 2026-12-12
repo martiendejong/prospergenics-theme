@@ -120,12 +120,13 @@ $changed = preg_replace( '#(<p class="fc-quote">")[^"]+#', '$1Something else ent
 ok( '' !== slider_diff( $changed, $slider ), 'a changed quote is caught' );
 $dropped = preg_replace( '#\s*<a class="flow-card" href="people/frank/">.*?</a>#s', '', $index, 1 );
 ok( '' !== slider_diff( $dropped, $slider ), 'a missing card is caught' );
-$letter = preg_replace( '#<span class="fc-portrait fc-nophoto"><span class="pg-pattern[^"]*" aria-hidden="true"></span></span>#', '<span class="fc-portrait fc-initial">M</span>', $index, 1 );
+// a card with a photo swapped for a single-letter tile (every slider person has a photo now, so a photo card is the one to swap)
+$letter = preg_replace( '#<span class="fc-portrait"><img[^>]*/></span>#', '<span class="fc-portrait fc-initial">M</span>', $index, 1 );
 ok( $letter !== $index && '' !== slider_diff( $letter, $slider ), 'a letter tile instead of the pattern is caught (#6538)' );
 
 echo "No single-letter tiles for people without a photo (#6538)\n";
 $no_photo = array_values( array_filter( $profiles, function ( $m ) { return empty( $m['img'] ); } ) );
-ok( count( $no_photo ) >= 3, count( $no_photo ) . ' people without a photo (' . implode( ', ', array_column( $no_photo, 'slug' ) ) . ')' );
+ok( count( $no_photo ) >= 1, count( $no_photo ) . ' people without a photo (' . implode( ', ', array_column( $no_photo, 'slug' ) ) . ')' );
 $static = array( 'index.html' => $index, 'front-page.php' => $front );
 foreach ( array( 'community' ) as $list ) {
 	$static[ "$list/index.html" ] = file_get_contents( $design . "/$list/index.html" );

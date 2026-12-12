@@ -332,7 +332,7 @@ PROFILES = [
     {
         "slug": "mayiani", "name": "Mayiani Nanana Mpoe", "role": "Active community member",
         "tags": ["member"], "slider": True,
-        "img": None, "initial": "M",
+        "img": "mayiani-300x300.webp", "pos": "center 40%",
         "quote": "I'm learning digital skills step by step and putting them to work in daily life.",
         "story": "Mayiani is learning digital skills step by step and puts each one to work in daily life. No leap, just steady ground gained: the quiet version of value creation the community is built on.",
         "contributions": [

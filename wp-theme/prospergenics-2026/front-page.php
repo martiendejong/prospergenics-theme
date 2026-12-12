@@ -1303,7 +1303,7 @@
           </a>
           <a class="flow-card" href="<?php echo esc_url( home_url( '/' ) ); ?>people/mayiani/">
             <span class="fc-ring" aria-hidden="true"></span>
-            <span class="fc-portrait fc-nophoto"><span class="pg-pattern pg-pattern--1" aria-hidden="true"></span></span>
+            <span class="fc-portrait"><img loading="lazy" decoding="async" width="300" height="300" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/mayiani-300x300.webp" alt="Mayiani Nanana Mpoe" style="object-position: center 40%" /></span>
             <div class="fc-name">Mayiani Nanana Mpoe</div>
             <div class="fc-role">Active community member</div>
             <p class="fc-quote">"I'm learning digital skills step by step and putting them to work in daily life."</p>
@@ -1389,7 +1389,7 @@
           </a>
           <a class="flow-card" href="<?php echo esc_url( home_url( '/' ) ); ?>people/mayiani/" tabindex="-1">
             <span class="fc-ring"></span>
-            <span class="fc-portrait fc-nophoto"><span class="pg-pattern pg-pattern--1" aria-hidden="true"></span></span>
+            <span class="fc-portrait"><img loading="lazy" decoding="async" width="300" height="300" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/mayiani-300x300.webp" alt="" style="object-position: center 40%" /></span>
             <div class="fc-name">Mayiani Nanana Mpoe</div>
             <div class="fc-role">Active community member</div>
             <p class="fc-quote">"I'm learning digital skills step by step and putting them to work in daily life."</p>
