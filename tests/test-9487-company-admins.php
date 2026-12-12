@@ -91,6 +91,15 @@ foreach ( $seed['companies'] as $c ) {
 	}
 }
 ok( ! $bad, 'every seed organisation has all fields and only existing people' . ( $bad ? ': ' . implode( ', ', $bad ) : '' ) );
+// kinds: /companies/ is divided into Partners and other kinds; only staff choose it
+$k_all = array( 'partner', 'member', 'other' );
+ok( array_keys( pgc_kinds() ) === $k_all && 'partner' === pgc_default_fields()['kind'], 'the kinds are partner, member, other; partner is the default (CodeArmy keeps it without a database change)' );
+ok( 'member' === pgc_sanitize_fields( array( 'kind' => 'member' ), array(), true )['kind'], 'staff can set the kind' );
+ok( 'partner' === pgc_sanitize_fields( array( 'kind' => 'member' ), array(), false )['kind'], 'an administrator of the organisation cannot change its kind' );
+ok( 'partner' === pgc_sanitize_fields( array( 'kind' => 'nonsense' ), array(), true )['kind'], 'an unknown kind falls back to partner' );
+ok( file_exists( $design . '/wp/pg-companies.php' ) && file_exists( $design . '/wp/inc/companies-directory.php' ) && file_exists( $theme . '/pg-companies.php' ), 'the /companies/ list exists and is built into the theme' );
+$dir_src = file_get_contents( $design . '/wp/inc/companies-directory.php' );
+ok( false !== strpos( $dir_src, "'^companies/?\$'" ) || false !== strpos( $dir_src, '^companies/?$' ), 'the rewrite rule is ^companies/?$' );
 ok( 'codearmy' === $seed['companies'][0]['slug'] && in_array( 'boy', $seed['companies'][0]['people'], true ), 'CodeArmy is seeded, with Boy Bakker as its person' );
 
 echo $failures ? "\n$failures FAILED\n" : "\nAll assertions passed.\n";
