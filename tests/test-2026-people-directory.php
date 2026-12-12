@@ -2,7 +2,7 @@
 /**
  * Standalone test for /people/, the list of everyone with a profile (inc/people-directory.php):
  *
- *   - the team profiles come first, in their order, then everybody else A to Z;
+ *   - the list is ordered by relevance (founders, then finished profiles with a photo, then team, then experts), ties A to Z;
  *   - one person is one card: an expert linked to a team profile (user id) or sharing its URL is listed once,
  *     as the team profile; a user who is both expert and member is listed once, as the expert;
  *   - the module wires the route /people/ and the template, and the lists that are subsets of /people/
@@ -46,9 +46,15 @@ $others = array(
 );
 $merged = prospergenics_people_merge( $team, $others );
 $names  = array_column( $merged, 'name' );
-ok( array( 'Martien', 'Frank', 'abel', 'Mia', 'Zed' ) === $names, 'the team first in its order, then the rest A to Z, nobody twice (' . implode( ', ', $names ) . ')' );
-ok( 'https://x/experts/zed/' === $merged[4]['url'], 'a user who is expert and member is listed once, as the expert (the source of higher priority)' );
+ok( array( 'Martien', 'Frank', 'Zed', 'abel', 'Mia' ) === $names, 'team and experts before the rest, the rest A to Z, nobody twice (' . implode( ', ', $names ) . ')' );
+ok( 'https://x/experts/zed/' === $merged[2]['url'], 'a user who is expert and member is listed once, as the expert (the source of higher priority)' );
 ok( array() === prospergenics_people_merge( array(), array() ), 'nothing in, nothing out' );
+$rel = prospergenics_people_merge( array(
+	array( 'slug' => 'a', 'name' => 'Ann', 'url' => 'https://x/people/a/', 'kinds' => array( 'team' ), 'role' => 'Community member', 'img' => '' ),
+	array( 'slug' => 'b', 'name' => 'Bob', 'url' => 'https://x/people/b/', 'kinds' => array( 'team' ), 'role' => 'Community member', 'img' => 'b.webp' ),
+	array( 'slug' => 'c', 'name' => 'Cy', 'url' => 'https://x/people/c/', 'kinds' => array( 'team' ), 'role' => 'Software Developer, Founder', 'img' => '' ),
+), array() );
+ok( array( 'Cy', 'Bob', 'Ann' ) === array_column( $rel, 'name' ), 'a founder first, then a profile with a photo, then the rest (' . implode( ', ', array_column( $rel, 'name' ) ) . ')' );
 
 echo "Wiring\n";
 ok( in_array( 'init', $GLOBALS['__hooks'], true ) && in_array( 'template_redirect', $GLOBALS['__hooks'], true ) && in_array( 'query_vars', $GLOBALS['__hooks'], true ) && in_array( 'posts_pre_query', $GLOBALS['__hooks'], true ), 'the module registers the route, the query var, the blog-query skip and the template' );

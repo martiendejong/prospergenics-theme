@@ -351,7 +351,7 @@ PROFILES = [
     {
         "slug": "lou", "name": "Lou Marten", "role": "Marketing, Supporting member",
         "tags": ["expert", "member"], "slider": True,
-        "img": None, "initial": "L",
+        "img": "lou-300x300.webp", "pos": "center 30%",
         "quote": "I work on our brand and marketing, finding the right words for what we build.",
         "story": "Lou works on the ProsperGenics brand: the strategy, the story, and the words that make what the community builds understandable to the outside world. Builders make the value; Lou makes it visible.",
         "contributions": [
@@ -472,7 +472,7 @@ PROFILES = [
     {
         "slug": "natumi", "name": "Natumi", "role": "Livestock keeper, Community member",
         "tags": ["member"], "slider": True,
-        "img": None, "initial": "N",
+        "img": "natumi-300x300.webp", "pos": "center 30%",
         "quote": "People invested in me. I grew my herd and the results now pay the school fees.",
         "story": "Community members invested in Natumi. She used it to grow her herd, runs it as a working business, and the results now pay the school fees. No app, no code: her story is value creation in its most direct form, and proof of what the community exists to do.",
         "contributions": [

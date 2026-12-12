@@ -198,8 +198,8 @@
     "lou": {
       "name": "Lou Marten",
       "role": "Marketing, Supporting member",
-      "img": "",
-      "pos": "center",
+      "img": "lou-300x300.webp",
+      "pos": "center 30%",
       "initial": "L",
       "quote": "I work on our brand and marketing, finding the right words for what we build.",
       "expertises": [
@@ -290,8 +290,8 @@
     "natumi": {
       "name": "Natumi",
       "role": "Livestock keeper, Community member",
-      "img": "",
-      "pos": "center",
+      "img": "natumi-300x300.webp",
+      "pos": "center 30%",
       "initial": "N",
       "quote": "People invested in me. I grew my herd and the results now pay the school fees.",
       "expertises": [
