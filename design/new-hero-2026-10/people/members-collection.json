@@ -233,8 +233,8 @@
       "fields": {
         "role": "Marketing, Supporting member",
         "quote": "I work on our brand and marketing, finding the right words for what we build.",
-        "photo": "",
-        "photo_pos": "center",
+        "photo": "lou-300x300.webp",
+        "photo_pos": "center 30%",
         "initial": "L",
         "topics": [
           "Brand strategy",
@@ -354,8 +354,8 @@
       "fields": {
         "role": "Livestock keeper, Community member",
         "quote": "People invested in me. I grew my herd and the results now pay the school fees.",
-        "photo": "",
-        "photo_pos": "center",
+        "photo": "natumi-300x300.webp",
+        "photo_pos": "center 30%",
         "initial": "N",
         "topics": [
           "Livestock & trade"

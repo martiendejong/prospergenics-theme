@@ -1310,14 +1310,14 @@
           </a>
           <a class="flow-card" href="<?php echo esc_url( home_url( '/' ) ); ?>people/lou/">
             <span class="fc-ring" aria-hidden="true"></span>
-            <span class="fc-portrait fc-nophoto"><span class="pg-pattern pg-pattern--2" aria-hidden="true"></span></span>
+            <span class="fc-portrait"><img loading="lazy" decoding="async" width="300" height="300" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/lou-300x300.webp" alt="Lou Marten" style="object-position: center 30%" /></span>
             <div class="fc-name">Lou Marten</div>
             <div class="fc-role">Marketing, Supporting member</div>
             <p class="fc-quote">"I work on our brand and marketing, finding the right words for what we build."</p>
           </a>
           <a class="flow-card" href="<?php echo esc_url( home_url( '/' ) ); ?>people/natumi/">
             <span class="fc-ring" aria-hidden="true"></span>
-            <span class="fc-portrait fc-nophoto"><span class="pg-pattern pg-pattern--2" aria-hidden="true"></span></span>
+            <span class="fc-portrait"><img loading="lazy" decoding="async" width="300" height="300" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/natumi-300x300.webp" alt="Natumi" style="object-position: center 30%" /></span>
             <div class="fc-name">Natumi</div>
             <div class="fc-role">Livestock keeper, Community member</div>
             <p class="fc-quote">"People invested in me. I grew my herd and the results now pay the school fees."</p>
@@ -1396,14 +1396,14 @@
           </a>
           <a class="flow-card" href="<?php echo esc_url( home_url( '/' ) ); ?>people/lou/" tabindex="-1">
             <span class="fc-ring"></span>
-            <span class="fc-portrait fc-nophoto"><span class="pg-pattern pg-pattern--2" aria-hidden="true"></span></span>
+            <span class="fc-portrait"><img loading="lazy" decoding="async" width="300" height="300" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/lou-300x300.webp" alt="" style="object-position: center 30%" /></span>
             <div class="fc-name">Lou Marten</div>
             <div class="fc-role">Marketing, Supporting member</div>
             <p class="fc-quote">"I work on our brand and marketing, finding the right words for what we build."</p>
           </a>
           <a class="flow-card" href="<?php echo esc_url( home_url( '/' ) ); ?>people/natumi/" tabindex="-1">
             <span class="fc-ring"></span>
-            <span class="fc-portrait fc-nophoto"><span class="pg-pattern pg-pattern--2" aria-hidden="true"></span></span>
+            <span class="fc-portrait"><img loading="lazy" decoding="async" width="300" height="300" src="<?php echo esc_url( get_template_directory_uri() ); ?>/assets/natumi-300x300.webp" alt="" style="object-position: center 30%" /></span>
             <div class="fc-name">Natumi</div>
             <div class="fc-role">Livestock keeper, Community member</div>
             <p class="fc-quote">"People invested in me. I grew my herd and the results now pay the school fees."</p>
