@@ -244,6 +244,7 @@ PROFILES = [
     {
         # his legal name (19 Nov, was "Lesiamon Mpoe"); "Lessy" stays as aka so the chat knows the name
         "slug": "lessy", "name": "Finehas Lesiamon", "role": "Founding team, Trainer, Software Developer",
+        "website": "https://lesiamon.com",
         "aka": "Lessy", "pronouns": "he/him",  # confirmed by Lesiamon (8 Nov); also branch fix/lessy-profile-pronouns
         "tags": ["expert", "member"], "slider": True,
         "img": "lessy_profile-300x300.webp", "pos": "center 25%",
@@ -584,6 +585,8 @@ PROFILE_PAGE = """<!DOCTYPE html>
   .p-portrait img {{ width:100%; height:100%; object-fit:cover; }}
   h1 {{ font-weight:800; font-size:clamp(36px,5.4vw,64px); line-height:1; letter-spacing:-.03em; }}
   .p-role {{ margin-top:10px; font-family:'Sora',sans-serif; font-weight:600; font-size:clamp(15px,1.8vw,19px); color:var(--green-700); }}
+  .p-web {{ margin-top:8px; font-size:15px; }}
+  .p-web a {{ color:var(--green-700); text-decoration:underline; text-underline-offset:3px; }}
   .p-quote {{ margin-top:22px; max-width:46ch; font-family:'Sora',sans-serif; font-weight:500; font-size:clamp(17px,2vw,22px); line-height:1.45; color:var(--green-900); border-left:3px solid var(--green-500); padding-left:16px; }}
   @media (max-width:760px) {{
     .p-hero .wrap {{ grid-template-columns:1fr; }}
@@ -641,6 +644,7 @@ PROFILE_PAGE = """<!DOCTYPE html>
           <p class="eyebrow"><span class="dot"></span>{eyebrow}</p>
           <h1 style="margin-top:20px">{name}</h1>
           <p class="p-role">{role}</p>
+          {website_html}
           {quote_html}
         </div>
       </div>
@@ -798,6 +802,8 @@ def person_jsonld(m, url):
         "knowsAbout": [e["name"] for e in m["expertises"]],
         "memberOf": {"@type": "Organization", "name": "ProsperGenics", "url": SITE},
     }
+    if m.get("website"):
+        d["sameAs"] = [m["website"]]
     if m.get("img"):
         d["image"] = f"{SITE}/wp-content/themes/prospergenics-2026/assets/{m['img']}"
     return d
@@ -821,6 +827,7 @@ def build_profiles():
             head_meta=head_meta(url, f"{m['name']} · ProsperGenics", f"{m['name']}, {m['role']}. Story, value contributions and expertise at ProsperGenics.", image),
             style=STYLE, slug=m["slug"], contact_js=CONTACT_JS,
             name=m["name"], role=m["role"], quote=m["quote"], story=m["story"],
+            website_html=(f'<p class="p-web"><a href="{m["website"]}" target="_blank" rel="noopener">{m["website"].split("//",1)[-1].rstrip("/")} &#8599;</a></p>' if m.get("website") else ""),
             quote_html=(f'<blockquote class="p-quote">"{m["quote"]}"</blockquote>' if m["quote"] else ""),
             eyebrow=eyebrow, portrait=portrait, initial_class=initial_class,
             jsonld=json.dumps(person_jsonld(m, f"{SITE}/people/{m['slug']}/"), indent=2),
