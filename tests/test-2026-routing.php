@@ -139,6 +139,24 @@ foreach ( $person_cases as $from => $to ) {
 	$r = person_route( $from );
 	ok( $r && 'https://prospergenics.com' . $to === $r[0] && 301 === $r[1], "$from -> 301 $to" );
 }
+echo "Person URLs under /community/ and /experts/ (card #6519)\n";
+// On production /community/martien-de-jong/ went to a blog post from 2025, /community/lessy/ and /experts/sandra/ were a 404
+foreach ( array(
+	'/community/martien-de-jong/' => '/people/martien/',
+	'/community/lessy/'           => '/people/lessy/',
+	'/community/Diko'             => '/people/diko/',
+	'/community/sandra/'          => '/people/simitia/',
+	'/community/lessy/feed/'      => '/people/lessy/',
+	'/experts/martien-de-jong/'   => '/people/martien/',
+	'/experts/sandra/'            => '/people/simitia/',
+	'/experts/frank-kobaai/'      => '/people/frank/',
+) as $from => $to ) {
+	$r = person_route( $from );
+	ok( $r && 'https://prospergenics.com' . $to === $r[0] && 301 === $r[1], "$from -> 301 $to" );
+}
+foreach ( array( '/community/', '/community/nobody/', '/experts/', '/experts/lessy/', '/experts/martien/', '/experts/category/security/' ) as $not ) {
+	ok( null === person_route( $not ), "$not is not redirected (the stories page, an unknown name, an expert's own page)" );
+}
 ok( null === person_route( '/people/' ) && null === person_route( '/people' ), 'the People list itself is not redirected (it is a real page)' );
 
 echo "Person URLs WordPress sent to a photo (card #7756)\n";
@@ -224,14 +242,14 @@ $legacy_cases = array(
 	'/diko-2/'             => '/people/diko/',
 	'/martien-2/'          => '/people/martien/',
 	'/sandra-2/'           => '/people/simitia/',
-	'/blog/'               => '/articles/',  // #6537: empty WP page; articles are the platform's written content
 );
 foreach ( $legacy_cases as $from => $to ) {
 	$r = person_route( $from );
 	ok( $r && 'https://prospergenics.com' . $to === $r[0] && 301 === $r[1], "$from -> 301 $to (also while the page is published)" );
 	ok( null === person_route( $to ), "$to is not redirected again (one hop)" );
 }
-foreach ( array( '/', '/about/', '/courses/', '/articles/', '/people/', '/join/', '/register/', '/contact/', '/cookie-policy/', '/privacy-policy/', '/privacy-policy-2/', '/claude-code-cursor-coaching/', '/entrepreneurship-support/' ) as $live ) {
+// /blog/ lists every post (page-blog.php); sending it to /articles/, which is empty, hid them all (17 Dec 2026)
+foreach ( array( '/', '/about/', '/courses/', '/articles/', '/blog/', '/blog/page/2/', '/people/', '/join/', '/register/', '/contact/', '/cookie-policy/', '/privacy-policy/', '/privacy-policy-2/', '/claude-code-cursor-coaching/', '/entrepreneurship-support/' ) as $live ) {
 	ok( null === person_route( $live ), "live page $live is not redirected" );
 }
 ok( false !== strpos( $module, 'prospergenics_2026_legacy_page_rules() );' ), 'the init redirect reads legacy-pages.txt too' );

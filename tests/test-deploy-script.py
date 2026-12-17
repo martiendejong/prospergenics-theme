@@ -95,7 +95,25 @@ class RecFTP:
 
 os.environ.update({"GITHUB_SHA": "a" * 40, "GITHUB_REF_NAME": "design/new-hero-2026-10", "GITHUB_RUN_ID": "42", "GITHUB_REPOSITORY": "o/r"})
 info = deploy.version_info(deploy.datetime.datetime(2026, 11, 5, 18, 0, tzinfo=deploy.datetime.timezone.utc))
-ok(info["commit"] == info["version"] == "a" * 40 and info["branch"] == "design/new-hero-2026-10", "version.json names the deployed commit and branch")
+ok(info["commit"] == info["version"] == "a" * 40 and info["branch"] == "design/new-hero-2026-10", "version.json names the deployed commit and branch (an unknown commit has no number: its hash)")
+# "version" is the number the board keeps on a card ("needs >= 186"): the commits up to this one
+def git(*args):
+    return deploy.subprocess.run(["git", "-C", deploy.REPO, *args], capture_output=True, text=True).stdout.strip()
+shallow, head = git("rev-parse", "--is-shallow-repository") != "false", git("rev-parse", "HEAD")
+ok(deploy.build_number(head) == ("" if shallow else git("rev-list", "--count", "HEAD")), "the build number is the commit count, or nothing in a shallow clone")
+os.environ["GITHUB_SHA"] = head
+ok(deploy.version_info()["version"] == (head if shallow else git("rev-list", "--count", "HEAD")) and deploy.version_info()["commit"] == head, "version.json: the number as version, the hash as commit")
+os.environ["GITHUB_SHA"] = "a" * 40
+deploy_test_yml = open(os.path.join(deploy.REPO, ".github/workflows/deploy-test.yml"), encoding="utf-8").read()
+ok(deploy_test_yml.count("fetch-depth: 0") == deploy_test_yml.count("actions/checkout@"), "deploy-test.yml checks out the full history, so there is a number")
+
+# Static pages are built for the test site; production serves them under its own address, indexable
+built = open(os.path.join(deploy.PEOPLE, "lessy", "index.html"), encoding="utf-8").read()
+live  = deploy.for_site(built, deploy.PRODUCTION_ROOT)
+ok(deploy.STATIC_NOINDEX in built and 'rel="canonical" href="https://test.prospergenics.com/people/lessy/"' in built, "a profile is built for the test site")
+ok("noindex" not in live and "test.prospergenics.com" not in live, "on production: no noindex, no test address")
+ok('rel="canonical" href="https://prospergenics.com/people/lessy/"' in live and 'property="og:url" content="https://prospergenics.com/people/lessy/"' in live, "on production: its own canonical and og:url")
+ok(deploy.for_site(built, deploy.TEST_ROOT) == built, "on test the page stays as built")
 ok(info["deployed_at"] == "2026-11-05T18:00:00Z" and info["run"] == "https://github.com/o/r/actions/runs/42", "with the deploy time and the workflow run")
 ok(deploy.VERSION_FILE == deploy.REMOTE_ROOT + "/version.json", "served at /version.json (inside public_html)")
 rec = RecFTP()

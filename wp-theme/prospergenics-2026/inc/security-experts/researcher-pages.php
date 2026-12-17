@@ -116,6 +116,13 @@ add_action( 'template_redirect', function () {
 	add_filter( 'pre_get_document_title', function () {
 		return 'Security researchers · ProsperGenics';
 	} );
+	add_filter( 'prospergenics_2026_route_meta', function () {
+		return array(
+			'title'       => 'Security researchers · ProsperGenics',
+			'description' => 'The security researchers who examined our products and reported issues to us privately. We thank them here, with credit.',
+			'path'        => '/security-researchers/',
+		);
+	} );
 	add_action( 'wp_head', function () {
 		$f = get_template_directory() . '/assets/experts-directory.css';
 		echo '<link rel="stylesheet" href="' . esc_url( get_template_directory_uri() . '/assets/experts-directory.css?ver=' . ( file_exists( $f ) ? filemtime( $f ) : '1' ) ) . '" />' . "\n";

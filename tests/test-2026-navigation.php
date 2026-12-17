@@ -306,6 +306,14 @@ ok( false === strpos( $outs['member-detail'], '<span class="fl">See also</span>'
 $tool_page = str_replace( '/services/coachos/', '/tools/coachos/', $buffer_service = substr( $sp = file_get_contents( __DIR__ . '/fixtures/jengo-listings/service-detail.html' ), 0, strpos( $sp, '<script type="speculationrules">' ) ) );
 $tool_out  = prospergenics_2026_listings_takeover( $tool_page, '/tools/coachos/', $chrome );
 ok( false !== strpos( $tool_out, '<span class="fl">See also</span><a href="' . TEST_HOME . '/services/coachos/">CoachOS as a service for your organisation</a>' ), '/tools/coachos/ links /services/coachos/' );
+// A partner's page: "Become a partner" led to that partner's own website (card #6527)
+$partner_page = preg_replace( '#<a class="facts-cta"[^>]*>Discuss your project →</a>#', '<a class="facts-cta" href="https://partner.example" target="_blank" rel="noopener">Become a partner →</a>', $buffer_service );
+ok( $partner_page !== $buffer_service, 'the partner fixture has the plugin\'s button' );
+$partner_out = prospergenics_2026_listings_takeover( $partner_page, '/partners/martien-de-jong/', $chrome );
+ok( false !== strpos( $partner_out, '<a class="facts-cta" href="' . TEST_HOME . '/contact/?subject=Partnership">Become a partner →</a>' ) && false === strpos( $partner_out, 'https://partner.example' ), '"Become a partner" opens our contact form about partnership, in the same tab' );
+ok( false !== strpos( $partner_out, '<span class="fl">See also</span><a href="' . TEST_HOME . '/people/martien/">' ), '/partners/martien-de-jong/ links to the person\'s profile' );
+$tool_site = str_replace( 'Become a partner →', 'Visit the website →', $partner_page );
+ok( false !== strpos( prospergenics_2026_listings_takeover( $tool_site, '/tools/x/', $chrome ), 'href="https://partner.example" target="_blank" rel="noopener">Visit the website' ), 'other buttons to another website stay' );
 $two_boxes = str_replace( '</aside>', '</aside><aside class="dir-facts"></aside>', $buffer_service );
 ok( false === strpos( prospergenics_2026_listings_takeover( $two_boxes, '/services/coachos/', $chrome ), 'See also' ), 'an unexpected page shape gets no "See also"' );
 ok( false !== strpos( $cta['service-detail'], 'href="' . TEST_HOME . '/contact/?subject=Services%20for%20my%20organisation"' ) && false !== strpos( $cta['service-detail'], 'Discuss your project' ), '"Discuss your project →" asks about services' );
@@ -388,7 +396,7 @@ echo "empty listings never link to themselves (NAV-9, UX-7)\n";
 $arch = file_get_contents( $theme . '/archive-pg_article.php' );
 $empty = block( $arch, '#<\?php elseif \( \$pga_none \) : \?>.*?<\?php else : \?>#s' );
 ok( '' !== $empty && false === strpos( $empty, "get_post_type_archive_link( 'pg_article' )" ), 'an empty /articles/ has no link back to /articles/' );
-ok( false !== strpos( $empty, "home_url( '/#value-test' )" ) && false !== strpos( $empty, 'prospergenics_2026_contact_url(' ), 'it offers the value test and the contact form' );
+ok( false !== strpos( $empty, "home_url( '/blog/' )" ) && false !== strpos( $empty, 'prospergenics_2026_contact_url(' ), 'it offers the blog, which has posts, and the contact form' );
 ok( 2 === substr_count( $empty, 'class="pga-btn' ), 'both as styled buttons' );
 ok( false !== strpos( $arch, 'if ( ! $pga_none ) {' ), 'no filters or sort pills on an empty /articles/' );
 ok( false !== strpos( file_get_contents( $theme . '/assets/platform/articles.css' ), '.pga-empty a:not(.pga-btn){color:var(--green-700);}' ), 'links in empty notes use the theme colour' );
@@ -494,7 +502,8 @@ ok( false !== strpos( $lcss, '.learn-wrap .pg-session-pager a.pg-next small { co
 
 echo "skip link target on every jengo-listings page type (card #7227)\n";
 // Only the plugin's detail pages have a <main>; its list, course and lesson pages have none, so
-// the header's "Skip to content" (#main) pointed at nothing there.
+// the header's "Skip to content" (#main) pointed at nothing there, and a screen reader found no main
+// part (card #6536): the theme puts one around the page.
 $skip_header = prospergenics_2026_site_header();
 $skip_chrome = array( 'header' => $skip_header ) + $chrome;
 $skip_nav    = '<html><head></head><body><nav class="pg-nav"><a href="/">x</a></nav>';
@@ -502,10 +511,10 @@ $skip_pages  = array(
 	'member-detail (detail page)' => array( substr( $md = file_get_contents( __DIR__ . '/fixtures/jengo-listings/member-detail.html' ), 0, strpos( $md, '<script type="speculationrules">' ) ), '/members/lessy/', '<main id="main" class="dir-main">' ),
 	'service-detail (detail page)' => array( $buffer_service, '/services/coachos/', '<main id="main" class="dir-main">' ),
 	'tool detail (detail page)'    => array( $tool_page, '/tools/coachos/', '<main id="main" class="dir-main">' ),
-	'members (list page)'          => array( $dir_page, '/members/', '<header id="main" tabindex="-1" class="pg-header">' ),
-	'tools (list page)'            => array( str_replace( '/members/', '/tools/', $dir_page ), '/tools/', '<header id="main" tabindex="-1" class="pg-header">' ),
-	'course-detail (course page)'  => array( $skip_nav . file_get_contents( __DIR__ . '/fixtures/jengo-listings/course-detail.html' ), '/courses/html/', '<div id="main" tabindex="-1" class="course-hero pg-hero--crumbs">' ),
-	'course-learn (lesson page)'   => array( $learn_page, '/courses/ai-software-lifecycle/learn/', '<div id="main" tabindex="-1" class="learn-hero">' ),
+	'members (list page)'          => array( $dir_page, '/members/', '<main id="main" tabindex="-1">' . "\n" . '<header class="pg-header">' ),
+	'tools (list page)'            => array( str_replace( '/members/', '/tools/', $dir_page ), '/tools/', '<main id="main" tabindex="-1">' . "\n" . '<header class="pg-header">' ),
+	'course-detail (course page)'  => array( $skip_nav . file_get_contents( __DIR__ . '/fixtures/jengo-listings/course-detail.html' ), '/courses/html/', '<main id="main" tabindex="-1">' . "\n" . '<div class="course-hero pg-hero--crumbs">' ),
+	'course-learn (lesson page)'   => array( $learn_page, '/courses/ai-software-lifecycle/learn/', '<main id="main" tabindex="-1">' . "\n" . '<div class="learn-hero">' ),
 );
 foreach ( $skip_pages as $label => $p ) {
 	$_SERVER['REQUEST_URI'] = $p[1];
@@ -514,12 +523,14 @@ foreach ( $skip_pages as $label => $p ) {
 	ok( false !== strpos( $sout, '<a class="skip-link" href="#main">Skip to content</a>' ), "$label: the site header's skip link is there" );
 	ok( 1 === preg_match_all( '#\sid="main"#', $sout ) && 1 === substr_count( $sout, $p[2] ), "$label: exactly one #main, on " . strtok( $p[2], ' ' ) . '>' );
 	ok( strpos( $sout, '</header>', strpos( $sout, '<header class="site-header">' ) ) < strpos( $sout, ' id="main"' ), "$label: #main comes after the site header, where the content starts" );
+	ok( 1 === preg_match_all( '#<main[\s>]#', $sout ) && 1 === substr_count( $sout, '</main>' ) && strpos( $sout, '</main>' ) < strpos( $sout, '<footer class="site-footer">' ), "$label: one <main>, closed before the site footer" );
 }
 ok( false === strpos( file_get_contents( __DIR__ . '/fixtures/jengo-listings/course-detail.html' ), '<main' ), 'the saved course page has no <main> of its own (why it needs this)' );
 $skip_html = '<x>' . $skip_header . "\n<!-- HERO -->\n<style>.a{}</style>\n<div class=\"course-hero\">y</div>";
-ok( false !== strpos( prospergenics_2026_listings_skip_target( $skip_html, $skip_header ), "<style>.a{}</style>\n<div id=\"main\" tabindex=\"-1\" class=\"course-hero\">" ), 'comments and style blocks after the header are stepped over' );
-ok( false !== strpos( prospergenics_2026_listings_skip_target( $skip_header . '<div id="hero">y</div>', $skip_header ), '<div id="main" tabindex="-1"></div><div id="hero">' ), 'an element that has an id of its own keeps it; an empty target goes before it' );
-ok( 'x' === prospergenics_2026_listings_skip_target( 'x', $skip_header ) && $skip_header . '<p id="main">' === prospergenics_2026_listings_skip_target( $skip_header . '<p id="main">', $skip_header ), 'no header found, or a #main already there: the page is left as it was' );
+ok( false !== strpos( prospergenics_2026_listings_add_main( $skip_html, $skip_header ), "<style>.a{}</style>\n<main id=\"main\" tabindex=\"-1\">\n<div class=\"course-hero\">y</div>\n</main>" ), 'comments and style blocks after the header are stepped over; the <main> is closed at the end' );
+ok( $skip_header . '<main id="main" tabindex="-1">' . "\n" . '<div id="hero">y</div>' . "\n</main></body></html>" === prospergenics_2026_listings_add_main( $skip_header . '<div id="hero">y</div></body></html>', $skip_header ), 'it closes before </body> when the page still has one' );
+ok( $skip_header . '<main class="dir-main">' === prospergenics_2026_listings_add_main( $skip_header . '<main class="dir-main">', $skip_header ), 'never a second <main>' );
+ok( 'x' === prospergenics_2026_listings_add_main( 'x', $skip_header ) && $skip_header . '<p id="main">' === prospergenics_2026_listings_add_main( $skip_header . '<p id="main">', $skip_header ), 'no header found, or a #main already there: the page is left as it was' );
 ok( false !== strpos( $css, '#main[tabindex="-1"]:focus { outline: none; }' ), 'the focused skip target (a whole banner or breadcrumb) gets no focus ring of its own' );
 // #7761: the skip scrolled #main under the sticky header, hiding the breadcrumb that takes the next Tab.
 $hh_wide   = preg_match( '#  :root \{ --header-h: (\d+)px; \}#', $css, $hw ) ? (int) $hw[1] : 0;
