@@ -30,6 +30,9 @@ get_template_part( 'header' );
       <p class="eyebrow"><span class="dot"></span>Experts</p>
       <h1><?php echo esc_html( $cat['label'] ); ?></h1>
       <p class="lede"><?php echo esc_html( $cat['description'] ); ?></p>
+      <?php if ( 'security' === $cat_slug ) : ?>
+      <p class="l-all">Looking for who helped keep us safe? <a href="<?php echo esc_url( home_url( '/security-researchers/' ) ); ?>">Meet our security researchers &rarr;</a></p>
+      <?php endif; ?>
     </div>
   </section>
 
