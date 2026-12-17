@@ -53,7 +53,7 @@ get_template_part( 'header' );
       <p class="eyebrow"><span class="dot"></span>People of ProsperGenics</p>
       <h1>The people who <span class="accent">create value.</span></h1>
       <p class="lede">Everyone with a profile on ProsperGenics: the founders and team, experts, security researchers and members. Open a profile to read their story and what they contribute.</p>
-      <p class="l-all">Looking for a specialist? <a href="<?php echo esc_url( home_url( '/experts/' ) ); ?>">Browse our experts &rarr;</a></p>
+      <p class="l-all">Looking for a specialist? <a href="<?php echo esc_url( home_url( '/experts/' ) ); ?>">Browse our experts &rarr;</a><br />Looking for who helped keep us safe? <a href="<?php echo esc_url( home_url( '/security-researchers/' ) ); ?>">Meet our security researchers &rarr;</a></p>
       <form class="l-search" role="search" onsubmit="return false">
         <label class="sr-only" for="pf-keyword">Search people</label>
         <input id="pf-keyword" type="search" name="keyword" placeholder="Search by name, role or expertise" autocomplete="off" />

@@ -68,6 +68,9 @@ $tpl = file_get_contents( $design . '/wp/pg-people.php' );
 ok( false !== strpos( $tpl, 'prospergenics_people_all()' ) && false !== strpos( $tpl, 'ItemList' ) && false !== strpos( $tpl, 'id="pf-keyword"' ), 'the template lists everybody, with ItemList JSON-LD and a search box' );
 
 echo "Card\n";
+foreach ( array( 'pg-people.php', 'pg-experts.php', 'pg-expert-category.php' ) as $tpl ) {
+	ok( false !== strpos( file_get_contents( __DIR__ . '/../wp-theme/prospergenics-2026/' . $tpl ), "home_url( '/security-researchers/' )" ), $tpl . ' links to the security researchers overview' );
+}
 $html = prospergenics_expert_card( array( 'url' => 'https://x/security-researchers/abel/', 'name' => 'Abel', 'role' => 'Researcher', 'slug' => 'abel', 'img' => '', 'pos' => 'center', 'expertises' => array( 'Web' ), 'quote' => '', 'kinds' => array( 'researcher', 'security' ), 'kind_label' => 'Security researcher' ) );
 ok( false !== strpos( $html, 'data-kinds="researcher security"' ) && false !== strpos( $html, '<div class="pc-kind">Security researcher</div>' ), 'the card names the kind of person and carries the kinds for the filter' );
 $plain = prospergenics_expert_card( array( 'url' => 'https://x/experts/x/', 'name' => 'X', 'role' => '', 'slug' => 'x', 'img' => '', 'pos' => 'center', 'expertises' => array() ) );
