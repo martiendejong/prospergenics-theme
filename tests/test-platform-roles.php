@@ -22,6 +22,7 @@ function add_action( $h, $cb, $p = 10, $a = 1 ) { $GLOBALS['hooks'][ $h ][] = $c
 function add_filter( $h, $cb, $p = 10, $a = 1 ) { $GLOBALS['hooks'][ $h ][] = $cb; }
 function do_action( $h, ...$args ) { $GLOBALS['fired'][] = array_merge( array( $h ), $args ); }
 function get_option( $k ) { return null; }
+function apply_filters( $tag, $value ) { return $value; }
 function get_role( $s ) { return null; }
 function add_role( $s, $l, $c ) { $GLOBALS['roles'][ $s ] = $c; }
 function remove_role( $s ) { unset( $GLOBALS['roles'][ $s ] ); }

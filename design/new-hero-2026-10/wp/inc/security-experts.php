@@ -25,4 +25,5 @@ require $_pgse_dir . 'researcher-contact.php';
 require $_pgse_dir . 'researcher-pages.php';
 require $_pgse_dir . 'researcher-health.php';
 require $_pgse_dir . 'researcher-admin.php';
+require $_pgse_dir . 'team-contact.php';   // the contact form on team pages (same relay, jw-9501)
 unset( $_pgse_dir );

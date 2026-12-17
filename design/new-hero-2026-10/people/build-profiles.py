@@ -244,6 +244,7 @@ PROFILES = [
     {
         # his legal name (19 Nov, was "Lesiamon Mpoe"); "Lessy" stays as aka so the chat knows the name
         "slug": "lessy", "name": "Finehas Lesiamon", "role": "Founding team, Trainer, Software Developer",
+        "website": "https://lesiamon.com",
         "aka": "Lessy", "pronouns": "he/him",  # confirmed by Lesiamon (8 Nov); also branch fix/lessy-profile-pronouns
         "tags": ["expert", "member"], "slider": True,
         "img": "lessy_profile-300x300.webp", "pos": "center 25%",
@@ -332,7 +333,7 @@ PROFILES = [
     {
         "slug": "mayiani", "name": "Mayiani Nanana Mpoe", "role": "Active community member",
         "tags": ["member"], "slider": True,
-        "img": None, "initial": "M",
+        "img": "mayiani-300x300.webp", "pos": "center 40%",
         "quote": "I'm learning digital skills step by step and putting them to work in daily life.",
         "story": "Mayiani is learning digital skills step by step and puts each one to work in daily life. No leap, just steady ground gained: the quiet version of value creation the community is built on.",
         "contributions": [
@@ -351,7 +352,7 @@ PROFILES = [
     {
         "slug": "lou", "name": "Lou Marten", "role": "Marketing, Supporting member",
         "tags": ["expert", "member"], "slider": True,
-        "img": None, "initial": "L",
+        "img": "lou-300x300.webp", "pos": "center 30%",
         "quote": "I work on our brand and marketing, finding the right words for what we build.",
         "story": "Lou works on the ProsperGenics brand: the strategy, the story, and the words that make what the community builds understandable to the outside world. Builders make the value; Lou makes it visible.",
         "contributions": [
@@ -372,7 +373,7 @@ PROFILES = [
         "slug": "boy", "name": "Boy Bakker", "role": "AI Software Specialist, CodeArmy",
         "tags": ["expert"],
         "expert_categories": ["ai-agents", "software-dev"],
-        "img": None, "initial": "B",
+        "img": "boy-300x300.webp", "pos": "center 30%",
         "quote": "",
         "story": "Boy Bakker is an AI software specialist at <a href=\"../../companies/codearmy/\">CodeArmy</a>, a software and AI company in Steenwijk. CodeArmy builds custom systems, AI agents, websites and integrations for businesses across the Netherlands.",
         "contributions": [
@@ -432,6 +433,26 @@ PROFILES = [
         "education": [("", "", FALLBACK)],
     },
     {
+        "slug": "timothy-opiyo", "name": "Timothy Opiyo", "role": "Social media & online promotion, Community member",
+        "tags": ["member"],
+        "img": "timothy-300x300.webp", "pos": "center 30%",
+        "quote": "",
+        "story": "Timothy Opiyo supports ProsperGenics online: he helps get the community's work seen on social media and looks after the community's Discord server as an administrator. He joined in 2026.",
+        "contributions": [
+            ("Social media support", "Helps share the community's work and stories on social media."),
+            ("Community server", "Administers the ProsperGenics Discord server, where members meet and talk."),
+        ],
+        "expertises": [
+            {"name": "Social media"},
+            {"name": "Online promotion"},
+            {"name": "Community management"},
+        ],
+        "work": [
+            ("Online promotion", "ProsperGenics", "Social media support and Discord administration, since 2026."),
+        ],
+        "education": [("", "", FALLBACK)],
+    },
+    {
         "slug": "benny", "name": "Benny", "role": "Web developer, Community member",
         "tags": ["member"],
         "img": None, "initial": "B",
@@ -452,7 +473,7 @@ PROFILES = [
     {
         "slug": "natumi", "name": "Natumi", "role": "Livestock keeper, Community member",
         "tags": ["member"], "slider": True,
-        "img": None, "initial": "N",
+        "img": "natumi-300x300.webp", "pos": "center 30%",
         "quote": "People invested in me. I grew my herd and the results now pay the school fees.",
         "story": "Community members invested in Natumi. She used it to grow her herd, runs it as a working business, and the results now pay the school fees. No app, no code: her story is value creation in its most direct form, and proof of what the community exists to do.",
         "contributions": [
@@ -538,6 +559,10 @@ STYLE = """  :root {
   .chip { font-family:'Sora',sans-serif; font-weight:600; font-size:13.5px; color:var(--green-900); background:var(--green-100); border:1px solid rgba(34,166,90,.25); border-radius:999px; padding:8px 16px; }
   .chip small { display:block; font-weight:500; font-size:11px; color:var(--green-700); margin-top:2px; }"""
 
+# The team contact form script (jw-9501), inlined into every profile page (a .format() value: its braces are literal).
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "team-contact.js"), encoding="utf-8") as _f:
+    CONTACT_JS = _f.read().replace("</script", "<\\/script").rstrip("\n")
+
 PROFILE_PAGE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -560,6 +585,8 @@ PROFILE_PAGE = """<!DOCTYPE html>
   .p-portrait img {{ width:100%; height:100%; object-fit:cover; }}
   h1 {{ font-weight:800; font-size:clamp(36px,5.4vw,64px); line-height:1; letter-spacing:-.03em; }}
   .p-role {{ margin-top:10px; font-family:'Sora',sans-serif; font-weight:600; font-size:clamp(15px,1.8vw,19px); color:var(--green-700); }}
+  .p-web {{ margin-top:8px; font-size:15px; }}
+  .p-web a {{ color:var(--green-700); text-decoration:underline; text-underline-offset:3px; }}
   .p-quote {{ margin-top:22px; max-width:46ch; font-family:'Sora',sans-serif; font-weight:500; font-size:clamp(17px,2vw,22px); line-height:1.45; color:var(--green-900); border-left:3px solid var(--green-500); padding-left:16px; }}
   @media (max-width:760px) {{
     .p-hero .wrap {{ grid-template-columns:1fr; }}
@@ -582,6 +609,26 @@ PROFILE_PAGE = """<!DOCTYPE html>
   .bg-grid .card {{ padding:14px 18px; }}
   .back {{ display:inline-flex; align-items:center; gap:8px; margin-top:clamp(40px,5vw,56px); font-family:'Sora',sans-serif; font-weight:600; font-size:15px; color:var(--green-700); text-decoration:none; }}
   .back:hover {{ color:var(--green-600); }}
+  .pgt {{ max-width:900px; }}
+  .pgt-hint {{ max-width:62ch; font-size:15.5px; line-height:1.6; color:var(--body); }}
+  .pgt-keep {{ margin:10px 0 16px; font-size:14.5px; color:var(--body); }}
+  .pgt-keep summary {{ cursor:pointer; font-weight:600; color:var(--green-700); }}
+  .pgt-keep ul {{ margin:8px 0 0 20px; line-height:1.55; }}
+  .pgt-form {{ position:relative; display:grid; grid-template-columns:1fr 1fr; gap:14px 18px; background:#fff; border:1px solid var(--line); border-radius:22px; padding:clamp(18px,3vw,30px); box-shadow:0 18px 44px -30px rgba(11,32,22,.4); }}
+  .pgt-form[hidden] {{ display:none; }}
+  .pgt-f label {{ display:block; font-family:'Sora',sans-serif; font-weight:600; font-size:13.5px; color:var(--green-900); margin-bottom:6px; }}
+  .pgt-f input[type=text], .pgt-f input[type=email], .pgt-f textarea {{ width:100%; font:inherit; font-size:15.5px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:11px 14px; }}
+  .pgt-f textarea {{ min-height:150px; resize:vertical; }}
+  .pgt-full {{ grid-column:1 / -1; }}
+  .pgt-consent label, .pgt-confirm label {{ font-family:'Inter',sans-serif; font-weight:500; font-size:14px; }}
+  .pgt-btn {{ font-family:'Sora',sans-serif; font-weight:700; font-size:15px; color:#fff; background:var(--green-700); border:0; border-radius:999px; padding:13px 26px; cursor:pointer; }}
+  .pgt-btn:hover {{ background:var(--green-600); }}
+  .pgt-btn:disabled {{ opacity:.6; cursor:wait; }}
+  .pgt-status {{ margin:12px 0; }}
+  .pgt-status p {{ padding:12px 16px; border-radius:12px; font-size:15px; line-height:1.55; }}
+  .pgt-ok p {{ background:var(--green-100); color:var(--green-900); }}
+  .pgt-err p {{ background:#fdecea; color:#7a1d12; }}
+  @media (max-width:640px) {{ .pgt-form {{ grid-template-columns:1fr; }} }}
 {chrome_css}
 </style>
 </head>
@@ -597,6 +644,7 @@ PROFILE_PAGE = """<!DOCTYPE html>
           <p class="eyebrow"><span class="dot"></span>{eyebrow}</p>
           <h1 style="margin-top:20px">{name}</h1>
           <p class="p-role">{role}</p>
+          {website_html}
           {quote_html}
         </div>
       </div>
@@ -637,6 +685,7 @@ PROFILE_PAGE = """<!DOCTYPE html>
             </div>
           </div>
         </div>
+        <div class="pv-block pgt" id="pgt-contact" data-slug="{slug}" hidden></div>
         <a class="back" href="../../#voices">&larr; Back to the team</a>
       </div>
     </section>
@@ -645,6 +694,9 @@ PROFILE_PAGE = """<!DOCTYPE html>
   {site_footer}
 
   {chrome_js}
+  <script>
+{contact_js}
+  </script>
 </body>
 </html>
 """
@@ -750,6 +802,8 @@ def person_jsonld(m, url):
         "knowsAbout": [e["name"] for e in m["expertises"]],
         "memberOf": {"@type": "Organization", "name": "ProsperGenics", "url": SITE},
     }
+    if m.get("website"):
+        d["sameAs"] = [m["website"]]
     if m.get("img"):
         d["image"] = f"{SITE}/wp-content/themes/prospergenics-2026/assets/{m['img']}"
     return d
@@ -771,8 +825,9 @@ def build_profiles():
             site_header=site_chrome.header("../../", current=site_chrome.current_label("/people/")), site_footer=site_chrome.footer("../../"),
             chrome_css=site_chrome.CSS, chrome_js=site_chrome.JS,
             head_meta=head_meta(url, f"{m['name']} · ProsperGenics", f"{m['name']}, {m['role']}. Story, value contributions and expertise at ProsperGenics.", image),
-            style=STYLE,
+            style=STYLE, slug=m["slug"], contact_js=CONTACT_JS,
             name=m["name"], role=m["role"], quote=m["quote"], story=m["story"],
+            website_html=(f'<p class="p-web"><a href="{m["website"]}" target="_blank" rel="noopener">{m["website"].split("//",1)[-1].rstrip("/")} &#8599;</a></p>' if m.get("website") else ""),
             quote_html=(f'<blockquote class="p-quote">"{m["quote"]}"</blockquote>' if m["quote"] else ""),
             eyebrow=eyebrow, portrait=portrait, initial_class=initial_class,
             jsonld=json.dumps(person_jsonld(m, f"{SITE}/people/{m['slug']}/"), indent=2),
@@ -804,41 +859,6 @@ def list_card(m):
               </div>
             </div>
           </a>"""
-
-
-# The search box of the /people/ list: filters the cards on the page (name, role, quote, expertises),
-# and takes the ?keyword= of the old /members/ search (the theme redirects /members/?keyword=x here).
-PEOPLE_SEARCH = """        <form class="l-search" role="search" onsubmit="return false">
-          <label class="sr-only" for="pf-keyword">Search people</label>
-          <input id="pf-keyword" type="search" name="keyword" placeholder="Search by name, role or expertise" autocomplete="off" />
-        </form>
-        <p class="l-none" id="pf-none" hidden>No people found. Try another word.</p>
-        <style>
-          .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-          .l-search { margin-top:22px; max-width:520px; }
-          .l-search input { width:100%; padding:14px 18px; font:inherit; border:1px solid var(--line); border-radius:999px; background:#fff; }
-          .l-search input:focus-visible { outline:2px solid var(--green-700); outline-offset:2px; }
-          .l-none { margin-top:18px; color:var(--body); }
-        </style>
-        <script>
-          (function () {
-            var box = document.getElementById('pf-keyword'), none = document.getElementById('pf-none');
-            function apply() {
-              var words = box.value.toLowerCase().split(/\\s+/).filter(Boolean), shown = 0;
-              var cards = [].slice.call(document.querySelectorAll('.l-list .pcard'));  // read when used: the cards come after this script
-              cards.forEach(function (c) {
-                var hay = c.textContent.toLowerCase(), ok = words.every(function (w) { return hay.indexOf(w) > -1; });
-                c.style.display = ok ? '' : 'none';
-                if (ok) shown++;
-              });
-              none.hidden = shown > 0;
-            }
-            try { var k = new URLSearchParams(location.search).get('keyword'); if (k) box.value = k; } catch (e) {}
-            box.addEventListener('input', apply);
-            box.addEventListener('search', apply);
-            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
-          })();
-        </script>"""
 
 
 def build_list(folder, tag, title, eyebrow, heading, lede, meta_desc, all_text, pick=None, search="", all_link=None):
@@ -874,125 +894,43 @@ def build_list(folder, tag, title, eyebrow, heading, lede, meta_desc, all_text, 
     return len(people)
 
 
-# ---- companies: /companies/<slug>/ (a partner company page, linked from its people) ----
+# ---- companies: partner organisations (jw-9487) ----
+# Seed data only. Each organisation is a pg_company_profile post in WordPress (inc/company-admins.php,
+# /companies/<slug>/) with one or more administrator accounts; this list is written to
+# wp/inc/companies.json and the theme creates the post once from it. Edit a live organisation in
+# wp-admin, not here.
 COMPANIES = [
     {
-        "slug": "codearmy", "name": "CodeArmy", "initial": "C",
+        "slug": "codearmy", "name": "CodeArmy",
         "tagline": "Software and AI for your business. Built in Steenwijk.",
         "story": "CodeArmy is a software and AI company in Steenwijk, the Netherlands. It builds custom systems for planning and work orders, connections with the programs a business already uses, AI agents and websites, for companies across the Netherlands.",
         "offerings": [
-            ("AI & automation", "AI assistants and agents that take work off a team's hands, for example on a website or in WhatsApp."),
-            ("Custom software & portals", "Own systems for planning, work orders and customer portals."),
-            ("Websites & webshops", "Websites and webshops, including booking and ordering, for sectors such as hospitality, catering, rental and transport."),
-            ("Integrations & support", "Connections with existing programs, plus ongoing development and support."),
+            {"title": "AI & automation", "desc": "AI assistants and agents that take work off a team's hands, for example on a website or in WhatsApp."},
+            {"title": "Custom software & portals", "desc": "Own systems for planning, work orders and customer portals."},
+            {"title": "Websites & webshops", "desc": "Websites and webshops, including booking and ordering, for sectors such as hospitality, catering, rental and transport."},
+            {"title": "Integrations & support", "desc": "Connections with existing programs, plus ongoing development and support."},
         ],
         "expertises": ["AI agents", "Custom software", "Websites & webshops", "Integrations", "Automation"],
-        "facts": [("Based in", "Steenwijk, the Netherlands"), ("Website", "<a href=\"https://codearmy.nl\" rel=\"noopener\">codearmy.nl</a>")],
+        "location": "Steenwijk, the Netherlands",
+        "website": "https://codearmy.nl",
         "people": ["boy"],
     },
 ]
 
-COMPANY_PAGE = (PROFILE_PAGE.split("<body>")[0]
-    .replace('<meta name="description" content="{name}, {role}. Story, value contributions and expertise at ProsperGenics." />',
-             '<meta name="description" content="{description}" />')
-    .replace("<title>{name} \u00b7 ProsperGenics</title>", "<title>{name} \u00b7 ProsperGenics partner</title>")
-    + """<body>
-
-  {site_header}
-
-  <main>
-    <section class="p-hero">
-      <div class="wrap">
-        <div class="p-portrait p-initial">{initial}</div>
-        <div>
-          <p class="eyebrow"><span class="dot"></span>Partner company</p>
-          <h1 style="margin-top:20px">{name}</h1>
-          <p class="p-role">{tagline}</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="pv">
-      <div class="wrap">
-        <div class="pv-block">
-          <h2>About <span class="accent">{name}</span></h2>
-          <div class="prose"><p>{story}</p></div>
-        </div>
-        <div class="pv-block">
-          <h2>What they <span class="accent">build</span></h2>
-          <ul class="cards">
-{offerings}
-          </ul>
-        </div>
-        <div class="pv-block">
-          <h2>Expertise</h2>
-          <div class="chips">
-{expertises}
-          </div>
-        </div>
-        <div class="pv-block">
-          <h2>Good to <span class="accent">know</span></h2>
-          <ul class="cards">
-{facts}
-          </ul>
-        </div>
-        <div class="pv-block">
-          <h2>People at <span class="accent">{name}</span></h2>
-          <ul class="cards">
-{people}
-          </ul>
-        </div>
-        <a class="back" href="../../experts/">&larr; Back to the experts</a>
-      </div>
-    </section>
-  </main>
-
-  {site_footer}
-
-  {chrome_js}
-</body>
-</html>
-""")
+COMPANIES_JSON = os.path.normpath(os.path.join(HERE, "..", "wp", "inc", "companies.json"))
 
 
-def company_jsonld(c, url):
-    return {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": c["name"],
-        "url": url,
-        "description": c["story"],
-        "address": {"@type": "PostalAddress", "addressLocality": "Steenwijk", "addressCountry": "NL"},
-        "sameAs": ["https://codearmy.nl"] if c["slug"] == "codearmy" else [],
-        "knowsAbout": c["expertises"],
-    }
-
-
-def build_companies():
-    by_slug = {m["slug"]: m for m in PROFILES}
+def write_companies():
+    """wp/inc/companies.json: the seed organisations for the theme (the pages are WordPress posts)."""
+    slugs = {m["slug"] for m in PROFILES}
     for c in COMPANIES:
-        url = f"{SITE}/companies/{c['slug']}/"
-        desc = f"{c['name']}: {c['tagline']} A partner company of ProsperGenics."
-        people = "\n".join(
-            card_item(f"<a href=\"../../people/{s}/\">{by_slug[s]['name']}</a>", "", by_slug[s]["role"])
-            for s in c["people"])
-        html = COMPANY_PAGE.format(
-            site_header=site_chrome.header("../../"), site_footer=site_chrome.footer("../../"),
-            chrome_css=site_chrome.CSS, chrome_js=site_chrome.JS,
-            head_meta=head_meta(url, f"{c['name']} \u00b7 ProsperGenics partner", desc, f"{SITE}/wp-content/themes/prospergenics-2026/assets/og-image.jpg"),
-            style=STYLE, name=c["name"], description=desc, initial=c["initial"], tagline=c["tagline"], story=c["story"],
-            jsonld=json.dumps(company_jsonld(c, url), indent=2),
-            offerings="\n".join(card_item(t, "", d) for t, d in c["offerings"]),
-            expertises="\n".join(f"            <span class=\"chip\">{e}</span>" for e in c["expertises"]),
-            facts="\n".join(card_item(t, "", d) for t, d in c["facts"]),
-            people=people,
-            role="", quote="",
-        )
-        out = os.path.normpath(os.path.join(HERE, "..", "companies", c["slug"]))
-        os.makedirs(out, exist_ok=True)
-        with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
-            f.write(html)
-
+        for s in c["people"]:
+            if s not in slugs:
+                sys.exit(f"company {c['slug']}: unknown person {s}")
+    data = {"_comment": "Generated by people/build-profiles.py from COMPANIES; seed data, see inc/company-admins.php", "companies": COMPANIES}
+    with open(COMPANIES_JSON, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    return len(COMPANIES)
 
 # ───────────── homepage slider, /people/ redirect, people.json (audit CON-10, CON-15, CON-11) ─────────────
 
@@ -1165,17 +1103,27 @@ def write_people_json():
         f.write("\n")
 
 
+PEOPLE_INDEX_PHP = """<?php
+// /people/ is a WordPress page (theme: inc/people-directory.php, pg-people.php): everyone with a profile.
+// This folder holds the static team profiles (/people/<slug>/), so Apache answers /people/ itself;
+// this file hands the request to WordPress. Generated by design/new-hero-2026-10/people/build-profiles.py.
+$_SERVER['PHP_SELF'] = $_SERVER['SCRIPT_NAME'] = '/index.php';
+define( 'WP_USE_THEMES', true );
+require __DIR__ . '/../wp-blog-header.php';
+"""
+
+
 def write_people_list():
-    """/people/ itself: the list of everyone on it (on_members), with a search box. The folder is
-    real on the server (Apache answers it before WordPress), so this is index.html + .htaccess."""
-    return build_list(
-        "people", None, "People", "People of ProsperGenics",
-        'The people who <span class="accent">create value.</span>',
-        "Founders, experts, members and partners of the ProsperGenics community, in the Netherlands, Kenya and beyond. Open a profile to read their story and what they contribute.",
-        "The people of the ProsperGenics community: founders, experts and members, with their stories and expertise.",
-        "", pick=on_members, search=PEOPLE_SEARCH,
-        all_link='Looking for a specialist? <a href="../experts/">Browse our experts &rarr;</a><br />'
-                 'Looking for who helped keep us safe? <a href="../security-researchers/">Meet our security researchers &rarr;</a>')
+    """/people/ itself is dynamic: index.php (hands the request to WordPress) and the .htaccess with the
+    security headers. A static index.html would win over index.php, so it is removed."""
+    with open(os.path.join(HERE, "index.php"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(PEOPLE_INDEX_PHP)
+    with open(os.path.join(HERE, ".htaccess"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(static_headers.htaccess("people"))
+    old = os.path.join(HERE, "index.html")
+    if os.path.exists(old):
+        os.remove(old)
+    return len(PROFILES)
 
 
 def dump():
@@ -1187,7 +1135,7 @@ def dump():
 def build():
     check_photos()
     build_profiles()
-    build_companies()
+    write_companies()
     n_com = build_list(
         "community", "member", "ProsperGenics community", "Community stories",
         'Stories of <span class="accent">value creation.</span>',

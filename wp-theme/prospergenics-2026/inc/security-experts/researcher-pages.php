@@ -66,7 +66,7 @@ function pgr_public_researchers() {
 			continue;
 		}
 		$out[ $slug ] = array(
-			'slug' => $slug, 'name' => $e['name'] . ( ! empty( $e['handle'] ) ? ' (' . $e['handle'] . ')' : '' ), 'role' => $e['headline'], 'url' => $e['url'],
+			'user_id' => (int) $user->ID, 'slug' => $slug, 'name' => $e['name'] . ( ! empty( $e['handle'] ) ? ' (' . $e['handle'] . ')' : '' ), 'role' => $e['headline'], 'url' => $e['url'],
 			'photo_url' => $e['photo'] ? $e['photo'] : pgr_avatar_url(), 'photo_alt' => $e['photo'] ? $e['name'] : PGR_AVATAR_ALT,
 			'chips' => array_column( $e['areas'], 'title' ), 'contact' => ! empty( $e['contact'] ),
 		);

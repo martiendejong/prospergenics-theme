@@ -215,8 +215,8 @@
       "fields": {
         "role": "Active community member",
         "quote": "I'm learning digital skills step by step and putting them to work in daily life.",
-        "photo": "",
-        "photo_pos": "center",
+        "photo": "mayiani-300x300.webp",
+        "photo_pos": "center 40%",
         "initial": "M",
         "topics": [
           "Digital basics"
@@ -233,8 +233,8 @@
       "fields": {
         "role": "Marketing, Supporting member",
         "quote": "I work on our brand and marketing, finding the right words for what we build.",
-        "photo": "",
-        "photo_pos": "center",
+        "photo": "lou-300x300.webp",
+        "photo_pos": "center 30%",
         "initial": "L",
         "topics": [
           "Brand strategy",
@@ -253,8 +253,8 @@
       "fields": {
         "role": "AI Software Specialist, CodeArmy",
         "quote": "",
-        "photo": "",
-        "photo_pos": "center",
+        "photo": "boy-300x300.webp",
+        "photo_pos": "center 30%",
         "initial": "B",
         "topics": [
           "AI agents",
@@ -307,6 +307,26 @@
       }
     },
     {
+      "slug": "timothy-opiyo",
+      "title": "Timothy Opiyo",
+      "company": "ProsperGenics",
+      "primary_skills": "Social media",
+      "description_seo": "<p>Timothy Opiyo supports ProsperGenics online: he helps get the community's work seen on social media and looks after the community's Discord server as an administrator. He joined in 2026.</p>",
+      "fields": {
+        "role": "Social media & online promotion, Community member",
+        "quote": "",
+        "photo": "timothy-300x300.webp",
+        "photo_pos": "center 30%",
+        "initial": "T",
+        "topics": [
+          "Social media",
+          "Online promotion",
+          "Community management"
+        ],
+        "profile_url": "/people/timothy-opiyo/"
+      }
+    },
+    {
       "slug": "benny",
       "title": "Benny",
       "company": "ProsperGenics",
@@ -334,8 +354,8 @@
       "fields": {
         "role": "Livestock keeper, Community member",
         "quote": "People invested in me. I grew my herd and the results now pay the school fees.",
-        "photo": "",
-        "photo_pos": "center",
+        "photo": "natumi-300x300.webp",
+        "photo_pos": "center 30%",
         "initial": "N",
         "topics": [
           "Livestock & trade"

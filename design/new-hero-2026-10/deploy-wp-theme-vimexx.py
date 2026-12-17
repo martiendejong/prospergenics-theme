@@ -21,7 +21,7 @@ Uploads:
   wp-theme/prospergenics-2026/  -> public_html/wp-content/themes/prospergenics-2026/
   people/<slug>/index.html      -> public_html/people/<slug>/index.html
   people/.htaccess              -> public_html/people/.htaccess (the security headers WordPress sends, card #6449)
-  people/index.html             -> public_html/people/index.html (the People list, generated from PROFILES)
+  people/index.php              -> public_html/people/index.php (hands /people/ to WordPress: the People list, everyone with a profile)
   experts/                      -> REMOVED from public_html: /experts/ is a WordPress page (all experts, incl. security)
   community/index.html, .htaccess -> public_html/community/ (the same)
   (generated) team/.htaccess    -> public_html/team/.htaccess (the same, static_headers.py)
@@ -534,6 +534,24 @@ def remove_static_experts(ftp):
         pass  # not there, or not empty
 
 
+def remove_static_companies(ftp):
+    """/companies/codearmy/ was first uploaded as a static page. It is a WordPress post now
+    (pg_company_profile, jw-9487) and Apache answers a real folder first, so the old files go.
+    Only those two files and then the empty folders; anything else in them is left alone."""
+    for name in ("index.html", ".htaccess"):
+        try:
+            ftp.delete(f"{REMOTE_ROOT}/companies/codearmy/{name}")
+            print(f"  removed {REMOTE_ROOT}/companies/codearmy/{name}")
+        except ftplib.error_perm:
+            pass  # already gone
+    for folder in ("companies/codearmy", "companies"):
+        try:
+            ftp.rmd(f"{REMOTE_ROOT}/{folder}")
+            print(f"  removed the empty folder {REMOTE_ROOT}/{folder}")
+        except ftplib.error_perm:
+            pass  # not there, or not empty
+
+
 def deploy_static(ftp, dry):
     """Personal profile pages and the list pages (static, outside the theme)."""
     pages = []
@@ -546,20 +564,12 @@ def deploy_static(ftp, dry):
         pages.append((f"{REMOTE_ROOT}/people/{slug}/index.html", html))
         # the profiles briefly lived under /team/<slug>/ (18-10): leave a redirect
         pages.append((f"{REMOTE_ROOT}/team/{slug}/index.html", REDIRECT.format(slug=slug)))
-    # /people/ itself: the People list (index.html) and its security headers (.htaccess), both from
-    # build-profiles.py; Apache serves the real people/ folder before WordPress
-    for name in (".htaccess", "index.html"):
+    # /people/ itself is a WordPress page (everyone with a profile, inc/people-directory.php). Apache serves
+    # the real people/ folder before WordPress, so index.php hands /people/ over to it; .htaccess has the
+    # security headers. Both come from build-profiles.py.
+    for name in (".htaccess", "index.php"):
         with open(os.path.join(PEOPLE, name), encoding="utf-8") as f:
-            text = f.read()
-        pages.append((f"{REMOTE_ROOT}/people/{name}", text.replace("../assets/", THEME_ASSETS) if name == "index.html" else text))
-    # partner company pages (static, like the profiles): companies/<slug>/index.html
-    COMPANIES = os.path.join(HERE, "companies")
-    if os.path.isdir(COMPANIES):
-        for slug in sorted(os.listdir(COMPANIES)):
-            page = os.path.join(COMPANIES, slug, "index.html")
-            if os.path.isfile(page):
-                with open(page, encoding="utf-8") as f:
-                    pages.append((f"{REMOTE_ROOT}/companies/{slug}/index.html", f.read().replace("../../assets/", THEME_ASSETS)))
+            pages.append((f"{REMOTE_ROOT}/people/{name}", f.read()))
     for folder in LISTS:
         with open(os.path.join(HERE, folder, "index.html"), encoding="utf-8") as f:
             html = f.read().replace("../assets/", THEME_ASSETS)
@@ -577,6 +587,13 @@ def deploy_static(ftp, dry):
         up.put(html.encode("utf-8"), remote)
     print(f"static pages: {len(pages)} files uploaded")
     remove_static_experts(ftp)
+    remove_static_companies(ftp)
+    # /people/ was a static list (index.html); an index.html would win over the index.php above
+    try:
+        ftp.delete(f"{REMOTE_ROOT}/people/index.html")
+        print(f"  removed {REMOTE_ROOT}/people/index.html")
+    except ftplib.error_perm:
+        pass  # already gone
     return len(pages)
 
 

@@ -186,8 +186,8 @@
     "mayiani": {
       "name": "Mayiani Nanana Mpoe",
       "role": "Active community member",
-      "img": "",
-      "pos": "center",
+      "img": "mayiani-300x300.webp",
+      "pos": "center 40%",
       "initial": "M",
       "quote": "I'm learning digital skills step by step and putting them to work in daily life.",
       "expertises": [
@@ -198,8 +198,8 @@
     "lou": {
       "name": "Lou Marten",
       "role": "Marketing, Supporting member",
-      "img": "",
-      "pos": "center",
+      "img": "lou-300x300.webp",
+      "pos": "center 30%",
       "initial": "L",
       "quote": "I work on our brand and marketing, finding the right words for what we build.",
       "expertises": [
@@ -215,8 +215,8 @@
     "boy": {
       "name": "Boy Bakker",
       "role": "AI Software Specialist, CodeArmy",
-      "img": "",
-      "pos": "center",
+      "img": "boy-300x300.webp",
+      "pos": "center 30%",
       "initial": "B",
       "quote": "",
       "expertises": [
@@ -260,6 +260,20 @@
       ],
       "members": true
     },
+    "timothy-opiyo": {
+      "name": "Timothy Opiyo",
+      "role": "Social media & online promotion, Community member",
+      "img": "timothy-300x300.webp",
+      "pos": "center 30%",
+      "initial": "T",
+      "quote": "",
+      "expertises": [
+        "Social media",
+        "Online promotion",
+        "Community management"
+      ],
+      "members": true
+    },
     "benny": {
       "name": "Benny",
       "role": "Web developer, Community member",
@@ -276,8 +290,8 @@
     "natumi": {
       "name": "Natumi",
       "role": "Livestock keeper, Community member",
-      "img": "",
-      "pos": "center",
+      "img": "natumi-300x300.webp",
+      "pos": "center 30%",
       "initial": "N",
       "quote": "People invested in me. I grew my herd and the results now pay the school fees.",
       "expertises": [

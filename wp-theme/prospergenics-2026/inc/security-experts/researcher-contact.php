@@ -40,11 +40,13 @@ function pgr_header_text( $s, $max = 60 ) {
  *
  * @param array $clean Sanitized request (pgse_sanitize_request): name, email, company, message.
  */
-function pgr_relay_message( $researcher_name, array $clean ) {
+function pgr_relay_message( $researcher_name, array $clean, $kind = 'researcher' ) {
 	$vname   = pgr_header_text( $clean['name'] );
 	$subject = 'Introduction via ProsperGenics: ' . ( '' !== $vname ? $vname : 'a visitor' );
 	$body    = 'Hello ' . pgr_header_text( $researcher_name, 80 ) . ",\n\n"
-		. "Someone read your credit page on ProsperGenics and would like to get in touch. ProsperGenics passes the message on; we do not know more than what is below.\n\n"
+		. ( 'team' === $kind
+			? "Someone used the contact form on your page at ProsperGenics and would like to get in touch. ProsperGenics passes the message on; we do not know more than what is below.\n\n"
+			: "Someone read your credit page on ProsperGenics and would like to get in touch. ProsperGenics passes the message on; we do not know more than what is below.\n\n" )
 		. 'From: ' . $clean['name'] . ( '' !== $clean['company'] ? ' (' . $clean['company'] . ')' : '' ) . "\n"
 		. 'Email: ' . $clean['email'] . "\n\n"
 		. "Message:\n" . $clean['message'] . "\n\n"
@@ -146,11 +148,12 @@ function pgr_new_message_id() {
 function pgr_relay_deliver( $researcher_id, array $clean ) {
 	$out  = array( 'ok' => false, 'from' => '', 'error' => '', 'message_id' => '' );
 	$user = get_userdata( (int) $researcher_id );
-	if ( ! $user || ! pgse_is_researcher( $researcher_id ) || ! pgr_contact_active( $researcher_id ) ) {
+	$team = function_exists( 'pgt_is_team_user' ) && pgt_is_team_user( $researcher_id ); // a team member's page uses the same relay
+	if ( ! $user || ( $team ? ! pgt_contact_active( $researcher_id ) : ( ! pgse_is_researcher( $researcher_id ) || ! pgr_contact_active( $researcher_id ) ) ) ) {
 		$out['error'] = 'Contact is off or the researcher is unknown.';
 		return $out;
 	}
-	list( $subject, $body, $headers ) = pgr_relay_message( $user->display_name, $clean );
+	list( $subject, $body, $headers ) = pgr_relay_message( $user->display_name, $clean, $team ? 'team' : 'researcher' );
 	$to   = pgr_known_email( $researcher_id );
 	$from = pgr_relay_from();
 	$mid  = pgr_new_message_id();

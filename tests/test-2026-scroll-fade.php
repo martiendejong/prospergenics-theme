@@ -39,7 +39,6 @@ $pages = array(
 	'front page'      => $theme . '/front-page.php',
 	'About (theme)'   => $theme . '/page-about.php',
 	'About (static)'  => $design . '/about/index.html',
-	'people (list)'   => $design . '/people/index.html',
 	'community'       => $design . '/community/index.html',
 	'people/lessy'    => $design . '/people/lessy/index.html',
 );
