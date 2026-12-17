@@ -178,6 +178,9 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     const pm = await s.subscriber.get(`/in/${other.slug}/`, { follow: true });
     check('member profile visible to a verified member (control)', 'subscriber', pm.status === 200 && pm.text.includes(other.name), `status ${pm.status}`);
     check('member email not on the profile page', 'subscriber', !pm.text.includes(email), `status ${pm.status}`);
+    const mine = await s.subscriber.get(`/in/${U.subscriber.slug}/`, { follow: true });
+    check('own profile links the requests to write and teach (#6458)', 'subscriber', mine.status === 200 && mine.text.includes('/articles/mine/#pg-apply-write-h') && mine.text.includes('/instructor/dashboard/#pg-apply-teach-h'), `status ${mine.status}`);
+    check('nobody else\'s profile shows them', 'subscriber', !pm.text.includes('#pg-apply-'), `status ${pm.status}`);
     for (const who of ['visitor', 'subscriber', 'author']) {
       const sess = who === 'visitor' ? visitor : s[who];
       const r = await sess.get(`${NS}/profile/users/${other.slug}`);
