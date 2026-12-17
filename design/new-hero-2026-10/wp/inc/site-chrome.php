@@ -362,6 +362,8 @@ function prospergenics_2026_listings_see_also() {
     return (array) apply_filters( 'prospergenics_2026_listings_see_also', array(
         '/tools/coachos/'    => array( 'label' => 'CoachOS as a service for your organisation', 'path' => '/services/coachos/' ),
         '/services/coachos/' => array( 'label' => 'CoachOS, the platform behind it', 'path' => '/tools/coachos/' ),
+        // the partner page is about the practice; the person has a profile (card #6527)
+        '/partners/martien-de-jong/' => array( 'label' => 'Martien de Jong, founder of ProsperGenics', 'path' => '/people/martien/' ),
     ) );
 }
 
@@ -405,6 +407,16 @@ function prospergenics_2026_listings_takeover( $html, $path, array $chrome ) {
         function ( $m ) use ( $path ) {
             $url = prospergenics_2026_contact_url( prospergenics_2026_listings_cta_subject( $m[2], $path ) );
             return '<a class="facts-cta" href="' . esc_url( $url ) . '"' . $m[1] . '>' . $m[2] . '</a>';
+        },
+        $out
+    );
+
+    // "Become a partner" on a partner's page is about us, but led to that partner's own website (card
+    // #6527; the site stays linked as the "Website" fact): the contact form, in the same tab.
+    $out = preg_replace_callback(
+        '#<a class="facts-cta" href="https?://[^"]*"[^>]*>(\s*Become a partner.*?)</a>#si',
+        function ( $m ) {
+            return '<a class="facts-cta" href="' . esc_url( prospergenics_2026_contact_url( 'Partnership' ) ) . '">' . $m[1] . '</a>';
         },
         $out
     );
@@ -459,24 +471,25 @@ function prospergenics_2026_listings_takeover( $html, $path, array $chrome ) {
         list( $out, $demo_js ) = prospergenics_2026_listings_add_tool_demo( $out, $key, $chrome );
     }
 
-    // Pages without a <main> of the plugin's: the skip link still needs its target (#7227).
-    $out = prospergenics_2026_listings_skip_target( $out, $header );
+    // Pages without a <main> of the plugin's get one; it is the skip link's target too (#7227, #6536).
+    $out = prospergenics_2026_listings_add_main( $out, $header );
 
     return rtrim( $out ) . "\n\n" . $chrome['footer'] . "\n" . $chrome['script'] . "\n" . ( '' !== $lesson_js ? $lesson_js . "\n" : '' ) . ( '' !== $demo_js ? $demo_js . "\n" : '' );
 }
 
 /**
- * The skip link's target on a jengo-listings page without a <main> (card #7227). The plugin's
- * detail pages have one, which gets id="main" in the takeover; its list pages (/tools/, /members/,
- * ...), course pages and lesson pages have none, so "Skip to content" pointed at nothing. There the
- * first element after the site header (the breadcrumb on a list page, the green banner on a course
- * page) becomes #main, with tabindex="-1" so it takes the focus. Pure; a page that already has an
- * id="main", or where the header isn't found, is left as it was.
+ * The <main> of a jengo-listings page that has none (cards #7227, #6536). The plugin's detail pages
+ * have one, which gets id="main" in the takeover; its list pages (/tools/, /services/, /partners/),
+ * course pages and lesson pages have none, so "Skip to content" pointed at nothing and a screen
+ * reader found no main part. Everything after the site header goes in <main id="main">: on a list page
+ * from its own header on (the breadcrumb strip is navigation, it stays outside), on a course page from
+ * the green banner on. tabindex="-1" lets it take the focus. Pure; a page that already has a <main> or
+ * an id="main", or where the header isn't found, is left as it was.
  */
-function prospergenics_2026_listings_skip_target( $html, $header ) {
+function prospergenics_2026_listings_add_main( $html, $header ) {
     $html = (string) $html;
     $at   = '' !== (string) $header ? strpos( $html, (string) $header ) : false;
-    if ( false === $at || preg_match( '#\sid=["\']main["\']#', $html ) ) {
+    if ( false === $at || preg_match( '#\sid=["\']main["\']|<main[\s>]#', substr( $html, $at ) ) ) {
         return $html;
     }
     // skip whitespace, comments (<!-- HERO BAND -->) and style/script blocks
@@ -484,18 +497,18 @@ function prospergenics_2026_listings_skip_target( $html, $header ) {
     if ( ! preg_match( '#\G' . $skip . '<([a-z][a-z0-9-]*)\b([^>]*)>#si', $html, $m, PREG_OFFSET_CAPTURE, $at + strlen( $header ) ) ) {
         return $html;
     }
-    // a breadcrumb is navigation too: skip past it to the page itself (the list pages' header)
+    // a breadcrumb is navigation: skip past it to the page itself (the list pages' header)
     if ( 'nav' === strtolower( $m[2][0] ) && false !== strpos( $m[3][0], 'pg-breadcrumb' ) ) {
         $end = stripos( $html, '</nav>', $m[0][1] );
         if ( false === $end || ! preg_match( '#\G' . $skip . '<([a-z][a-z0-9-]*)\b([^>]*)>#si', $html, $m, PREG_OFFSET_CAPTURE, $end + 6 ) ) {
             return $html;
         }
     }
-    $tag = $m[2][1] - 1;
-    if ( preg_match( '#\sid=#i', $m[3][0] ) ) {
-        return substr_replace( $html, '<div id="main" tabindex="-1"></div>', $tag, 0 );
-    }
-    return substr_replace( $html, ' id="main" tabindex="-1"', $m[3][1], 0 );
+    $start = $m[2][1] - 1;
+    // the buffer ends before the footer; a saved page may still carry its closing tags
+    $close = strripos( $html, '</body>' );
+    $close = false !== $close && $close > $start ? $close : strlen( rtrim( $html ) );
+    return substr( $html, 0, $start ) . '<main id="main" tabindex="-1">' . "\n" . substr( $html, $start, $close - $start ) . "\n</main>" . substr( $html, $close );
 }
 
 /**

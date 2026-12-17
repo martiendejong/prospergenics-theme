@@ -67,6 +67,13 @@ function pgse_output_profile( array $e ) {
 	add_filter( 'pre_get_document_title', function () use ( $e, $res ) {
 		return $e['name'] . ( $res ? ' · Security researcher · ProsperGenics' : ' · Security expert · ProsperGenics' );
 	} );
+	add_filter( 'prospergenics_2026_route_meta', function () use ( $e, $res ) {
+		return array(
+			'title'       => $e['name'] . ( $res ? ' · Security researcher · ProsperGenics' : ' · Security expert · ProsperGenics' ),
+			'description' => trim( $e['name'] . ( '' !== (string) $e['headline'] ? ', ' . $e['headline'] : '' ) . '. ' . $e['story'] ),
+			'path'        => ( $res ? '/security-researchers/' : '/experts/' ) . $e['slug'] . '/',
+		);
+	} );
 	add_action( 'wp_head', function () use ( $e ) {
 		if ( ! empty( $e['example'] ) ) {
 			echo '<meta name="robots" content="noindex" />' . "

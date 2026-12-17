@@ -552,6 +552,24 @@ def remove_static_companies(ftp):
             pass  # not there, or not empty
 
 
+TEST_SITE       = "https://test.prospergenics.com"
+PRODUCTION_SITE = "https://prospergenics.com"
+STATIC_NOINDEX  = '<meta name="robots" content="noindex" />'
+
+
+def for_site(html, root):
+    """A static page as the site at web root `root` must serve it (pure).
+
+    build-profiles.py builds the pages once, for the test site: noindex, and the test address in the
+    canonical, sharing tags and JSON-LD. Uploaded like that to production, every profile told Google
+    to skip it and that the real page is on the test site. On production the pages get production's
+    address and no noindex; anywhere else they stay as built."""
+    if not is_production_root(root):
+        return html
+    html = html.replace(STATIC_NOINDEX + "\n", "").replace(STATIC_NOINDEX, "")
+    return html.replace(TEST_SITE, PRODUCTION_SITE)
+
+
 def deploy_static(ftp, dry):
     """Personal profile pages and the list pages (static, outside the theme)."""
     pages = []
@@ -561,7 +579,7 @@ def deploy_static(ftp, dry):
             continue
         with open(page, encoding="utf-8") as f:
             html = f.read().replace("../../assets/", THEME_ASSETS)
-        pages.append((f"{REMOTE_ROOT}/people/{slug}/index.html", html))
+        pages.append((f"{REMOTE_ROOT}/people/{slug}/index.html", for_site(html, REMOTE_ROOT)))
         # the profiles briefly lived under /team/<slug>/ (18-10): leave a redirect
         pages.append((f"{REMOTE_ROOT}/team/{slug}/index.html", REDIRECT.format(slug=slug)))
     # /people/ itself is a WordPress page (everyone with a profile, inc/people-directory.php). Apache serves
@@ -573,7 +591,7 @@ def deploy_static(ftp, dry):
     for folder in LISTS:
         with open(os.path.join(HERE, folder, "index.html"), encoding="utf-8") as f:
             html = f.read().replace("../assets/", THEME_ASSETS)
-        pages.append((f"{REMOTE_ROOT}/{folder}/index.html", html))
+        pages.append((f"{REMOTE_ROOT}/{folder}/index.html", for_site(html, REMOTE_ROOT)))
         # the security headers WordPress sends, which Apache's static files would miss (#6449)
         with open(os.path.join(HERE, folder, ".htaccess"), encoding="utf-8") as f:
             pages.append((f"{REMOTE_ROOT}/{folder}/.htaccess", f.read()))
@@ -597,9 +615,25 @@ def deploy_static(ftp, dry):
     return len(pages)
 
 
+def build_number(sha):
+    """The number of commits up to `sha`, as text, or "" when it can't be known (pure of the network).
+
+    This is the number the board stores on a card as "merged in version" (186 for 71d3d85), so it can
+    compare the two. A shallow clone would count 1 and look older than every card: then no number."""
+    def git(*args):
+        r = subprocess.run(["git", "-C", REPO, *args], capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    if git("rev-parse", "--is-shallow-repository") != "false":
+        return ""
+    count = git("rev-list", "--count", sha, "--")
+    return count if count.isdigit() else ""
+
+
 def version_info(now=None):
-    """What /version.json says about this deploy (card #7145). The board reads "commit" (also as
-    "version") to see which merged work the test site runs, and moves cards to testing by itself."""
+    """What /version.json says about this deploy (card #7145). The board compares "version" with the
+    number on a card ("needs >= 186") to see which merged work the site runs, and moves cards to
+    testing by itself; a commit hash there read as "running unknown" and left them all waiting.
+    "commit" is the full hash, for people and for prod_gate.py."""
     sha = commit_sha()
     branch = os.environ.get("GITHUB_REF_NAME") or subprocess.run(
         ["git", "-C", REPO, "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True).stdout.strip()
@@ -607,7 +641,7 @@ def version_info(now=None):
     if os.environ.get("GITHUB_RUN_ID") and os.environ.get("GITHUB_REPOSITORY"):
         run = f"{os.environ.get('GITHUB_SERVER_URL', 'https://github.com')}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
     when = (now or datetime.datetime.now(datetime.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return {"version": sha, "commit": sha, "branch": branch or "unknown", "deployed_at": when, "theme": THEME_SLUG, "run": run}
+    return {"version": build_number(sha) or sha, "commit": sha, "branch": branch or "unknown", "deployed_at": when, "theme": THEME_SLUG, "run": run}
 
 
 def publish_version(ftp, dry, restored=False):

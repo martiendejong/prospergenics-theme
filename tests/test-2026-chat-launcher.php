@@ -56,6 +56,7 @@ ok( (bool) preg_match( '#body\.launcher-compact \.co-embed-close \{ min-width: (
 ok( false !== strpos( $home, "vv.addEventListener('resize', fit);" ) && false !== strpos( $home, "vv.addEventListener('scroll', fit);" ), 'the keyboard values follow visualViewport resize and scroll' );
 ok( false !== strpos( $home, "rootStyle.setProperty('--co-kb', (zoomed ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))) + 'px');" ), '--co-kb is the space under the visual viewport, 0 while pinch-zoomed' );
 ok( false !== strpos( $home, "rootStyle.setProperty('--co-vv-top'," ), '--co-vv-top is set too' );
+ok( false !== strpos( $home, "if (viewport && /iPhone|iPad|iPod/.test(navigator.userAgent)) viewport.content += ', maximum-scale=1';" ) && 1 === preg_match( '#<meta name="viewport" content="width=device-width, initial-scale=1(\.0)?"#', $home ), 'an iPhone does not zoom in on the chat\'s small text box; nobody else\'s pinch zoom is limited' );
 ok( false !== strpos( $home, '@media (min-width: 561px){' . "\n    .co-embed-panel { bottom: 200px !important; height: min(560px, calc(100vh - 232px)) !important; }" ), 'desktop: the panel rule is unchanged' );
 
 echo "Minimise the launcher (#7759)\n";

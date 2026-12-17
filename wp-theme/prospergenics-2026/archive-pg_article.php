@@ -64,9 +64,9 @@ get_header();
   <?php elseif ( $pga_none ) : ?>
     <?php // never a link back to this page (audit NAV-9, UX-7): a real next step instead ?>
     <div class="pga-empty">
-      <p>No articles yet. Our members are writing the first ones. Take the value test for a personal next step, or tell us what you would like to read about.</p>
+      <p>No articles yet. Our members are writing the first ones. Until then, read the stories and lessons on our blog, or tell us what you would like to read about.</p>
       <p class="pga-empty-actions">
-        <a class="pga-btn" href="<?php echo esc_url( home_url( '/#value-test' ) ); ?>">Take the value test</a>
+        <a class="pga-btn" href="<?php echo esc_url( home_url( '/blog/' ) ); ?>">Read the blog</a>
         <a class="pga-btn pga-btn-ghost" href="<?php echo esc_url( prospergenics_2026_contact_url( 'Something else' ) ); ?>">Tell us what to write about</a>
       </p>
     </div>

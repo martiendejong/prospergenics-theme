@@ -34,10 +34,24 @@ define( 'ABSPATH', __DIR__ . '/' );
 define( 'YEAR_IN_SECONDS', 365 * 24 * 3600 );
 $GLOBALS['_hooks'] = array();
 function add_action( $hook, $cb, $prio = 10 ) { $GLOBALS['_hooks'][] = array( 'add', $hook, $cb ); }
-function add_filter( $hook, $cb, $prio = 10 ) { $GLOBALS['_hooks'][] = array( 'add', $hook, $cb ); }
+function add_filter( $hook, $cb, $prio = 10 ) { $GLOBALS['_hooks'][] = array( 'add', $hook, $cb, $prio ); }
 function remove_action( $hook, $cb, $prio = 10 ) { $GLOBALS['_hooks'][] = array( 'remove', $hook, $cb ); }
 function remove_filter( $hook, $cb, $prio = 10 ) { $GLOBALS['_hooks'][] = array( 'remove', $hook, $cb ); }
-function apply_filters( $hook, $value ) { return $value; }
+function apply_filters( $hook, $value ) { // only the page text a template hands over runs for real
+	if ( 'prospergenics_2026_route_meta' !== $hook ) { return $value; }
+	return null === q( '_route_meta' ) ? $value : q( '_route_meta' );
+}
+/** Run the theme's callbacks on one filter, in priority order, as WordPress does. */
+function run_filter( $hook, $value, array $extra = array() ) {
+	$cbs = array();
+	foreach ( $GLOBALS['_hooks'] as $i => $h ) {
+		if ( 'add' === $h[0] && $hook === $h[1] ) { $cbs[] = array( isset( $h[3] ) ? $h[3] : 10, $i, $h[2] ); }
+	}
+	foreach ( $extra as $i => $e ) { $cbs[] = array( $e[0], 10000 + $i, $e[1] ); }
+	usort( $cbs, function ( $a, $b ) { return $a[0] === $b[0] ? $a[1] - $b[1] : $a[0] - $b[0]; } );
+	foreach ( $cbs as $c ) { $value = call_user_func( $c[2], $value ); }
+	return $value;
+}
 function home_url( $path = '' ) { return 'https://prospergenics.com' . $path; }
 function get_template_directory_uri() { return 'https://prospergenics.com/wp-content/themes/prospergenics-2026'; }
 function wp_strip_all_tags( $s ) { return strip_tags( $s ); }
@@ -68,6 +82,7 @@ $GLOBALS['_q'] = array();
 function q( $k ) { return isset( $GLOBALS['_q'][ $k ] ) ? $GLOBALS['_q'][ $k ] : null; }
 function is_post_type_archive( $pt ) { return q( '_archive' ) === $pt; }
 function is_page( $slug ) { return q( '_page' ) === $slug; }
+function is_paged() { return (bool) q( '_paged' ); }
 function is_home() { return (bool) q( '_home' ); }
 function is_singular( $t = '' ) { return (bool) q( '_singular' ); }
 function get_queried_object() { return (object) array( 'ID' => 8, 'post_name' => q( '_page' ) ); }
@@ -245,11 +260,11 @@ ok( substr_count( $seo_src, 'prospergenics_2026_is_homepage_request() )' ) >= 2,
 
 echo "Section pages: description and sharing tags (card #7224)\n";
 // /contact/ and /register/ had no description; /courses/ and /projects/ no og/twitter tags.
-// /blog/ is now a 301 redirect to /articles/ (card #6537) so it no longer needs section-page SEO.
 $want = array( 'description', 'og:title', 'og:description', 'og:url', 'og:image', 'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image' );
 $cases = array(
 	'/contact/ (template page)'           => array( array( '_page' => 'contact', '_singular' => true ), '/contact/', 'contact', 'Contact — ProsperGenics', 'https://prospergenics.com/contact/' ),
 	'/contact/ (no WordPress page)'       => array( array(), '/contact/', 'contact', 'Contact — ProsperGenics', 'https://prospergenics.com/contact/' ),
+	'/blog/'                              => array( array( '_page' => 'blog', '_singular' => true ), '/blog/', 'blog', 'Blog — ProsperGenics', 'https://prospergenics.com/blog/' ),
 	'/register/'                          => array( array( '_route' => 'register' ), '/register/', 'register', 'Create your member account — ProsperGenics', 'https://prospergenics.com/register/' ),
 	'/courses/'                           => array( array( '_archive' => 'pg_course' ), '/courses/?level=beginner', 'courses', 'Courses — ProsperGenics', 'https://prospergenics.com/courses/' ),
 	'/projects/'                          => array( array( '_archive' => 'pg_project' ), '/projects/page/2/', 'projects', 'Projects — ProsperGenics', 'https://prospergenics.com/projects/' ),
@@ -282,6 +297,34 @@ $GLOBALS['_front'] = true;
 $_SERVER['REQUEST_URI'] = '/';
 ok( '' === prospergenics_2026_section_page(), 'the posts list on the front page is not /blog/' );
 $GLOBALS['_q'] = array(); $GLOBALS['_front'] = false;
+
+echo "Pages the theme serves itself, and what Yoast gets for them on production (17 Dec 2026)\n";
+// /people/, /experts/lessy/, /companies/ ... have no WordPress page: without our text Yoast titled all of them "Prospergenics"
+$_SERVER['REQUEST_URI'] = '/people/';
+$GLOBALS['_q'] = array( '_route_meta' => array( 'title' => 'People - ProsperGenics', 'description' => str_repeat( 'Everyone with a profile. ', 20 ), 'path' => '/people/' ) );
+$m = prospergenics_2026_current_meta();
+ok( 'People - ProsperGenics' === $m['title'] && 'https://prospergenics.com/people/' === $m['url'] && false !== strpos( $m['image'], '/assets/og-image.jpg' ) && mb_strlen( $m['description'] ) <= 155, 'a template names its title, text and path; the text is cut to length, the image is the site\'s' );
+ok( $m['description'] === run_filter( 'wpseo_metadesc', '' ) && $m['description'] === run_filter( 'wpseo_opengraph_desc', '' ), 'Yoast gets that description where it has none' );
+ok( 'Written in Yoast' === run_filter( 'wpseo_metadesc', 'Written in Yoast' ), 'a description an editor wrote in Yoast stays' );
+ok( 'People - ProsperGenics' === run_filter( 'wpseo_opengraph_title', '' ) && 'https://prospergenics.com/people/' === run_filter( 'wpseo_canonical', '' ) && 'https://prospergenics.com/people/' === run_filter( 'wpseo_opengraph_url', '' ), 'and the sharing title, canonical and URL' );
+$GLOBALS['_q'] = array( '_archive' => 'pg_course' );
+$_SERVER['REQUEST_URI'] = '/courses/';
+ok( 'Courses — ProsperGenics' === run_filter( 'wpseo_title', 'Courses Archive - Prospergenics' ), '/courses/ is no longer "Courses Archive"' );
+ok( 'https://prospergenics.com/courses/page/2/' === run_filter( 'wpseo_canonical', 'https://prospergenics.com/courses/page/2/' ), 'a canonical Yoast already has stays (page 2)' );
+$GLOBALS['_q']['_paged'] = true;
+ok( 'Courses Archive - Page 2 of 3' === run_filter( 'wpseo_title', 'Courses Archive - Page 2 of 3' ), 'page 2 keeps Yoast\'s title with the page number' );
+$GLOBALS['_q'] = array( '_page' => 'privacy-policy', '_singular' => true );
+$_SERVER['REQUEST_URI'] = '/privacy-policy/';
+ok( 'Privacy policy - Prospergenics' === run_filter( 'wpseo_title', 'Privacy policy - Prospergenics' ) && '' === run_filter( 'wpseo_metadesc', '' ), 'an ordinary page is Yoast\'s' );
+$yoast = array( 15, function ( $t ) { return 'Prospergenics'; } ); // Yoast answers at 15, whatever is there
+$ours  = array( 10, function ( $t ) { return 'Finehas Lesiamon - AI Expert at ProsperGenics'; } );
+ok( 'Finehas Lesiamon - AI Expert at ProsperGenics' === run_filter( 'pre_get_document_title', '', array( $ours, $yoast ) ), 'a title set by the template wins from Yoast\'s' );
+ok( 'Prospergenics' === run_filter( 'pre_get_document_title', '', array( $yoast ) ), 'a page without a title of its own keeps Yoast\'s' );
+foreach ( array( 'pg-people.php', 'pg-experts.php', 'pg-companies.php', 'pg-expert-category.php', 'pg-expert-profile.php', 'inc/security-experts/researcher-pages.php', 'inc/security-experts/routes.php' ) as $tpl ) {
+	$tsrc = file_get_contents( $theme . '/' . $tpl );
+	ok( 1 === substr_count( $tsrc, "'prospergenics_2026_route_meta'" ) && strpos( $tsrc, "'prospergenics_2026_route_meta'" ) < strrpos( $tsrc, "get_template_part( 'header' )" ), "$tpl names its sharing text before the header" );
+}
+$GLOBALS['_q'] = array();
 $crs_src = file_get_contents( $theme . '/inc/courses/routing.php' );
 $prj_src = file_get_contents( $theme . '/inc/projects/seo.php' );
 ok( false === strpos( $crs_src, '<meta name="description"' ) && false === strpos( $prj_src, '<meta name="description"' ), '/courses/ and /projects/ print their description once, through inc/seo.php' );

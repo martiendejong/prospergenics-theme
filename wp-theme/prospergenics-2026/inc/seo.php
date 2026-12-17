@@ -130,7 +130,7 @@ function prospergenics_2026_listings_meta( $path ) {
 
 /**
  * The theme's own section pages that have no page text to summarise (card #7224): /contact/ and
- * /blog/ (templates; on test their WordPress page is empty or not there at all), /register/ (a
+ * /blog/ (templates; their WordPress page is empty or not there at all), /register/ (a
  * theme route) and the /courses/ and /projects/ archives. Each gets the intro line it shows under
  * its title as its description, and the full set of sharing tags.
  *
@@ -191,6 +191,31 @@ function prospergenics_2026_section_meta( $key ) {
     );
 }
 
+/**
+ * The sharing text of a page the theme serves without a WordPress page behind it (/people/, /experts/,
+ * /experts/<slug>/, /companies/, /security-researchers/ ...), or an empty array. The template names it
+ * before the header, where it also sets its title:
+ *
+ *     add_filter( 'prospergenics_2026_route_meta', function () {
+ *         return array( 'title' => ..., 'description' => ..., 'path' => '/people/', 'image' => ... );
+ *     } );
+ *
+ * 'image' may be left out (the site's default sharing image) and the description is cut to length.
+ */
+function prospergenics_2026_route_meta() {
+    $m = (array) apply_filters( 'prospergenics_2026_route_meta', array() );
+    if ( empty( $m['title'] ) || empty( $m['path'] ) ) {
+        return array();
+    }
+    return array(
+        'title'       => (string) $m['title'],
+        'description' => prospergenics_2026_summarize( isset( $m['description'] ) ? $m['description'] : '' ),
+        'image'       => ! empty( $m['image'] ) ? (string) $m['image'] : get_template_directory_uri() . '/assets/og-image.jpg',
+        'url'         => home_url( $m['path'] ),
+        'type'        => 'website',
+    );
+}
+
 /** Collect the meta tags for the current request, or an empty array when there are none. */
 function prospergenics_2026_current_meta() {
     if ( prospergenics_2026_is_homepage_request() ) {
@@ -201,6 +226,10 @@ function prospergenics_2026_current_meta() {
     }
     if ( function_exists( 'prospergenics_2026_is_listings_page' ) && prospergenics_2026_is_listings_page() ) {
         return apply_filters( 'prospergenics_2026_listings_share_tags', true ) ? prospergenics_2026_listings_meta( prospergenics_2026_request_path() ) : array();
+    }
+    $route = prospergenics_2026_route_meta();
+    if ( $route ) {
+        return $route;
     }
     $section = prospergenics_2026_section_page();
     if ( '' !== $section ) {
@@ -235,6 +264,10 @@ add_action( 'wp_head', function () {
     echo "\n";
     foreach ( prospergenics_2026_meta_tags( $m ) as $t ) {
         printf( '<meta %s="%s" content="%s" />' . "\n", $t[0], esc_attr( $t[1] ), esc_attr( $t[2] ) );
+    }
+    // WordPress prints a canonical for singular pages only; the theme's own routes need theirs
+    if ( prospergenics_2026_route_meta() ) {
+        printf( '<link rel="canonical" href="%s" />' . "\n", esc_url( $m['url'] ) );
     }
 }, 1 );
 
@@ -354,6 +387,15 @@ add_filter( 'pre_option_seo_god_optimizer_enable_twitter_cards', function ( $v )
 if ( defined( 'WPSEO_VERSION' ) ) {
     add_action( 'wp_head', function () {
         if ( ! prospergenics_2026_is_homepage_request() ) {
+            // Yoast has no image for the theme's own pages and the listings pages: the sharing image only
+            $m = prospergenics_2026_yoast_meta();
+            if ( ! $m && function_exists( 'prospergenics_2026_is_listings_page' ) && prospergenics_2026_is_listings_page() ) {
+                $m = prospergenics_2026_listings_meta( prospergenics_2026_request_path() );
+            }
+            if ( $m && '' !== (string) $m['image'] ) {
+                printf( '<meta property="og:image" content="%s" />' . "\n", esc_url( $m['image'] ) );
+                printf( '<meta name="twitter:image" content="%s" />' . "\n", esc_url( $m['image'] ) );
+            }
             return;
         }
         $meta = prospergenics_2026_front_page_meta();
@@ -373,14 +415,75 @@ if ( defined( 'WPSEO_VERSION' ) ) {
  */
 foreach ( array( 'wpseo_metadesc', 'wpseo_opengraph_desc', 'wpseo_twitter_description' ) as $prospergenics_2026_yoast_filter ) {
     add_filter( $prospergenics_2026_yoast_filter, function ( $description ) {
-        if ( ! prospergenics_2026_is_homepage_request() ) {
-            return $description;
+        if ( prospergenics_2026_is_homepage_request() ) {
+            $meta = prospergenics_2026_front_page_meta();
+            return $meta['description'];
         }
-        $meta = prospergenics_2026_front_page_meta();
-        return $meta['description'];
+        if ( '' !== trim( (string) $description ) ) {
+            return $description; // written by an editor in Yoast
+        }
+        $meta = prospergenics_2026_yoast_meta();
+        return $meta ? $meta['description'] : $description;
     } );
 }
 unset( $prospergenics_2026_yoast_filter );
+
+/**
+ * The pages Yoast knows nothing about, on production only (test has no Yoast; measured 17 Dec 2026).
+ * The theme serves /people/, /experts/, /companies/, /contact/ and others without a WordPress page
+ * behind them, so Yoast had no title for them and every one was just "Prospergenics", without a
+ * description or a canonical; the archives read "Articles Archive - Prospergenics". This is the text
+ * Yoast gets for them: what the theme prints itself where no SEO plugin runs. Singular pages other
+ * than the section pages stay Yoast's.
+ *
+ * @return array title, description, image, url, type; or empty
+ */
+function prospergenics_2026_yoast_meta() {
+    $m = prospergenics_2026_route_meta();
+    if ( ! $m && function_exists( 'prospergenics_articles_is_listing' ) && prospergenics_articles_is_listing() ) {
+        $m = prospergenics_articles_current_meta();
+        $m['title'] .= ' — ProsperGenics';
+    }
+    if ( ! $m && '' !== prospergenics_2026_section_page() ) {
+        $m = prospergenics_2026_section_meta( prospergenics_2026_section_page() );
+    }
+    return $m;
+}
+
+foreach ( array( 'wpseo_title', 'wpseo_opengraph_title' ) as $prospergenics_2026_yoast_filter ) {
+    add_filter( $prospergenics_2026_yoast_filter, function ( $title ) {
+        $meta = is_paged() ? array() : prospergenics_2026_yoast_meta(); // "Page 2 of 6" is Yoast's
+        return $meta ? $meta['title'] : $title;
+    } );
+}
+foreach ( array( 'wpseo_canonical', 'wpseo_opengraph_url' ) as $prospergenics_2026_yoast_filter ) {
+    add_filter( $prospergenics_2026_yoast_filter, function ( $url ) {
+        $meta = '' === trim( (string) $url ) ? prospergenics_2026_yoast_meta() : array();
+        return $meta ? $meta['url'] : $url;
+    } );
+}
+unset( $prospergenics_2026_yoast_filter );
+
+/**
+ * A template's own title wins from Yoast's. The templates name their title on
+ * 'pre_get_document_title' at priority 10; Yoast answers the same filter at 15 whatever is there, so
+ * /experts/lessy/ was titled "Prospergenics" on production. Remember ours just before, put it back after.
+ */
+function prospergenics_2026_template_title( $title = null ) {
+    static $own = '';
+    if ( null !== $title ) {
+        $own = (string) $title;
+    }
+    return $own;
+}
+add_filter( 'pre_get_document_title', function ( $title ) {
+    prospergenics_2026_template_title( $title );
+    return $title;
+}, 14 );
+add_filter( 'pre_get_document_title', function ( $title ) {
+    $own = prospergenics_2026_template_title();
+    return '' !== $own ? $own : $title;
+}, 16 );
 
 /**
  * Noindex author archives, category archives, and duplicate/low-value WP pages.
