@@ -42,6 +42,8 @@ def convert(html, asset_prefix):
     if not found:
         raise SystemExit("<body> line not found")
     html = html.replace("</body>", "<?php wp_footer(); ?>\n</body>", 1)
+    # The ProsperGenics Daily teaser (pg-news plugin): marker in index.html -> action hook (no output without the plugin)
+    html = re.sub(r"<!-- PG_NEWS_FRONT[^>]*?-->", "<?php do_action('pg_news_front'); ?>", html)
     # asset URLs -> theme directory (src/href/CSS url()/JS string literals)
     html = html.replace("https://test.prospergenics.com/assets/", f"{TPL}/assets/")
     html = html.replace(f"'{asset_prefix}assets/", f"'{TPL}/assets/")

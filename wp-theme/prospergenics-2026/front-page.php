@@ -1198,6 +1198,7 @@
       </div>
     </div>
   </section>
+  <?php do_action('pg_news_front'); ?>
 
   <!-- VALUE TEST · five open questions, analysed by the CoachOS 'value-test' context on the
        prospergenics tenant (coaching.martiendejong.nl); everyone comes out valuable, each in
