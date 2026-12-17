@@ -26,7 +26,7 @@ and the owner still have to provide. Card 6473, audit ARC-17 / ARC-18.
 | Backup before | the live theme (artifact `theme-backup-<sha>`, 30 days) | **database** and **uploads** (encrypted artifacts `production-db-<sha>`, `production-uploads-<sha>`) and the live theme (`production-theme-backup-<sha>`), all 30 days |
 | After | smoke check, alert issue *Deploy to test failing* | smoke check compared with the one before the upload; alert issue *Deploy to production failing* |
 | Rollback | the theme artifact, `--theme-dir` (below) | the same with `--target production --confirm prospergenics.com`; database: import the dump |
-| Says what runs | `/version.json` | `/version.json` (`"run"` is the workflow run; `null` = deployed by hand) |
+| Says what runs | `/version.json` | `/version.json` (`"version"` is the number of commits up to the deployed one, which the task board compares with a card's "merged in version"; `"commit"` is the SHA; `"run"` is the workflow run, `null` = deployed by hand) |
 
 What `/version.json` showed on 19 Nov: both sites run `f59324f` (deployed 17 Nov 03:55 and 03:57 UTC,
 `"run": null`, so by hand), and CI **failed** on that commit (the site-chrome and scroll-fade sync tests;

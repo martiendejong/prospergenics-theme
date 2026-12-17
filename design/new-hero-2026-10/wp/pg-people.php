@@ -10,6 +10,13 @@ $people = prospergenics_people_all();
 add_filter( 'pre_get_document_title', function () {
 	return 'People - ProsperGenics';
 } );
+add_filter( 'prospergenics_2026_route_meta', function () {
+	return array(
+		'title'       => 'People - ProsperGenics',
+		'description' => 'Everyone with a profile on ProsperGenics: the founders and team, experts, security researchers and members. Read their story and what they contribute.',
+		'path'        => '/people/',
+	);
+} );
 
 $itemlist = array(
 	'@context'        => 'https://schema.org',

@@ -117,7 +117,7 @@ function prospergenics_2026_redirect_duplicates( $text ) {
 }
 
 /**
- * Old member profile URLs: /members/<slug>/ and /team_member/<slug>/ go to /people/<slug>/ when
+ * Old member profile URLs: /members/<slug>/, /team_member/<slug>/ and /community/<slug>/ go to /people/<slug>/ when
  * that static profile exists, so a mistyped name still 404s instead of bouncing to nothing.
  *
  * @return string|null
@@ -128,7 +128,7 @@ function prospergenics_2026_profile_redirect( $request_path, $people_dir ) {
         'martien-de-jong' => 'martien',
         'frank-kobaai'    => 'frank',
     );
-    if ( preg_match( '#^(?:members|team_member)/([a-z0-9-]+)$#', prospergenics_2026_normalize_path( $request_path ), $m ) ) {
+    if ( preg_match( '#^(?:members|team_member|community)/([a-z0-9-]+)$#', prospergenics_2026_normalize_path( $request_path ), $m ) ) {
         $slug = isset( $profile_slugs[ $m[1] ] ) ? $profile_slugs[ $m[1] ] : $m[1];
         if ( file_exists( rtrim( $people_dir, '/' ) . '/' . $slug . '/index.html' ) ) {
             return '/people/' . $slug . '/';
@@ -180,6 +180,8 @@ function prospergenics_2026_legacy_page_rules() {
  *   - /team_member/<slug>/: the old site's profile post type, which this site doesn't have, so
  *     WordPress read /team_member/lessy/ as the media attachment "lessy" (Lessy.jpeg); it goes to
  *     /people/<slug>/ when that profile exists, as on production;
+ *   - /community/<slug>/ (card #6519): the stories are one page, but WordPress guessed a photo or a
+ *     2025 blog post for a name under it; it goes to /people/<slug>/ too;
  *   - a person URL with a feed or embed ending (/martien/feed/, /people/lessy/feed/,
  *     /team_member/lessy/feed/rss2/), which WordPress also landed on the photo: the person's page.
  *     The URL without the ending is a person URL when a person rule names it, it is a
@@ -192,7 +194,7 @@ function prospergenics_2026_legacy_page_rules() {
 function prospergenics_2026_person_url_target( $request_path, array $person_rules, $people_dir ) {
     $path = prospergenics_2026_normalize_path( $request_path );
     $base = preg_replace( '#/(?:feed(?:/(?:feed|rdf|rss|rss2|atom))?|rdf|rss|rss2|atom|embed|trackback)$#', '', $path );
-    if ( 0 === strpos( $base, 'team_member/' ) ) {
+    if ( preg_match( '#^(?:team_member|community)/#', $base ) ) {
         return prospergenics_2026_profile_redirect( $base, $people_dir );
     }
     if ( $base === $path || '' === $base ) {
@@ -261,14 +263,14 @@ add_filter( 'redirect_canonical', function ( $redirect_url, $requested_url ) {
 }, 20, 2 );
 
 /**
- * Whether a path is a person URL (pure): under /people/, /team_member/, /members/ or /author/, or
+ * Whether a path is a person URL (pure): under /people/, /team_member/, /members/, /community/ or /author/, or
  * starting with a one-part person rule's old path (/martien/..., /lessy-2/...).
  *
  * @param array $person_rules The rules from person-redirects.txt.
  */
 function prospergenics_2026_is_person_path( $path, array $person_rules ) {
     $first = strtok( prospergenics_2026_normalize_path( $path ), '/' );
-    return false !== $first && ( in_array( $first, array( 'people', 'team_member', 'members', 'author' ), true ) || isset( $person_rules[ $first ] ) );
+    return false !== $first && ( in_array( $first, array( 'people', 'team_member', 'members', 'community', 'author' ), true ) || isset( $person_rules[ $first ] ) );
 }
 
 /**

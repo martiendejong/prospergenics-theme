@@ -437,11 +437,14 @@ function prospergenics_2026_tool_try_live_html( $slug, array $attrs, $embed ) {
  * Phones: keep the chat panel above the on-screen keyboard (#8078, as the homepage's launcher script
  * does). The keyboard shrinks the visual viewport, not the layout viewport the fixed panel is placed
  * in; the .co-embed-panel phone rule in tool-demo.css reads these two values. Ignored while
- * pinch-zoomed.
+ * pinch-zoomed. And keep an iPhone from zooming the page in by itself on the chat's small text box
+ * (maximum-scale=1, iOS only; pinch zoom keeps working there), see the homepage's script.
  */
 function prospergenics_2026_tool_try_live_script() {
     return '<script id="prospergenics-try-live-js">' . "\n"
         . "(function () {\n"
+        . "  var viewport = document.querySelector('meta[name=\"viewport\"]');\n"
+        . "  if (viewport && /iPhone|iPad|iPod/.test(navigator.userAgent)) viewport.content += ', maximum-scale=1';\n"
         . "  var vv = window.visualViewport;\n"
         . "  if (!vv) return;\n"
         . "  var root = document.documentElement.style;\n"

@@ -2095,6 +2095,12 @@
       // Phones: keep the chat panel above the on-screen keyboard (#8078). The keyboard shrinks the visual
       // viewport, not the layout viewport the fixed panel is placed in; the .co-embed-panel phone rule
       // reads these two values. Ignored while pinch-zoomed.
+      // An iPhone also zooms the page in by itself when a text box has letters under 16px, as the chat's has
+      // (CoachOS' own frame, out of reach of our CSS): the panel ran off the right edge, its close button
+      // with it, also after typing. maximum-scale=1 stops only that; iOS ignores it for pinch zoom. Not on
+      // Android, where it would take pinch zoom away.
+      const viewport = document.querySelector('meta[name="viewport"]');
+      if (viewport && /iPhone|iPad|iPod/.test(navigator.userAgent)) viewport.content += ', maximum-scale=1';
       const vv = window.visualViewport;
       if (vv) {
         const rootStyle = document.documentElement.style;

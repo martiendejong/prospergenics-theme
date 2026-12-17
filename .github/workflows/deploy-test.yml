@@ -39,6 +39,8 @@ jobs:
     environment: test
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # /version.json counts the commits; the board compares that number
 
       - name: Run tests before deploying
         run: |
