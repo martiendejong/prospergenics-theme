@@ -257,6 +257,36 @@ function prospergenics_profiles_grant( WP_User $member, $type ) {
 /* ───────────────────────── the member's side ───────────────────────── */
 
 /**
+ * On the member's own profile (card #6458): a way to each request form, or where their request
+ * stands. Empty when they already may do both. Only for the profile's owner; the form itself stays
+ * on the page it is about.
+ */
+function prospergenics_profiles_application_links( $user_id ) {
+    $items = '';
+    foreach ( prospergenics_profiles_application_types() as $type => $t ) {
+        $status = prospergenics_profiles_application_status( $user_id, $type );
+        if ( 'granted' === $status['state'] ) {
+            continue;
+        }
+        $url = home_url( $t['back'] ) . '#pg-apply-' . $type . '-h';
+        if ( 'open' === $status['state'] ) {
+            $items .= '<li><a class="pgp-btn" href="' . esc_url( $url ) . '">' . esc_html( $t['button'] ) . '</a></li>';
+        } else {
+            $text   = 'pending' === $status['state']
+                ? 'Your request to ' . $t['doing'] . ' is with the ProsperGenics team.'
+                : 'You can ask again to ' . $t['doing'] . ' from ' . wp_date( 'j F Y', $status['retry_at'] ) . '.';
+            $items .= '<li><a href="' . esc_url( $url ) . '">' . esc_html( $text ) . '</a></li>';
+        }
+    }
+    if ( '' === $items ) {
+        return '';
+    }
+    return '<section class="pgp-section pgp-apply" aria-labelledby="pgp-apply-h"><h2 id="pgp-apply-h">Write or teach</h2>'
+        . '<p class="pgp-hint">Share what you know with the community. The ProsperGenics team reads every request.</p>'
+        . '<ul style="list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center">' . $items . '</ul></section>';
+}
+
+/**
  * The request box for a page that refuses the member: the form, "we have your request", or "you
  * can ask again on …". Empty for visitors and for members who already may.
  *

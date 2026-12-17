@@ -34,6 +34,11 @@ function get_user_meta( $id, $key, $single = false ) { return isset( $GLOBALS['_
 function register_post_type( $type, $args ) { $GLOBALS['_cpts'][ $type ] = $args; }
 function register_taxonomy( $tax, $types, $args ) { $GLOBALS['_taxes'][ $tax ] = $args; }
 function register_post_meta() {}
+function home_url( $path = '' ) { return 'https://example.test' . $path; }
+function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
+function esc_url( $s ) { return (string) $s; }
+function wp_date( $format, $ts ) { return gmdate( $format, $ts ); }
+function user_can( $id, $cap ) { return ! empty( $GLOBALS['_user_caps'][ $id ][ $cap ] ); }
 
 require $theme . '/inc/profiles/helpers.php';
 require $theme . '/inc/profiles/applications.php';
@@ -102,6 +107,18 @@ ok( false !== strpos( $roles, "array( 'upload_files' ) : array( 'do_not_allow' )
 ok( false !== strpos( $src( 'inc/account.php' ), "array( 'edit_posts', 'edit_pg_articles' )" ), 'writers count as content staff: they reach the block editor' );
 ok( false !== strpos( $src( 'inc/articles/views/mine.php' ), "current_user_can( 'edit_pg_articles' )" ) && false !== strpos( $src( 'inc/articles/views/mine.php' ), "prospergenics_profiles_application_box( 'write', 'pga-btn' )" ), '/articles/mine/ checks the article capability and offers "Apply to write"' );
 ok( false !== strpos( $src( 'inc/profiles/privacy.php' ), "array( 'edit_posts', 'edit_pg_articles', 'edit_pg_courses' )" ), 'writers and instructors cannot delete their account (and their content) themselves' );
+
+echo "Apply from your own profile (card #6458)\n";
+$links = prospergenics_profiles_application_links( 61 );
+ok( false !== strpos( $links, 'href="https://example.test/articles/mine/#pg-apply-write-h">Apply to write</a>' ) && false !== strpos( $links, 'href="https://example.test/instructor/dashboard/#pg-apply-teach-h">Apply to teach</a>' ), 'a member sees a way to both request forms' );
+$GLOBALS['_meta'][62] = array( prospergenics_profiles_application_key( 'write' ) => array( 'status' => 'pending', 'submitted' => time() ), prospergenics_profiles_application_key( 'teach' ) => array( 'status' => 'declined', 'decided' => time() ) );
+$links = prospergenics_profiles_application_links( 62 );
+ok( false === strpos( $links, 'Apply to' ) && false !== strpos( $links, 'Your request to write articles is with the ProsperGenics team.' ) && false !== strpos( $links, 'You can ask again to teach courses from ' . gmdate( 'j F Y', time() + 30 * DAY_IN_SECONDS ) . '.' ), 'one open request per type; after a decline the date to ask again' );
+$GLOBALS['_user_caps'][63] = array( 'edit_pg_articles' => true );
+$links = prospergenics_profiles_application_links( 63 );
+ok( false === strpos( $links, 'Apply to write' ) && false !== strpos( $links, 'Apply to teach' ), 'a writer is only offered teaching' );
+$ptpl = $src( 'pg-profile.php' );
+ok( 1 === substr_count( $ptpl, 'prospergenics_profiles_application_links(' ) && (bool) preg_match( '#if \( \$is_owner \) :\s+\$notes = (?:(?!endif).)*prospergenics_profiles_application_links\( \$owner->ID \)#s', str_replace( array( '<?php endforeach; ?>' ), '', $ptpl ) ), 'on the profile for its owner only' );
 
 echo "Approved instructors (ARC-8)\n";
 require $theme . '/inc/courses/data-model.php';
