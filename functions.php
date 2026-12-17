@@ -1339,6 +1339,28 @@ function prospergenics_speakable_selectors( $selectors ) {
 add_filter( 'seo_god_schema_speakable_selectors', 'prospergenics_speakable_selectors' );
 
 /**
+ * Append a Tools section to the SEO God llms.txt (task 9823).
+ *
+ * Idempotent: no-op when ## Tools is already present. Inserts before
+ * ## Programs so the section order is Tools → Programs → About.
+ */
+function prospergenics_llms_txt_tools_section( string $content ): string {
+	if ( str_contains( $content, '## Tools' ) ) {
+		return $content;
+	}
+	$tools = "\n## Tools\n\n"
+		. "- [Jengo - Autonomous AI Development Agent](https://martiendejong.nl/jengo-portfolio/)\n"
+		. "- [SEO God - AI Visibility and SEO Platform](https://seogod.promotiemeester.nl/)\n"
+		. "- [CoachOS - Coaching Platform](https://prospergenics.com/tools/coachos/)\n";
+
+	if ( str_contains( $content, '## Programs' ) ) {
+		return str_replace( '## Programs', $tools . '## Programs', $content );
+	}
+	return rtrim( $content ) . "\n" . $tools;
+}
+add_filter( 'seo_god_llms_txt_content', 'prospergenics_llms_txt_tools_section' );
+
+/**
  * Include Contact Form Handler
  */
 require get_template_directory() . '/inc/contact-form-handler.php';
