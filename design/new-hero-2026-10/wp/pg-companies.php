@@ -32,7 +32,7 @@ add_action( 'wp_head', function () use ( $itemlist ) {
 
 get_template_part( 'header' );
 ?>
-<main id="main" class="pg-inner pg-companies">
+<div class="pg-inner pg-companies">
   <section class="l-hero l-hero--experts">
     <div class="wrap">
       <p class="eyebrow"><span class="dot"></span>Companies of ProsperGenics</p>
@@ -64,7 +64,7 @@ get_template_part( 'header' );
       <?php endforeach; ?>
     </div>
   </section>
-</main>
+</div>
 <style>
   .pg-companies .pgc-group { font-family: 'Gabarito', sans-serif; font-weight: 800; font-size: clamp(22px, 2.6vw, 28px); margin: 40px 0 18px; scroll-margin-top: 90px; }
   .pg-companies .pgc-group:first-child { margin-top: 8px; }

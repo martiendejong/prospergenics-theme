@@ -30,7 +30,7 @@ add_filter( 'pre_get_document_title', function () {
 
 get_template_part( 'header' );
 ?>
-<main id="main" class="pg-inner pg-profile">
+<div class="pg-inner pg-profile">
   <div class="pf-wrap">
     <h1>Your Expert Listing</h1>
 
@@ -91,5 +91,5 @@ get_template_part( 'header' );
 
     <p class="pf-hint">Your listing is reviewed before it appears in the directory. After approval it will be accessible at <code>/experts/<?php echo esc_html( strtolower( wp_get_current_user()->user_login ) ); ?>/</code>.</p>
   </div>
-</main>
+</div>
 <?php get_template_part( 'footer' ); ?>
