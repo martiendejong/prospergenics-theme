@@ -134,3 +134,36 @@ function prospergenics_profiles_public_url_for( $url, $user_id ) {
 }
 add_filter( 'prospergenics_articles_author_url', 'prospergenics_profiles_public_url_for', 10, 2 );
 add_filter( 'prospergenics_courses_instructor_profile_url', 'prospergenics_profiles_public_url_for', 10, 2 );
+
+/**
+ * One-time migration (CON-11): auto-link existing WordPress users to their /people/ entry by
+ * matching their /in/ slug against sanitize_title(person.name) from people.json. Runs on init
+ * priority 22, once per site. Administrators can override or correct via the wp-admin user
+ * screen. New users are linked at first profile visit if their name matches; this covers only
+ * those who already had accounts before the meta was introduced.
+ */
+function prospergenics_profiles_migrate_people_links() {
+    if ( get_option( '_pg_people_links_v1' ) ) {
+        return;
+    }
+    $people = prospergenics_2026_people();
+    $by_name = array();
+    foreach ( $people as $slug => $p ) {
+        $name_key = sanitize_title( (string) $p['name'] );
+        if ( '' !== $name_key && ! isset( $by_name[ $name_key ] ) ) {
+            $by_name[ $name_key ] = $slug;
+        }
+    }
+    $user_ids = get_users( array( 'fields' => 'ID', 'number' => 1000, 'count_total' => false ) );
+    foreach ( $user_ids as $user_id ) {
+        if ( '' !== (string) get_user_meta( (int) $user_id, '_pg_people_slug', true ) ) {
+            continue;
+        }
+        $in_slug = prospergenics_profiles_slug( (int) $user_id );
+        if ( '' !== $in_slug && isset( $by_name[ $in_slug ] ) ) {
+            update_user_meta( (int) $user_id, '_pg_people_slug', $by_name[ $in_slug ] );
+        }
+    }
+    update_option( '_pg_people_links_v1', time(), true );
+}
+add_action( 'init', 'prospergenics_profiles_migrate_people_links', 22 );
