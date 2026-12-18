@@ -346,7 +346,7 @@ function prospergenics_2026_listings_cta_subject( $label, $path ) {
     if ( isset( $by_label[ $key ] ) ) {
         return $by_label[ $key ];
     }
-    $by_section = array( 'services' => 'Services for my organisation', 'tools' => 'Tools', 'partners' => 'Partnership', 'vacancies' => 'Joining the community' );
+    $by_section = array( 'services' => 'Services for my organisation', 'tools' => 'Tools', 'partners' => 'Partnership', 'members' => 'Joining the community', 'vacancies' => 'Joining the community' );
     $section    = strtok( trim( (string) $path, '/' ), '/' );
     return isset( $by_section[ $section ] ) ? $by_section[ $section ] : 'Something else';
 }
@@ -411,12 +411,16 @@ function prospergenics_2026_listings_takeover( $html, $path, array $chrome ) {
         $out
     );
 
-    // "Become a partner" on a partner's page is about us, but led to that partner's own website (card
-    // #6527; the site stays linked as the "Website" fact): the contact form, in the same tab.
+    // Active partner pages: "Become a partner" led to that partner's own website (audit NAV-5; the
+    // site stays linked as the "Website" fact). Rename to "Visit <partner> →" so the link is honest.
+    // Excludes the site's own domain (already rewritten above) to avoid matching the contact form URL.
+    $_pg_title  = preg_match( '#<h1[^>]*>\s*(.*?)\s*</h1>#s', $out, $_pg_t ) ? trim( wp_strip_all_tags( html_entity_decode( $_pg_t[1], ENT_QUOTES, 'UTF-8' ) ) ) : '';
+    $_not_home  = preg_quote( (string) parse_url( home_url(), PHP_URL_HOST ), '#' );
     $out = preg_replace_callback(
-        '#<a class="facts-cta" href="https?://[^"]*"[^>]*>(\s*Become a partner.*?)</a>#si',
-        function ( $m ) {
-            return '<a class="facts-cta" href="' . esc_url( prospergenics_2026_contact_url( 'Partnership' ) ) . '">' . $m[1] . '</a>';
+        '#<a class="facts-cta" href="(https?://(?!' . $_not_home . ')[^"]*)"([^>]*)>\s*Become a partner.*?</a>#si',
+        function ( $m ) use ( $_pg_title ) {
+            $label = $_pg_title ? 'Visit ' . $_pg_title . ' →' : 'Visit partner →';
+            return '<a class="facts-cta" href="' . esc_url( $m[1] ) . '"' . $m[2] . '>' . esc_html( $label ) . '</a>';
         },
         $out
     );
