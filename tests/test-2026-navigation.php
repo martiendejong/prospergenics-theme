@@ -306,20 +306,25 @@ ok( false === strpos( $outs['member-detail'], '<span class="fl">See also</span>'
 $tool_page = str_replace( '/services/coachos/', '/tools/coachos/', $buffer_service = substr( $sp = file_get_contents( __DIR__ . '/fixtures/jengo-listings/service-detail.html' ), 0, strpos( $sp, '<script type="speculationrules">' ) ) );
 $tool_out  = prospergenics_2026_listings_takeover( $tool_page, '/tools/coachos/', $chrome );
 ok( false !== strpos( $tool_out, '<span class="fl">See also</span><a href="' . TEST_HOME . '/services/coachos/">CoachOS as a service for your organisation</a>' ), '/tools/coachos/ links /services/coachos/' );
-// A partner's page: "Become a partner" led to that partner's own website (card #6527)
+// Active partner pages: "Become a partner" led to that partner's own website (audit NAV-5)
 $partner_page = preg_replace( '#<a class="facts-cta"[^>]*>Discuss your project →</a>#', '<a class="facts-cta" href="https://partner.example" target="_blank" rel="noopener">Become a partner →</a>', $buffer_service );
 ok( $partner_page !== $buffer_service, 'the partner fixture has the plugin\'s button' );
 $partner_out = prospergenics_2026_listings_takeover( $partner_page, '/partners/martien-de-jong/', $chrome );
-ok( false !== strpos( $partner_out, '<a class="facts-cta" href="' . TEST_HOME . '/contact/?subject=Partnership">Become a partner →</a>' ) && false === strpos( $partner_out, 'https://partner.example' ), '"Become a partner" opens our contact form about partnership, in the same tab' );
+ok( false !== strpos( $partner_out, '<a class="facts-cta" href="https://partner.example" target="_blank" rel="noopener">Visit CoachOS →</a>' ), 'active partner: "Become a partner" becomes "Visit <partner> →", external link stays (NAV-5)' );
 ok( false !== strpos( $partner_out, '<span class="fl">See also</span><a href="' . TEST_HOME . '/people/martien/">' ), '/partners/martien-de-jong/ links to the person\'s profile' );
+// Pending partners (no external URL set, plugin falls back to home_url) → contact form
+$pending_partner_page = str_replace( 'href="https://partner.example" target="_blank" rel="noopener"', 'href="' . TEST_HOME . '/"', $partner_page );
+$pending_partner_out = prospergenics_2026_listings_takeover( $pending_partner_page, '/partners/new-partner/', $chrome );
+ok( false !== strpos( $pending_partner_out, '<a class="facts-cta" href="' . TEST_HOME . '/contact/?subject=Partnership">Become a partner →</a>' ), 'pending partner: "Become a partner" goes to /contact/?subject=Partnership (NAV-5)' );
 $tool_site = str_replace( 'Become a partner →', 'Visit the website →', $partner_page );
 ok( false !== strpos( prospergenics_2026_listings_takeover( $tool_site, '/tools/x/', $chrome ), 'href="https://partner.example" target="_blank" rel="noopener">Visit the website' ), 'other buttons to another website stay' );
 $two_boxes = str_replace( '</aside>', '</aside><aside class="dir-facts"></aside>', $buffer_service );
 ok( false === strpos( prospergenics_2026_listings_takeover( $two_boxes, '/services/coachos/', $chrome ), 'See also' ), 'an unexpected page shape gets no "See also"' );
 ok( false !== strpos( $cta['service-detail'], 'href="' . TEST_HOME . '/contact/?subject=Services%20for%20my%20organisation"' ) && false !== strpos( $cta['service-detail'], 'Discuss your project' ), '"Discuss your project →" asks about services' );
-ok( false !== strpos( $cta['member-detail'], '/contact/?subject=Something%20else"' ), '"Get in touch →" on a member opens the form' );
+ok( false !== strpos( $cta['member-detail'], '/contact/?subject=Joining%20the%20community"' ), '"Get in touch →" on a member opens the contact form about joining (NAV-5)' );
 ok( 'Tools' === prospergenics_2026_listings_cta_subject( 'Ask about this tool →', '/tools/jengo/' ), '"Ask about this tool →" -> Tools' );
 ok( 'Partnership' === prospergenics_2026_listings_cta_subject( 'Become a partner &rarr;', '/partners/agentx/' ), '"Become a partner →" -> Partnership' );
+ok( 'Joining the community' === prospergenics_2026_listings_cta_subject( 'Get in touch →', '/members/lessy/' ), '"Get in touch →" on a member -> Joining the community (NAV-5)' );
 ok( 'Services for my organisation' === prospergenics_2026_listings_cta_subject( 'Contact us', '/services/x/' ), 'unknown text falls back to the section' );
 foreach ( array( 'Services for my organisation', 'Tools', 'Partnership', 'Something else', $nav['join_subject'] ) as $s ) {
 	ok( in_array( $s, prospergenics_2026_contact_subjects(), true ), "\"$s\" is a contact form subject" );
