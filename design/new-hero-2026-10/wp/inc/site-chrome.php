@@ -96,7 +96,8 @@ function prospergenics_2026_contact_url( $subject ) {
 
 /**
  * Where a blog post's back link goes (audit NAV-9): the posts listing set under Settings ->
- * Reading -> "Posts page" (/blog/), else the articles listing, else the homepage.
+ * Reading -> "Posts page" (/blog/), else the blog page (page-blog.php lists all posts
+ * regardless of the Reading setting), else the articles listing, else the homepage.
  *
  * @return array{url:string,label:string}
  */
@@ -104,6 +105,11 @@ function prospergenics_2026_posts_listing() {
     $page = (int) get_option( 'page_for_posts' );
     if ( $page && 'page' === get_option( 'show_on_front' ) && 'publish' === get_post_status( $page ) ) {
         return array( 'url' => get_permalink( $page ), 'label' => 'Back to ' . wp_strip_all_tags( get_the_title( $page ) ) );
+    }
+    // page-blog.php lists all posts without needing the Reading setting to be configured.
+    $blog = get_page_by_path( 'blog' );
+    if ( $blog && 'publish' === get_post_status( $blog ) ) {
+        return array( 'url' => get_permalink( $blog ), 'label' => 'Back to Blog' );
     }
     $articles = post_type_exists( 'pg_article' ) ? get_post_type_archive_link( 'pg_article' ) : '';
     if ( $articles ) {
