@@ -146,6 +146,8 @@ get_header();
           <button type="button" class="pgp-link-btn" data-pgp-notes-read>Mark as read</button>
         </section>
 
+        <?php echo prospergenics_profiles_application_links( $owner->ID ); // card #6458, escaped inside ?>
+
         <section class="pgp-section pgp-edit-only" data-pgp-region="intro" aria-labelledby="pgp-intro-h" id="pgp-intro">
           <h2 id="pgp-intro-h">Your details</h2>
           <form class="pgp-form" data-pgp-form data-endpoint="me" data-method="PUT" data-refresh="hero about sidebar" data-pgp-keep-open>

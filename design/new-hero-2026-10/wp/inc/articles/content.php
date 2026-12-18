@@ -133,8 +133,8 @@ add_action( 'init', function () {
 }, 5 );
 
 /**
- * Cards 6366 / 6436 / 7224: /blog/ now redirects to /articles/, but the SEO God plugin's
- * seo_god_article type also claims the 'articles' archive. Its rewrite rule is added after ours
+ * Cards 6366 / 6436 / 7224: the SEO God plugin's seo_god_article type also claims the 'articles'
+ * archive. Its rewrite rule is added after ours
  * and wins, so /articles/ showed the plugin's empty "No articles found" page with no description
  * or sharing tags. The theme's pg_article archive owns /articles/: the plugin's type keeps its
  * single-post URLs but loses the archive (pure, so it can be tested).

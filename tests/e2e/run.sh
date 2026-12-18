@@ -26,12 +26,16 @@ SQLITE_SHA256=5681502868907644ecc472739a75c72453b662c44bcc5dd7c1b1410f988bad44
 WPCLI_VERSION=2.11.0
 WPCLI_SHA256=a39021ac809530ea607580dbf93afbc46ba02f86b6cffd03de4b126ca53079f6
 
+# Yoast SEO, the version production runs (17 Dec 2026); the test site has none.
+YOAST_VERSION=28.8
+YOAST_SHA256=27cc01cb149db7186ef750552a5cc2ae5028933473886e419918af273b075105
+
 fetch() { # url file sha256
     if [ ! -f "$CACHE/$2" ]; then
         curl -sSfL --retry 3 -o "$CACHE/$2.part" "$1"
         mv "$CACHE/$2.part" "$CACHE/$2"
     fi
-    echo "$3  $CACHE/$2" | sha256sum -c --quiet - || { echo "checksum mismatch for $2" >&2; rm -f "$CACHE/$2"; exit 1; }
+    echo "$3  $CACHE/$2" | sha256sum -c --quiet - || { echo "checksum mismatch for $2: got $(sha256sum "$CACHE/$2" | cut -d' ' -f1)" >&2; rm -f "$CACHE/$2"; exit 1; }
 }
 
 wp() { php "$CACHE/wp-cli-$WPCLI_VERSION.phar" --allow-root --path="$SITE" "$@"; }
@@ -41,6 +45,7 @@ mkdir -p "$CACHE"
 fetch "https://wordpress.org/wordpress-$WP_VERSION.tar.gz" "wordpress-$WP_VERSION.tar.gz" "$WP_SHA256"
 fetch "https://downloads.wordpress.org/plugin/sqlite-database-integration.$SQLITE_VERSION.zip" "sqlite-database-integration.$SQLITE_VERSION.zip" "$SQLITE_SHA256"
 fetch "https://github.com/wp-cli/wp-cli/releases/download/v$WPCLI_VERSION/wp-cli-$WPCLI_VERSION.phar" "wp-cli-$WPCLI_VERSION.phar" "$WPCLI_SHA256"
+fetch "https://downloads.wordpress.org/plugin/wordpress-seo.$YOAST_VERSION.zip" "wordpress-seo.$YOAST_VERSION.zip" "$YOAST_SHA256"
 
 echo "== install WordPress $WP_VERSION + SQLite $SQLITE_VERSION in $SITE"
 rm -rf "${SITE:?}"
@@ -99,6 +104,17 @@ done
 echo "== role matrix"
 status=0
 E2E_BASE="$BASE" E2E_FIXTURES="$WORK/fixtures.json" node "$REPO/tests/e2e/role-matrix.js" || status=1
+
+# Last, because the matrix describes a site without it: the theme's own pages with Yoast active, as on
+# production. Yoast asks for a newer WordPress than this one; the pages need nothing from it that 6.8
+# lacks, so the check on the version number is lifted for this throwaway site.
+echo "== pages with Yoast SEO $YOAST_VERSION"
+unzip -q "$CACHE/wordpress-seo.$YOAST_VERSION.zip" -d "$SITE/wp-content/plugins"
+sed -i.bak -E 's/^( \* Requires at least: ).*/\16.8/' "$SITE/wp-content/plugins/wordpress-seo/wp-seo.php"
+wp post create --post_type=page --post_status=publish --post_title=Blog --post_name=blog --porcelain > /dev/null
+wp option update blog_public 1
+wp plugin activate wordpress-seo
+E2E_BASE="$BASE" E2E_NOINDEX_OK=1 node "$REPO/tests/e2e/yoast-check.js" || status=1
 
 # Any PHP fatal error or uncaught exception while the matrix ran fails the job too.
 if [ -f "$WORK/debug.log" ] && grep -E 'PHP (Fatal error|Parse error)|Uncaught' "$WORK/debug.log"; then

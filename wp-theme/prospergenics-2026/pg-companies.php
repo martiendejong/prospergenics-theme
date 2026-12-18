@@ -11,6 +11,13 @@ $kinds   = pgc_kinds();
 add_filter( 'pre_get_document_title', function () {
 	return 'Companies - ProsperGenics';
 } );
+add_filter( 'prospergenics_2026_route_meta', function () {
+	return array(
+		'title'       => 'Companies - ProsperGenics',
+		'description' => 'Partners and other organisations that work with the ProsperGenics community. Open one to see what they build and who works there.',
+		'path'        => '/companies/',
+	);
+} );
 
 $itemlist = array( '@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => 'Organisations of ProsperGenics', 'itemListElement' => array() );
 $pos = 0;

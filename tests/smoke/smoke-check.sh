@@ -95,6 +95,8 @@ expect_page /about/
 expect_page /contact/
 expect_page /courses/
 expect_page /articles/
+expect_page /blog/ 'class="post-card"'           # the posts; from 19 Nov to 17 Dec 2026 it went to /articles/, which was empty
+expect_page /tools/ '<main id="main"'            # the plugin's pages have a main part (#6536)
 expect_page /people/lessy/
 expect_page /people/martien/
 expect_page /experts/
@@ -119,6 +121,9 @@ expect_redirect /profile/ 302 'wp-login\.php'
 expect_redirect /members/lessy/ 301 '/people/lessy/$'
 # The old members list: one 301 to /people/ (inc/person-redirects.txt, always on)
 expect_redirect /members/ 301 '/people/$'
+# Other names one might try for a profile (#6519)
+expect_redirect /community/martien-de-jong/ 301 '/people/martien/$'
+expect_redirect /experts/sandra/ 301 '/people/simitia/$'
 
 # Platform REST API answers with JSON
 fetch /wp-json/prospergenics/v1/courses

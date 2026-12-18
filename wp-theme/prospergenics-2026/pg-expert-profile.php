@@ -24,6 +24,17 @@ if ( function_exists( 'pgse_serve_profile' ) && pgse_serve_profile( $expert ) ) 
 add_filter( 'pre_get_document_title', function () use ( $expert ) {
 	return esc_html( $expert['name'] ) . ' - AI Expert at ProsperGenics';
 } );
+add_filter( 'prospergenics_2026_route_meta', function () use ( $expert, $slug ) {
+	$about = trim( (string) $expert['bio'] );
+	$areas = array_filter( array_map( function ( $e ) { // a curated expert has plain texts, a member's are array( 'name' => ... )
+		return is_array( $e ) ? (string) ( isset( $e['name'] ) ? $e['name'] : '' ) : (string) $e;
+	}, array_slice( (array) $expert['expertises'], 0, 4 ) ) );
+	return array(
+		'title'       => $expert['name'] . ' - AI Expert at ProsperGenics',
+		'description' => $expert['name'] . ( '' !== (string) $expert['role'] ? ', ' . $expert['role'] : '' ) . ', at ProsperGenics. ' . ( '' !== $about ? $about : ( $areas ? 'Expertise: ' . implode( ', ', $areas ) . '.' : '' ) ),
+		'path'        => '/experts/' . $slug . '/',
+	);
+} );
 
 get_template_part( 'header' );
 ?>

@@ -11,6 +11,13 @@ $cats    = prospergenics_expert_categories();
 add_filter( 'pre_get_document_title', function () {
 	return 'Experts - ProsperGenics';
 } );
+add_filter( 'prospergenics_2026_route_meta', function () {
+	return array(
+		'title'       => 'Experts - ProsperGenics',
+		'description' => 'Find an expert in the ProsperGenics community by category: AI agents, software, web design, training, business, art and security.',
+		'path'        => '/experts/',
+	);
+} );
 
 $itemlist = array(
 	'@context'        => 'https://schema.org',

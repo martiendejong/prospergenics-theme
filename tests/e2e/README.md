@@ -17,6 +17,7 @@ no Docker, no npm packages.
 | `run.sh` | Downloads pinned WordPress 6.8.3, SQLite Database Integration 3.1.1 and WP-CLI 2.11.0 (SHA-256 checked, cached in `$E2E_CACHE`), installs WordPress on SQLite, copies in the built theme `wp-theme/prospergenics-2026` and the static `people/`, `experts/`, `community/` pages, activates the theme, seeds, starts `php -S`, runs the matrix, and fails on any PHP fatal error in the debug log. |
 | `seed.php` | `wp eval-file` script: one user per role (editor = instructor, author, contributor, two verified subscribers, one unverified), a published course with one lesson, an article, a contact message and a profile entry. Prints the IDs as JSON for the matrix. |
 | `role-matrix.js` | Logs in as each user (plain HTTP with a cookie jar) and checks the rules below. Exit code 1 on any failure. |
+| `yoast-check.js` | The theme's own pages (`/people/`, `/experts/<slug>/`, `/courses/` ...) with Yoast SEO active, as on production: one title of their own, one description, one canonical, one set of sharing tags. The test site has no Yoast, so only this and production show it. |
 | `router.php` | Router for `php -S`. |
 | `mu-plugin.php` | Copied into the throwaway site's `mu-plugins/` only (with `PG_E2E` set in its `wp-config.php`): `admin-ajax.php?action=pg_e2e_nonce&for=<action>` hands the logged-in user a valid nonce, so a refusal proves the capability check behind `check_admin_referer()`, not just the nonce; and `wp_mail()` succeeds without sending. Never part of the theme. |
 

@@ -18,8 +18,17 @@ if ( ! $cat ) {
 
 $experts = prospergenics_experts_all( $cat_slug );
 
-add_filter( 'pre_get_document_title', function () use ( $cat ) {
-	return esc_html( $cat['label'] ) . ' Experts - ProsperGenics';
+// "Security Experts" already says it; the other labels are fields ("Web Design & Front-end")
+$cat_title = $cat['label'] . ( preg_match( '/\bexperts$/i', $cat['label'] ) ? '' : ' Experts' ) . ' - ProsperGenics';
+add_filter( 'pre_get_document_title', function () use ( $cat_title ) {
+	return esc_html( $cat_title );
+} );
+add_filter( 'prospergenics_2026_route_meta', function () use ( $cat, $cat_title ) {
+	return array(
+		'title'       => $cat_title,
+		'description' => $cat['description'] . ' Meet the ProsperGenics experts.',
+		'path'        => '/experts/category/' . $cat['slug'] . '/',
+	);
 } );
 
 get_template_part( 'header' );

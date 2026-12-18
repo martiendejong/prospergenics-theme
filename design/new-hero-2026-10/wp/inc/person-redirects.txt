@@ -111,6 +111,21 @@ members/nico                 /people/
 experts/timothy              /people/timothy-opiyo/
 experts/nico                 /experts/
 
+# /community/<person>/ never existed, but WordPress guessed something for it: a photo, or for
+# /community/martien-de-jong/ a blog post from 2025 (card #6519). /community/<slug>/ goes to /people/<slug>/
+# by itself when that profile exists (inc/redirects.php); these are the old names that differ, and the
+# same names under /experts/, where an expert's own page (/experts/lessy/) stays.
+community/martien-de-jong    /people/martien/
+community/sandra             /people/simitia/
+community/simitia-mpoe       /people/simitia/
+community/finehas-lesiamon   /people/lessy/
+community/frank-kobaai       /people/frank/
+experts/martien-de-jong      /people/martien/
+experts/sandra               /people/simitia/
+experts/simitia-mpoe         /people/simitia/
+experts/finehas-lesiamon     /people/lessy/
+experts/frank-kobaai         /people/frank/
+
 # Sonia, Purity Toperian and Benny (old-site team members) and Boy Bakker (CodeArmy) now have /people/ pages;
 # their /members/ paths redirect to them (decision by Martien, 9 Dec 2026).
 members/sonia                /people/sonia/
