@@ -361,8 +361,10 @@ function prospergenics_2026_listings_document( $html, array $args ) {
  * The buffer around the whole page. The plugin prints its <head> before wp_head(), so the
  * takeover's own buffer (wp_head to wp_footer, inc/site-chrome.php) starts too late for it. This
  * one starts on init for every front-end GET, and does nothing unless wp_head then finds a
- * listings page (the same test as the takeover); a page flushed in parts (someone called
- * ob_flush) also goes out as it is.
+ * listings page; a page flushed in parts (someone called ob_flush) also goes out as it is.
+ * Both the plugin's own <head> templates and the ones that delegate to the theme's header.php
+ * (listing-list.php, listing-detail.php, listing-combo.php) need the fix, so the check is not
+ * limited to pages where get_header() has not yet been called.
  */
 add_action( 'init', function () {
     $method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( (string) $_SERVER['REQUEST_METHOD'] ) : 'GET';
@@ -385,5 +387,5 @@ add_action( 'init', function () {
 
 add_action( 'wp_head', function () {
     global $prospergenics_2026_listings_document;
-    $prospergenics_2026_listings_document = ! is_admin() && ! is_feed() && ! did_action( 'get_header' ) && function_exists( 'prospergenics_2026_is_listings_page' ) && prospergenics_2026_is_listings_page();
+    $prospergenics_2026_listings_document = ! is_admin() && ! is_feed() && function_exists( 'prospergenics_2026_is_listings_page' ) && prospergenics_2026_is_listings_page();
 }, PHP_INT_MAX );

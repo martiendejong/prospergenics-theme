@@ -205,7 +205,7 @@ ok( $opened && $o === $pages['members'], 'not a listings page (wp_head says so):
 $GLOBALS['__hooks']['prospergenics_2026_listings_takeover'] = array( function () { return true; } );
 $GLOBALS['__did']['get_header'] = 1;
 list( $opened, $o ) = through_buffer( $buffer, $flag, $pages['members'] );
-ok( $o === $pages['members'], 'a theme template (get_header ran): untouched' );
+ok( $opened && ! preg_match( $google, $o ) && 1 === substr_count( $o, $ours ), 'a listings page that used get_header() (vacancies/detail template): the buffer still self-hosts fonts' );
 $GLOBALS['__did']['get_header'] = 0;
 list( $opened, $o ) = through_buffer( $buffer, function () {}, $pages['members'] );
 ok( $o === $pages['members'], 'wp_head never ran (a redirect, a file): untouched' );
@@ -319,6 +319,12 @@ $GLOBALS['__hooks']['prospergenics_2026_listings_takeover'] = array( function ()
 function get_bloginfo( $k ) { return 'ProsperGenics'; }
 list( $opened, $o ) = through_buffer( $buffer, $flag, $vac );
 ok( 1 === substr_count( $o, '<title' ) && isset( metas( $o )['og:title'] ), 'the whole-page buffer applies them on a listings page' );
+// listing-list.php / listing-detail.php call get_header(), so did_action('get_header') is 1 when
+// wp_head fires. The buffer must still fix the page.
+$GLOBALS['__did']['get_header'] = 1;
+list( $opened, $o ) = through_buffer( $buffer, $flag, $vac );
+ok( 1 === substr_count( $o, '<title' ) && isset( metas( $o )['og:title'] ), '/vacancies/ (get_header called in template): one title, sharing tags — the buffer fixes it' );
+$GLOBALS['__did']['get_header'] = 0;
 
 echo "/about/ has its og:url (#7233)\n";
 $about_src = file_get_contents( $design . '/about/index.html' );
