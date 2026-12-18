@@ -400,7 +400,8 @@ get_header( '2026' );
 ?>
 <script src="https://coaching.martiendejong.nl/coaching/embed.js?v=2" data-tenant="prospergenics"
         data-lang="en" data-title="Chat with ProsperGenics" data-color="#1a7a46"
-        data-trigger=".launcher-orb" data-position="right" async></script>
+        data-trigger=".launcher-orb" data-position="right"
+        data-font="'Sora', 'Inter', sans-serif" async></script>
 <?php
 
 get_footer( '2026' );

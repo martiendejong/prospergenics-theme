@@ -125,6 +125,7 @@ function prospergenics_2026_coach_embed_attrs( array $overrides = array() ) {
         'data-color'        => '#1a7a46',
         'data-trigger'      => '.launcher-orb',
         'data-position'     => 'right',
+        'data-font'         => "'Sora', 'Inter', sans-serif",
         'data-page-content' => prospergenics_2026_coach_context(),
     ) );
     return array_merge( $attrs, $overrides );
