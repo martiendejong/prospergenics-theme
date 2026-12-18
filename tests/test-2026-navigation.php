@@ -381,15 +381,18 @@ ok( ! prospergenics_2026_is_listings_page(), 'and only then' );
 
 echo "a blog post's back link (NAV-9)\n";
 $GLOBALS['__opt'] = array( 'show_on_front' => 'page', 'page_for_posts' => 11 );
-$GLOBALS['__pages'] = array( 11 => 'publish' );
+$GLOBALS['__pages'] = array( 11 => 'publish', 178 => 'publish' );
 $back = prospergenics_2026_posts_listing();
 ok( TEST_HOME . '/blog/' === $back['url'] && 'Back to Blog' === $back['label'], 'goes to the Posts page set under Settings -> Reading' );
 $GLOBALS['__opt'] = array( 'show_on_front' => 'posts', 'page_for_posts' => 11 );
 $back = prospergenics_2026_posts_listing();
-ok( TEST_HOME . '/articles/' === $back['url'] && 'All articles' === $back['label'], 'without a Posts page: the articles listing' );
+ok( TEST_HOME . '/blog/' === $back['url'] && 'Back to Blog' === $back['label'], 'without Reading Posts page: falls back to the blog page (page-blog.php lists all posts)' );
+$GLOBALS['__no_blog'] = true;
+$back = prospergenics_2026_posts_listing();
+ok( TEST_HOME . '/articles/' === $back['url'] && 'All articles' === $back['label'], 'without Posts page or blog page: the articles listing' );
 $GLOBALS['__no_articles'] = true;
 $back = prospergenics_2026_posts_listing();
-ok( TEST_HOME . '/' === $back['url'], 'without either: the homepage' );
+ok( TEST_HOME . '/' === $back['url'], 'without Posts page, blog page or articles: the homepage' );
 ok( false !== strpos( file_get_contents( $theme . '/single.php' ), 'prospergenics_2026_posts_listing()' ), 'single.php uses it' );
 
 echo "empty listings never link to themselves (NAV-9, UX-7)\n";
@@ -547,7 +550,8 @@ exit( $failures ? 1 : 0 );
 
 // stubs for prospergenics_2026_posts_listing() (NAV-9)
 function get_option( $k, $d = false ) { return isset( $GLOBALS['__opt'][ $k ] ) ? $GLOBALS['__opt'][ $k ] : $d; }
-function get_post_status( $id ) { return isset( $GLOBALS['__pages'][ $id ] ) ? $GLOBALS['__pages'][ $id ] : false; }
+function get_post_status( $id ) { $id = is_object( $id ) ? $id->ID : (int) $id; return isset( $GLOBALS['__pages'][ $id ] ) ? $GLOBALS['__pages'][ $id ] : false; }
+function get_page_by_path( $slug ) { return ( 'blog' === $slug && empty( $GLOBALS['__no_blog'] ) ) ? (object) array( 'ID' => 178 ) : null; }
 function get_permalink( $id ) { return TEST_HOME . '/blog/'; }
 function get_the_title( $id ) { return 'Blog'; }
 function post_type_exists( $t ) { return empty( $GLOBALS['__no_articles'] ); }
