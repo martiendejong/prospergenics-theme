@@ -34,7 +34,7 @@ add_action( 'wp_head', function () use ( $itemlist ) {
 
 get_template_part( 'header' );
 ?>
-<main id="main" class="pg-inner">
+<div class="pg-inner">
   <section class="l-hero l-hero--experts">
     <div class="wrap">
       <p class="eyebrow"><span class="dot"></span>Our experts</p>
@@ -72,5 +72,5 @@ get_template_part( 'header' );
     </div>
   </section>
   <?php endif; ?>
-</main>
+</div>
 <?php get_template_part( 'footer' ); ?>
