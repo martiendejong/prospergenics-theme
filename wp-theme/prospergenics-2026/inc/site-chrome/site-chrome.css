@@ -81,7 +81,7 @@
     .site-header > .nav-cta { display: none; }
     .site-header .brand img { height: 36px; }
   }
-  /* homepage: fixed over the hero, visible at load, hidden while scrolling down (site-chrome.js) */
+  /* homepage: fixed over the hero, visible at load, hidden on scroll-down, shown on scroll-up (site-chrome.js) */
   .site-header--autohide { position: fixed; left: 0; right: 0; }
   .site-header--autohide.is-hidden { transform: translateY(calc(-100% - 60px)); }
   /* keyboard users always see where focus is, even before the script runs */
@@ -89,7 +89,7 @@
   /* below the WordPress admin bar (32px, 46px from 782px down; it scrolls away below 601px) */
   .site-header--adminbar { top: 32px; }
   @media (max-width: 782px) { .site-header--adminbar { top: 46px; } }
-  @media (max-width: 600px) { .site-header--adminbar:not(.site-header--autohide) { top: 0; } }
+  @media (max-width: 600px) { .site-header--adminbar { top: 0; } }
   @media (prefers-reduced-motion: reduce) { .site-header, .site-header * { transition: none !important; } }
 
   .site-footer { background: #0f3d28; color: rgba(255,255,255,.78); margin: clamp(48px, 7vw, 96px) 0 0; padding: 0; border: 0; font-family: 'Inter', system-ui, sans-serif; }

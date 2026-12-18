@@ -163,8 +163,8 @@ function prospergenics_2026_account_links() {
  * The site header with its mobile menu.
  *
  * @param array $args 'current' => menu label to mark (default: from the request path),
- *                    'autohide' => true on the homepage (fixed; hidden until the visitor has scrolled
- *                    past the hero and scrolls back up).
+ *                    'autohide' => true on the homepage (fixed; visible at load, hidden on scroll-down,
+ *                    shown on scroll-up from any position, managed by site-chrome.js).
  * @return string HTML
  */
 function prospergenics_2026_site_header( $args = array() ) {
@@ -174,8 +174,7 @@ function prospergenics_2026_site_header( $args = array() ) {
     $cta     = prospergenics_2026_nav_url( $nav['cta'] );
     $classes = 'site-header';
     if ( $args['autohide'] ) {
-        // starts hidden: the homepage hero already shows the menu links (Martien, 26 Oct)
-        $classes .= ' site-header--autohide is-hidden';
+        $classes .= ' site-header--autohide';
     }
     if ( function_exists( 'is_admin_bar_showing' ) && is_admin_bar_showing() ) {
         $classes .= ' site-header--adminbar';
