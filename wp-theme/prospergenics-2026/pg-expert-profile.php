@@ -38,7 +38,7 @@ add_filter( 'prospergenics_2026_route_meta', function () use ( $expert, $slug ) 
 
 get_template_part( 'header' );
 ?>
-<main id="main" class="pg-inner pg-expert-profile">
+<div class="pg-inner pg-expert-profile">
   <?php echo wp_kses_post( prospergenics_expert_profile_html( $expert ) ); ?>
 
   <section class="ep-back">
@@ -46,5 +46,5 @@ get_template_part( 'header' );
       <a href="<?php echo esc_url( home_url( '/experts/' ) ); ?>">&larr; All experts</a>
     </div>
   </section>
-</main>
+</div>
 <?php get_template_part( 'footer' ); ?>

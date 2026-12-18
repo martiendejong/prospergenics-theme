@@ -33,7 +33,7 @@ add_filter( 'prospergenics_2026_route_meta', function () use ( $cat, $cat_title 
 
 get_template_part( 'header' );
 ?>
-<main id="main" class="pg-inner">
+<div class="pg-inner">
   <section class="l-hero l-hero--experts">
     <div class="wrap">
       <p class="eyebrow"><span class="dot"></span>Experts</p>
@@ -60,5 +60,5 @@ get_template_part( 'header' );
       <?php endif; ?>
     </div>
   </section>
-</main>
+</div>
 <?php get_template_part( 'footer' ); ?>

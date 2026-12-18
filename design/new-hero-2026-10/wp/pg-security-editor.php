@@ -41,12 +41,12 @@ get_template_part( 'header' );
 ?>
 <link rel="stylesheet" href="<?php echo esc_url( get_template_directory_uri() . '/assets/security-expert.css?ver=' . $ver( 'security-expert.css' ) ); ?>" />
 <link rel="stylesheet" href="<?php echo esc_url( get_template_directory_uri() . '/assets/security-editor.css?ver=' . $ver( 'security-editor.css' ) ); ?>" />
-<main id="main" class="pg-inner sed-page">
+<div class="pg-inner sed-page">
   <div class="sed-wrap">
     <div id="sed-app" aria-live="polite"><p class="sed-loading">Loading your profile&hellip;</p></div>
     <noscript><p>The profile editor needs JavaScript.</p></noscript>
   </div>
-</main>
+</div>
 <script>window.PGSE_EDITOR = <?php echo wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
 <script src="<?php echo esc_url( get_template_directory_uri() . '/assets/security-editor.js?ver=' . $ver( 'security-editor.js' ) ); ?>" defer></script>
 <?php get_template_part( 'footer' ); ?>

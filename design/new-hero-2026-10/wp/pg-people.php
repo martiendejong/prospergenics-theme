@@ -54,7 +54,7 @@ $chips = array(
 
 get_template_part( 'header' );
 ?>
-<main id="main" class="pg-inner pg-people">
+<div class="pg-inner pg-people">
   <section class="l-hero l-hero--experts">
     <div class="wrap">
       <p class="eyebrow"><span class="dot"></span>People of ProsperGenics</p>
@@ -86,7 +86,7 @@ get_template_part( 'header' );
       </div>
     </div>
   </section>
-</main>
+</div>
 <script>
 (function () {
   var box = document.getElementById('pf-keyword'), none = document.getElementById('pf-none');
