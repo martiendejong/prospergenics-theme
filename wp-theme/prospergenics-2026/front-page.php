@@ -1033,8 +1033,8 @@
   }
   /* the CoachOS panel defaults to bottom:88px (embed.js inline CSS) which half-covers the orb;
      lift it above the launcher (30px bottom + 149px orb + 20px gap) and shorten it to fit.
-     Phones (<= 560px) get their own rule below body.launcher-compact .co-embed-panel (#8078). */
-  @media (min-width: 561px){
+     Phones (<= 600px) are full-screen (task 6543) so no lift rule needed there. */
+  @media (min-width: 601px){
     .co-embed-panel { bottom: 200px !important; height: min(560px, calc(100vh - 232px)) !important; }
   }
   /* the photo is scaled 2.5x inside a clipped circle and the decorative rings orbit around the launcher; their boxes would otherwise swallow taps around the launcher - taps fall through to the button instead */
@@ -1065,21 +1065,13 @@
   .launcher.is-compact:hover .launcher-bubble, .launcher.is-compact:focus-within .launcher-bubble { opacity: 1; transform: none; }
   .launcher.is-compact .wa-btn { left: -22px; bottom: -2px; width: 44px; height: 44px; }
   .launcher.is-compact .wa-btn svg { width: 24px; height: 24px; }
-  body.launcher-compact .co-embed-panel { bottom: 120px !important; height: min(560px, calc(100vh - 152px)) !important; }
-  /* phones (#8078): embed.js makes the panel full screen below 481px and edge to edge up to 560px; keep it
-     a card instead: 12px from both edges, rounded, a soft shadow, above the compact launcher (18px + 96px
-     orb + 6px). With the on-screen keyboard open it sits 12px above the keyboard and shrinks to the visible
-     area, so the input stays in view: --co-kb (keyboard height) and --co-vv-top come from visualViewport
-     (launcher script); without them 100dvh and the 120px clearance apply. */
-  @media (max-width: 560px){
-    body.launcher-compact .co-embed-panel {
-      left: 12px !important; right: 12px !important; width: auto !important;
-      bottom: max(120px, calc(var(--co-kb, 0px) + 12px)) !important;
-      height: min(560px, calc(100dvh - var(--co-vv-top, 0px) - max(120px, calc(var(--co-kb, 0px) + 12px)) - 12px)) !important;
-      border-radius: 18px !important;
-      box-shadow: 0 22px 48px -12px rgba(11,32,22,.5), 0 4px 14px rgba(11,32,22,.16) !important;
-    }
-    /* the close button: a 40px tap target; the header padding is trimmed so it grows by only ~6px */
+  /* task 6543: compact launcher lifts the panel above the orb (601px and up only;
+     at <=600px the embed.js full-screen rule takes over). */
+  @media (min-width: 601px){
+    body.launcher-compact .co-embed-panel { bottom: 120px !important; height: min(560px, calc(100vh - 152px)) !important; }
+  }
+  /* phones (<=600px, task 6543): embed.js full-screen panel; keep only the larger close-button tap target. */
+  @media (max-width: 600px){
     body.launcher-compact .co-embed-header { padding-top: 4px; padding-bottom: 4px; }
     body.launcher-compact .co-embed-close { min-width: 40px; min-height: 40px; }
   }
